@@ -1,0 +1,3513 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/png" sizes="32x32" href="202609favicon-32.png">
+    <meta name="description" content="3歳から12歳向けの無料学習ポータル。算数、ことば、英語、理科、脳トレ、お金の学びをブラウザだけで楽しく続けられます。">
+    <link rel="canonical" href="https://papan-shiki.com/index3.html">
+    <meta property="og:title" content="ぱぱん式 まなびポータル">
+    <meta property="og:description" content="3歳から12歳向けの無料学習ポータル。ブラウザだけで、算数・ことば・英語・理科を楽しく学べます。">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://papan-shiki.com/index3.html">
+    <meta property="og:image" content="https://papan-shiki.com/header04.webp">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="ぱぱん式 まなびポータル">
+    <meta name="twitter:description" content="3歳から12歳向けの無料学習ポータル。ブラウザだけで、算数・ことば・英語・理科を楽しく学べます。">
+    <meta name="twitter:image" content="https://papan-shiki.com/header04.webp">
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" sizes="180x180" href="202609apple-touch-icon.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <title>ぱぱん式 まなびポータル（新デザインテスト）</title>
+    <script src="ranking.js"></script>
+    <style>
+        .visually-hidden {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+
+        body {
+            font-family: "UD Digital Kyokasho-tai-R", 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', Meiryo, sans-serif;
+            background-color: #f0f9ff;
+            color: #554c46;
+            margin: 0;
+            padding: 0 0 70px 0;
+            transition: background-color 0.25s ease;
+        }
+
+        /* プレビュー用ビューポート枠（通常時は全幅表示） */
+        .page-viewport {
+            width: 100%;
+            min-height: 100vh;
+            background-color: #f0f9ff;
+        }
+
+        /* ヘッダー画像の設定（既存index.htmlと同一） */
+        .hero-header {
+            width: 100%;
+            padding-top: 33.78%;
+            background-image: url('header04.webp');
+            background-position: center;
+            background-size: cover;
+            background-repeat: no-repeat;
+            background-color: #f0f9ff;
+            border-radius: 0 0 15px 15px;
+        }
+
+        @media (min-width: 2158px) {
+            .hero-header {
+                padding-top: 0;
+                height: 729px;
+            }
+        }
+
+        /* ▼▼▼ きょうのボーナスコンテンツバー（ranking.js生成DOMの見た目刷新＋マーキー） ▼▼▼ */
+        #daily-mission-area > div,
+        #parent-picks-area > div {
+            background: linear-gradient(90deg, rgba(255, 255, 255, 0.96) 0%, rgba(255, 250, 242, 0.98) 100%) !important;
+            border: 1.5px solid rgba(255, 183, 77, 0.45) !important;
+            border-radius: 16px !important;
+            padding: 8px 12px !important;
+            margin: 12px auto 6px !important;
+            max-width: min(1100px, calc(100% - 40px)) !important;
+            box-sizing: border-box !important;
+            box-shadow: 0 4px 12px rgba(214, 148, 80, 0.1) !important;
+            overflow: hidden !important;
+        }
+
+        #parent-picks-area > div {
+            background: linear-gradient(90deg, rgba(255, 255, 255, 0.96) 0%, rgba(250, 244, 255, 0.98) 100%) !important;
+            border-color: rgba(171, 71, 188, 0.4) !important;
+            box-shadow: 0 4px 12px rgba(171, 71, 188, 0.1) !important;
+        }
+
+        .bonus-marquee-viewport {
+            width: 100%;
+            overflow-x: auto;
+            overflow-y: hidden;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+            cursor: grab;
+            mask-image: linear-gradient(to right, transparent 0%, #000 18px, #000 calc(100% - 18px), transparent 100%);
+            -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 18px, #000 calc(100% - 18px), transparent 100%);
+        }
+
+        .bonus-marquee-viewport::-webkit-scrollbar {
+            display: none;
+        }
+
+        .bonus-marquee-viewport.is-dragging {
+            cursor: grabbing;
+            user-select: none;
+        }
+
+        .bonus-marquee-viewport a {
+            -webkit-user-drag: none;
+        }
+
+        .bonus-marquee-track {
+            display: flex;
+            align-items: center;
+            width: max-content;
+        }
+
+        .bonus-marquee-group {
+            display: inline-flex !important;
+            align-items: center !important;
+            flex-wrap: nowrap !important;
+            white-space: nowrap !important;
+            gap: 6px !important;
+            padding-right: 36px;
+            box-sizing: border-box;
+        }
+
+        .bonus-marquee-sep {
+            color: #f3c485;
+            font-size: 0.72rem;
+            margin-left: 14px;
+            user-select: none;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .bonus-marquee-viewport {
+                mask-image: none;
+                -webkit-mask-image: none;
+            }
+            .bonus-marquee-group[aria-hidden="true"] {
+                display: none !important;
+            }
+        }
+
+        #daily-mission-inner {
+            display: inline-flex !important;
+            align-items: center !important;
+            gap: 6px !important;
+        }
+
+        #daily-mission-inner > span:first-child,
+        #daily-mission-area .bonus-label-mission {
+            display: inline-flex !important;
+            align-items: center !important;
+            background: linear-gradient(135deg, #fff3e0 0%, #ffe0b2 100%) !important;
+            color: #8c4a12 !important;
+            font-size: 0.78rem !important;
+            font-weight: bold !important;
+            padding: 4px 11px !important;
+            border-radius: 999px !important;
+            margin-right: 2px !important;
+            border: 1px solid rgba(255, 167, 38, 0.35) !important;
+        }
+
+        #daily-mission-area .daily-mission-chip {
+            display: inline-flex !important;
+            align-items: center !important;
+            background: #ffffff !important;
+            color: #5b4538 !important;
+            border: 1.5px solid #ffd180 !important;
+            border-radius: 999px !important;
+            padding: 4px 12px !important;
+            margin-left: 0 !important;
+            font-size: 0.78rem !important;
+            font-weight: bold !important;
+            box-shadow: 0 2px 5px rgba(255, 167, 38, 0.12) !important;
+            transition: transform 0.18s ease, background 0.18s ease, color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease !important;
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        #daily-mission-area .daily-mission-chip:hover {
+            background: linear-gradient(135deg, #ffab40, #ff8f00) !important;
+            color: #ffffff !important;
+            border-color: #ff8f00 !important;
+            transform: translateY(-2px) !important;
+            box-shadow: 0 4px 9px rgba(255, 143, 0, 0.22) !important;
+        }
+
+        #parent-picks-inline,
+        .bonus-parent-inline {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        #parent-picks-inline > span:first-child,
+        #daily-mission-area .bonus-divider {
+            color: #dfd4c8 !important;
+            margin: 0 4px !important;
+        }
+
+        #parent-picks-inline > span:nth-child(2),
+        #daily-mission-area .bonus-label-parent,
+        #parent-picks-area > div > div > span:first-child {
+            display: inline-flex !important;
+            align-items: center !important;
+            background: linear-gradient(135deg, #f3e5f5 0%, #e1bee7 100%) !important;
+            color: #6a1b9a !important;
+            font-size: 0.78rem !important;
+            font-weight: bold !important;
+            padding: 4px 11px !important;
+            border-radius: 999px !important;
+            margin-right: 0 !important;
+            border: 1px solid rgba(171, 71, 188, 0.28) !important;
+        }
+
+        #daily-mission-area .parent-pick-chip,
+        #parent-picks-area .parent-pick-chip {
+            display: inline-flex !important;
+            align-items: center !important;
+            background: #ffffff !important;
+            color: #5b4538 !important;
+            border: 1.5px solid #ce93d8 !important;
+            border-radius: 999px !important;
+            padding: 4px 12px !important;
+            margin-left: 0 !important;
+            font-size: 0.78rem !important;
+            font-weight: bold !important;
+            box-shadow: 0 2px 5px rgba(171, 71, 188, 0.12) !important;
+            transition: transform 0.18s ease, background 0.18s ease, color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease !important;
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        #daily-mission-area .parent-pick-chip:hover,
+        #parent-picks-area .parent-pick-chip:hover {
+            background: linear-gradient(135deg, #ba68c8, #8e24aa) !important;
+            color: #ffffff !important;
+            border-color: #8e24aa !important;
+            transform: translateY(-2px) !important;
+            box-shadow: 0 4px 9px rgba(142, 36, 170, 0.22) !important;
+        }
+
+        /* メイン領域：5列カードがゆったり並ぶ幅を確保 */
+        main {
+            max-width: 1140px;
+            margin: 12px auto 20px;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        /* 上部エリア専用ラッパー（おまかせスタートまでは既存index.htmlの横幅感を維持） */
+        .top-area-wrap {
+            max-width: 860px;
+            margin: 0 auto;
+        }
+
+        /* 上部ユーティリティボタン（ミッションすごろく・あそびかた・ヘルプ） */
+        .top-utility-bar {
+            margin: 0 0 14px 0;
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .utility-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            font-family: inherit;
+            font-size: 0.84rem;
+            font-weight: bold;
+            line-height: 1.2;
+            padding: 6px 14px;
+            border-radius: 999px;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: transform 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .utility-btn:hover {
+            transform: translateY(-1px);
+        }
+
+        .utility-btn:active {
+            transform: translateY(1.5px);
+            box-shadow: none !important;
+        }
+
+        .utility-btn-icon {
+            font-size: 0.95rem;
+            line-height: 1;
+        }
+
+        .utility-btn-sugoroku {
+            background: linear-gradient(180deg, #ffffff 0%, #ebf9ee 100%);
+            color: #2b6e35;
+            border: 1.5px solid #8fd19a;
+            box-shadow: 0 2px 0 #8fd19a, 0 2px 5px rgba(76, 175, 80, 0.10);
+        }
+
+        .utility-btn-sugoroku:hover {
+            background: linear-gradient(180deg, #f4fcf6 0%, #dcf4e1 100%);
+        }
+
+        .utility-btn-howto {
+            background: linear-gradient(180deg, #ffffff 0%, #fff8e4 100%);
+            color: #9c6412;
+            border: 1.5px solid #f7ca65;
+            box-shadow: 0 2px 0 #f7ca65, 0 2px 5px rgba(251, 192, 45, 0.12);
+        }
+
+        .utility-btn-howto:hover {
+            background: linear-gradient(180deg, #fffdf5 0%, #ffefc2 100%);
+        }
+
+        .utility-btn-help {
+            background: linear-gradient(180deg, #ffffff 0%, #edf7ff 100%);
+            color: #24679e;
+            border: 1.5px solid #8ec9f8;
+            box-shadow: 0 2px 0 #8ec9f8, 0 2px 5px rgba(66, 165, 245, 0.11);
+        }
+
+        .utility-btn-help:hover {
+            background: linear-gradient(180deg, #f5fbff 0%, #dcefff 100%);
+        }
+
+        /* ▼▼▼ フィルターエリアのスタイル（既存index.htmlと同一） ▼▼▼ */
+        .filter-container {
+            text-align: center;
+            margin: 5px auto;
+            padding: 0 10px;
+        }
+
+        .filter-row {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .filter-group {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .filter-icon {
+            font-size: 0.95rem;
+        }
+
+        .filter-select {
+            appearance: none;
+            -webkit-appearance: none;
+            background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23ffad60' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 8px center;
+            border: 2px solid #ffad60;
+            color: #6b4e3d;
+            border-radius: 15px;
+            padding: 4px 22px 4px 10px;
+            font-weight: bold;
+            font-family: inherit;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: 0.2s;
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .filter-select:focus {
+            outline: none;
+            border-color: #ff9800;
+            box-shadow: 0 0 0 3px rgba(255, 152, 0, 0.15);
+        }
+
+        .filter-search {
+            border: 2px solid #ffad60;
+            border-radius: 15px;
+            padding: 4px 10px;
+            font-family: inherit;
+            font-size: 0.8rem;
+            width: 90px;
+            transition: width 0.3s;
+            color: #6b4e3d;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .filter-search:focus {
+            outline: none;
+            border-color: #ff9800;
+            box-shadow: 0 0 0 3px rgba(255, 152, 0, 0.15);
+            width: 130px;
+        }
+
+        .filter-search::placeholder {
+            color: #ccc;
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 40px 20px;
+            color: #999;
+            font-size: 1.1rem;
+            display: none;
+        }
+
+        /* 上部メニュー：連結タイル型UI（既存index.htmlと同一） */
+        .menu-container {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 1px;
+            background: #ffad60;
+            border: 2px solid #ffad60;
+            border-radius: 15px;
+            overflow: hidden;
+            margin: 15px auto;
+            max-width: 800px;
+            box-shadow: 0 4px 12px rgba(255, 152, 0, 0.15);
+        }
+
+        .menu-btn {
+            background: #fff;
+            color: #6b4e3d;
+            text-decoration: none;
+            padding: 12px 5px;
+            font-weight: bold;
+            font-size: 0.85rem;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s;
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+            gap: 4px;
+        }
+
+        .menu-btn:hover {
+            background: #fff8f0;
+        }
+
+        .menu-btn:active {
+            background: #ffe0b2;
+        }
+
+        .menu-btn .btn-icon {
+            width: 40px;
+            height: 40px;
+            object-fit: contain;
+            display: block;
+        }
+
+        /* カテゴリフィルターチップのスタイル（既存index.htmlと同一） */
+        .category-chip-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 6px;
+            margin-top: 10px;
+            margin-bottom: 20px;
+            padding: 0 10px;
+        }
+
+        .category-chip {
+            background: #fff;
+            border: 1px solid #ddd;
+            color: #6b4e3d;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+
+        .category-chip:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 3px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .category-chip.active {
+            color: white;
+            border-color: transparent;
+        }
+
+        .category-chip.active.chip-labo {
+            background-color: #ab47bc;
+            box-shadow: 0 3px 6px rgba(171, 71, 188, 0.4);
+        }
+
+        .category-chip.active.chip-math {
+            background-color: #4dd0e1;
+            box-shadow: 0 3px 6px rgba(77, 208, 225, 0.4);
+        }
+
+        .category-chip.active.chip-jp {
+            background-color: #ff8a65;
+            box-shadow: 0 3px 6px rgba(255, 138, 101, 0.4);
+        }
+
+        .category-chip.active.chip-brain {
+            background-color: #aed581;
+            box-shadow: 0 3px 6px rgba(174, 213, 129, 0.4);
+        }
+
+        .category-chip.active.chip-art {
+            background-color: #fc316b;
+            box-shadow: 0 3px 6px rgba(252, 49, 107, 0.4);
+        }
+
+        .category-chip.active.chip-money {
+            background-color: #65ff6a;
+            box-shadow: 0 3px 6px rgba(101, 255, 106, 0.4);
+        }
+
+        .category-chip.active.chip-science {
+            background-color: #5c6bc0;
+            box-shadow: 0 3px 6px rgba(92, 107, 192, 0.4);
+        }
+
+        /* おまかせスタート（既存index.htmlと同一） */
+        .random-start-area {
+            margin: 22px auto 10px;
+            max-width: 720px;
+            text-align: center;
+        }
+
+        .random-start-button {
+            width: 100%;
+            border: 3px solid #ff9800;
+            border-radius: 20px;
+            padding: 16px 20px;
+            background: linear-gradient(135deg, #fff8e1, #ffe0b2);
+            color: #6b4e3d;
+            box-shadow: 0 7px 14px rgba(255, 152, 0, 0.25);
+            cursor: pointer;
+            font-family: inherit;
+            transition: transform 0.2s, box-shadow 0.2s, background 0.2s;
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .random-start-button:hover {
+            transform: translateY(-3px);
+            background: linear-gradient(135deg, #fff3e0, #ffcc80);
+            box-shadow: 0 10px 18px rgba(255, 152, 0, 0.32);
+        }
+
+        .random-start-button:active {
+            transform: translateY(1px);
+            box-shadow: 0 4px 8px rgba(255, 152, 0, 0.25);
+        }
+
+        .random-start-button:focus-visible {
+            outline: 4px solid rgba(33, 150, 243, 0.35);
+            outline-offset: 3px;
+        }
+
+        .random-start-title {
+            display: block;
+            font-size: 1.35rem;
+            font-weight: bold;
+            line-height: 1.3;
+        }
+
+        .random-start-description {
+            display: block;
+            margin-top: 5px;
+            color: #8d6e63;
+            font-size: 0.9rem;
+            font-weight: bold;
+        }
+
+        /* ▼▼▼ 新デザイン：セクション見出し ＆ 5列水彩パステルカード ▼▼▼ */
+        .section-title {
+            text-align: left;
+            color: #6b4e3d;
+            letter-spacing: 0.04em;
+            background: rgba(255, 255, 255, 0.92);
+            border-left: 8px solid #ffad60;
+            border-radius: 16px;
+            padding: 12px 18px;
+            margin: 42px 0 18px 0;
+            font-size: 1.35rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 6px 14px rgba(135, 180, 210, 0.14);
+        }
+
+        .title-math { border-color: #4dd0e1; }
+        .title-jp { border-color: #ff8a65; }
+        .title-labo { border-color: #ce93d8; }
+        .title-brain { border-color: #aed581; }
+        .title-art { border-color: #fc316b; }
+        .title-money { border-color: #65ff6a; }
+        .title-science { border-color: #5c6bc0; }
+
+        .category-icon {
+            width: 36px;
+            height: 36px;
+            object-fit: contain;
+            flex-shrink: 0;
+        }
+
+        /* カードグリッド（PC：5列構成） */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+            gap: 16px;
+            margin-bottom: 28px;
+        }
+
+        @media (max-width: 1023px) {
+            .grid {
+                grid-template-columns: repeat(4, minmax(0, 1fr));
+                gap: 14px;
+            }
+        }
+
+        @media (max-width: 799px) {
+            .grid {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+                gap: 12px;
+            }
+        }
+
+        /* カード本体（index2.htmlの水彩パステル調をベース） */
+        .card {
+            position: relative;
+            overflow: visible;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.98) 0%, rgba(251, 248, 240, 0.98) 100%);
+            border-radius: 22px;
+            padding: 14px 14px 36px;
+            text-align: left;
+            box-shadow: 0 10px 20px rgba(126, 151, 126, 0.13);
+            transition: transform 0.25s, box-shadow 0.25s, border-color 0.25s;
+            text-decoration: none;
+            color: inherit;
+            border: 1.5px solid rgba(152, 181, 133, 0.28);
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            height: 100%;
+            box-sizing: border-box;
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* カード内の水彩光沢レイヤー */
+        .card::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            background:
+                radial-gradient(circle at top right, rgba(255, 216, 157, 0.25), transparent 34%),
+                radial-gradient(circle at bottom left, rgba(187, 219, 177, 0.26), transparent 30%),
+                linear-gradient(180deg, rgba(255, 255, 255, 0.22), transparent 42%);
+            pointer-events: none;
+        }
+
+        /* 右下の再生アイコン */
+        .card::after {
+            content: "▶";
+            position: absolute;
+            right: 10px;
+            bottom: 10px;
+            width: 26px;
+            height: 26px;
+            border-radius: 999px;
+            display: grid;
+            place-items: center;
+            background: rgba(255, 252, 246, 0.96);
+            color: #d68a4b;
+            font-size: 0.68rem;
+            box-shadow: 0 4px 10px rgba(126, 151, 126, 0.14);
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 15px 26px rgba(126, 151, 126, 0.2);
+            border-color: rgba(201, 151, 89, 0.45);
+        }
+
+        .card:active {
+            transform: translateY(2px);
+        }
+
+        .label {
+            position: relative;
+            z-index: 1;
+            display: inline-flex;
+            align-items: center;
+            width: fit-content;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 0.68rem;
+            margin-bottom: 0;
+            font-weight: bold;
+            letter-spacing: 0.03em;
+            box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.45);
+        }
+
+        .label-quiz {
+            background: linear-gradient(135deg, #f6edd8 0%, #efdfb4 100%);
+            color: #9c6a2b;
+        }
+
+        .label-print {
+            background: linear-gradient(135deg, #e8f2ea 0%, #d7eadb 100%);
+            color: #4c7d59;
+        }
+
+        .icon {
+            position: relative;
+            z-index: 1;
+            width: 52px;
+            height: 52px;
+            margin: 10px 0 10px;
+            border-radius: 16px;
+            display: grid;
+            place-items: center;
+            font-size: 1.55rem;
+            background: linear-gradient(145deg, #fffefc 0%, #f6eddc 100%);
+            box-shadow:
+                inset 0 1px 0 rgba(255, 255, 255, 0.9),
+                0 7px 12px rgba(171, 154, 116, 0.14);
+            text-shadow: none;
+        }
+
+        .icon.icon-text {
+            font-size: 1.05rem;
+            font-weight: bold;
+            color: #6b4e3d;
+            letter-spacing: -0.04em;
+        }
+
+        .card h3 {
+            position: relative;
+            z-index: 1;
+            margin: 0 0 6px;
+            color: #5b4538;
+            font-size: 0.94rem;
+            line-height: 1.38;
+        }
+
+        .card p {
+            position: relative;
+            z-index: 1;
+            color: #6f655c;
+            font-size: 0.77rem;
+            line-height: 1.55;
+            margin: 0;
+        }
+
+        /* カテゴリごとのパステルカラー設定 */
+        .title-labo + .grid .card {
+            background: linear-gradient(180deg, #ffffff 0%, #f9f3fc 100%);
+        }
+
+        .title-labo + .grid .card .icon {
+            background: linear-gradient(145deg, #ffffff 0%, #eee0f7 100%);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 7px 12px rgba(171, 120, 196, 0.15);
+        }
+
+        .title-math + .grid .card {
+            background: linear-gradient(180deg, #ffffff 0%, #f4fbfb 100%);
+        }
+
+        .title-math + .grid .card .icon {
+            background: linear-gradient(145deg, #ffffff 0%, #dff3f0 100%);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 7px 12px rgba(120, 184, 174, 0.16);
+        }
+
+        .title-jp + .grid .card {
+            background: linear-gradient(180deg, #ffffff 0%, #fcf5ef 100%);
+        }
+
+        .title-jp + .grid .card .icon {
+            background: linear-gradient(145deg, #ffffff 0%, #f4e0d4 100%);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 7px 12px rgba(194, 139, 106, 0.14);
+        }
+
+        .title-brain + .grid .card {
+            background: linear-gradient(180deg, #ffffff 0%, #f6faf0 100%);
+        }
+
+        .title-brain + .grid .card .icon {
+            background: linear-gradient(145deg, #ffffff 0%, #e5f0d7 100%);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 7px 12px rgba(146, 173, 111, 0.16);
+        }
+
+        .title-art + .grid .card {
+            background: linear-gradient(180deg, #ffffff 0%, #fbf1f3 100%);
+        }
+
+        .title-art + .grid .card .icon {
+            background: linear-gradient(145deg, #ffffff 0%, #f3dbe1 100%);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 7px 12px rgba(194, 123, 146, 0.14);
+        }
+
+        .title-money + .grid .card {
+            background: linear-gradient(180deg, #ffffff 0%, #f8fbef 100%);
+        }
+
+        .title-money + .grid .card .icon {
+            background: linear-gradient(145deg, #ffffff 0%, #e7f0d4 100%);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 7px 12px rgba(132, 171, 101, 0.15);
+        }
+
+        .title-science + .grid .card {
+            background: linear-gradient(180deg, #ffffff 0%, #f4f5fb 100%);
+        }
+
+        .title-science + .grid .card .icon {
+            background: linear-gradient(145deg, #ffffff 0%, #e1e4f4 100%);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 7px 12px rgba(92, 107, 192, 0.14);
+        }
+
+        /* ▼▼▼ ボーナス・おすすめハイライト ▼▼▼ */
+        .card.highlighted {
+            position: relative;
+        }
+
+        .highlight-badge {
+            position: absolute;
+            top: -12px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 0.72rem;
+            font-weight: bold;
+            color: white;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.18);
+            z-index: 10;
+            white-space: nowrap;
+            background: linear-gradient(135deg, #ffb74d, #f57c00);
+        }
+
+        .card.highlight-bonus {
+            border-color: #ff9800 !important;
+            box-shadow: 0 8px 16px rgba(255, 152, 0, 0.28) !important;
+        }
+
+        .card.highlight-bonus:hover {
+            box-shadow: 0 12px 20px rgba(255, 152, 0, 0.38) !important;
+        }
+
+        .card.highlight-bonus .highlight-badge {
+            background: linear-gradient(135deg, #ffb74d, #f57c00);
+        }
+
+        .card.highlight-parent {
+            border-color: #ab47bc !important;
+            box-shadow: 0 8px 16px rgba(171, 71, 188, 0.28) !important;
+        }
+
+        .card.highlight-parent:hover {
+            box-shadow: 0 12px 20px rgba(171, 71, 188, 0.38) !important;
+        }
+
+        .card.highlight-parent .highlight-badge {
+            background: linear-gradient(135deg, #ce93d8, #ab47bc);
+        }
+
+        .card.highlight-both {
+            border-color: #f06292 !important;
+            box-shadow: 0 8px 16px rgba(240, 98, 146, 0.28) !important;
+        }
+
+        .card.highlight-both:hover {
+            box-shadow: 0 12px 20px rgba(240, 98, 146, 0.38) !important;
+        }
+
+        .card.highlight-both .highlight-badge {
+            background: linear-gradient(135deg, #ff9800, #ab47bc);
+        }
+
+        /* 下部メニュー：連結タイル型UI（既存index.htmlと同一） */
+        .bottom-menu-container {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1px;
+            background: #88cdf6;
+            border: 2px solid #88cdf6;
+            border-radius: 15px;
+            overflow: hidden;
+            margin: 15px auto 30px auto;
+            max-width: 800px;
+            box-shadow: 0 4px 12px rgba(136, 205, 246, 0.2);
+        }
+
+        .menu-btn-bottom {
+            background: #fff;
+            color: #6b4e3d;
+            text-decoration: none;
+            padding: 15px 5px;
+            font-weight: bold;
+            font-size: 0.9rem;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s;
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+            gap: 6px;
+        }
+
+        .menu-btn-bottom:hover {
+            background: #f0f9ff;
+        }
+
+        .menu-btn-bottom:active {
+            background: #cce7ff;
+        }
+
+        .menu-btn-bottom .btn-emoji {
+            font-size: 32px;
+            line-height: 1;
+            margin-bottom: 2px;
+        }
+
+        /* ▼▼▼ コラムセクション・コラム記事カード ▼▼▼ */
+        .column-section {
+            max-width: 1100px;
+            width: calc(100% - 40px);
+            margin: 44px auto 12px;
+            padding: 28px 26px 30px;
+            box-sizing: border-box;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, rgba(242, 250, 255, 0.96) 100%);
+            border: 1.5px solid rgba(136, 205, 246, 0.45);
+            border-radius: 26px;
+            box-shadow: 0 12px 26px rgba(120, 175, 210, 0.14);
+        }
+
+        .column-header {
+            margin-bottom: 20px;
+        }
+
+        .column-title {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 0 0 8px 0;
+            padding-left: 14px;
+            border-left: 7px solid #64b5f6;
+            font-size: 1.35rem;
+            color: #5b4538;
+        }
+
+        .column-badge {
+            background: #e6f4ff;
+            color: #2f77a8;
+            font-size: 0.78rem;
+            font-weight: bold;
+            padding: 4px 12px;
+            border-radius: 999px;
+        }
+
+        .column-lead {
+            margin: 0;
+            font-size: 0.88rem;
+            color: #6f655c;
+            line-height: 1.6;
+        }
+
+        .article-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 18px;
+        }
+
+        @media (max-width: 799px) {
+            .article-grid {
+                grid-template-columns: 1fr;
+                gap: 14px;
+            }
+        }
+
+        .article-card {
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            box-sizing: border-box;
+            text-decoration: none;
+            color: inherit;
+            border-radius: 22px;
+            padding: 18px 18px 16px;
+            background: linear-gradient(180deg, #ffffff 0%, #f5fbff 100%);
+            border: 1.5px solid rgba(136, 205, 246, 0.4);
+            box-shadow: 0 10px 20px rgba(120, 170, 200, 0.12);
+            transition: transform 0.24s, box-shadow 0.24s, border-color 0.24s;
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .article-card::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            background:
+                radial-gradient(circle at top right, rgba(167, 219, 250, 0.24), transparent 38%),
+                radial-gradient(circle at bottom left, rgba(255, 224, 178, 0.18), transparent 34%),
+                linear-gradient(180deg, rgba(255, 255, 255, 0.28), transparent 45%);
+            pointer-events: none;
+        }
+
+        .article-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 15px 26px rgba(110, 165, 205, 0.2);
+            border-color: #7cc4f5;
+        }
+
+        .article-card:active {
+            transform: translateY(2px);
+        }
+
+        .article-card-top {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 12px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .article-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 14px;
+            display: grid;
+            place-items: center;
+            font-size: 1.35rem;
+            flex-shrink: 0;
+            background: linear-gradient(145deg, #ffffff 0%, #dff1fc 100%);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 6px 12px rgba(130, 160, 180, 0.14);
+        }
+
+        .article-meta {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+
+        .article-tag {
+            display: inline-block;
+            width: fit-content;
+            font-size: 0.7rem;
+            font-weight: bold;
+            padding: 3px 10px;
+            border-radius: 999px;
+            background: #e3f3ff;
+            color: #2b6fa0;
+        }
+
+        .article-num {
+            font-size: 0.68rem;
+            font-weight: bold;
+            letter-spacing: 0.06em;
+            color: #a0958d;
+        }
+
+        .article-card-title {
+            position: relative;
+            z-index: 1;
+            margin: 0 0 8px 0;
+            font-size: 1.02rem;
+            font-weight: bold;
+            color: #5b4538;
+            line-height: 1.45;
+            transition: color 0.2s;
+        }
+
+        .article-card:hover .article-card-title {
+            color: #2b6fa0;
+        }
+
+        .article-card-desc {
+            position: relative;
+            z-index: 1;
+            margin: 0 0 14px 0;
+            font-size: 0.82rem;
+            color: #6f655c;
+            line-height: 1.62;
+            flex-grow: 1;
+        }
+
+        .article-card-cta {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+        }
+
+        .article-read-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.76rem;
+            font-weight: bold;
+            color: #3a86b7;
+            background: rgba(255, 255, 255, 0.9);
+            border: 1px solid rgba(136, 205, 246, 0.55);
+            border-radius: 999px;
+            padding: 5px 12px;
+            transition: background 0.2s, color 0.2s, border-color 0.2s, transform 0.2s;
+        }
+
+        .article-card:hover .article-read-pill {
+            background: #64b5f6;
+            color: #fff;
+            border-color: #64b5f6;
+            transform: translateX(2px);
+        }
+
+        /* コラム記事のパステルバリエーション */
+        .article-card.article-theme-sky {
+            background: linear-gradient(180deg, #ffffff 0%, #f4fbff 100%);
+        }
+
+        .article-card.article-theme-sky .article-icon {
+            background: linear-gradient(145deg, #ffffff 0%, #dff1fc 100%);
+        }
+
+        .article-card.article-theme-sky .article-tag {
+            background: #e3f3ff;
+            color: #2b6fa0;
+        }
+
+        .article-card.article-theme-warm {
+            background: linear-gradient(180deg, #ffffff 0%, #fffaf1 100%);
+            border-color: rgba(255, 193, 118, 0.45);
+        }
+
+        .article-card.article-theme-warm::before {
+            background:
+                radial-gradient(circle at top right, rgba(255, 214, 153, 0.24), transparent 38%),
+                radial-gradient(circle at bottom left, rgba(246, 224, 181, 0.22), transparent 34%),
+                linear-gradient(180deg, rgba(255, 255, 255, 0.28), transparent 45%);
+        }
+
+        .article-card.article-theme-warm .article-icon {
+            background: linear-gradient(145deg, #ffffff 0%, #f7e6c9 100%);
+        }
+
+        .article-card.article-theme-warm .article-tag {
+            background: #fff1d6;
+            color: #9c6a2b;
+        }
+
+        .article-card.article-theme-warm:hover {
+            border-color: #ffb74d;
+        }
+
+        .article-card.article-theme-warm:hover .article-card-title {
+            color: #b5651d;
+        }
+
+        .article-card.article-theme-mint {
+            background: linear-gradient(180deg, #ffffff 0%, #f4fbf6 100%);
+            border-color: rgba(153, 212, 169, 0.48);
+        }
+
+        .article-card.article-theme-mint::before {
+            background:
+                radial-gradient(circle at top right, rgba(178, 227, 192, 0.24), transparent 38%),
+                radial-gradient(circle at bottom left, rgba(215, 240, 222, 0.22), transparent 34%),
+                linear-gradient(180deg, rgba(255, 255, 255, 0.28), transparent 45%);
+        }
+
+        .article-card.article-theme-mint .article-icon {
+            background: linear-gradient(145deg, #ffffff 0%, #dcefe2 100%);
+        }
+
+        .article-card.article-theme-mint .article-tag {
+            background: #e3f5e8;
+            color: #3d7a52;
+        }
+
+        .article-card.article-theme-mint:hover {
+            border-color: #81c784;
+        }
+
+        .article-card.article-theme-mint:hover .article-card-title {
+            color: #2e7045;
+        }
+
+        .column-more-wrap {
+            text-align: center;
+            margin-top: 22px;
+        }
+
+        .column-more-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            text-decoration: none;
+            color: #3a86b7;
+            background: #fff;
+            font-weight: bold;
+            font-size: 0.92rem;
+            border: 2px solid #88cdf6;
+            padding: 10px 28px;
+            border-radius: 999px;
+            box-shadow: 0 4px 10px rgba(136, 205, 246, 0.22);
+            transition: background 0.2s, color 0.2s, transform 0.2s, box-shadow 0.2s;
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .column-more-btn:hover {
+            background: linear-gradient(135deg, #7cc4f5, #5aaee8);
+            color: #fff;
+            border-color: #5aaee8;
+            transform: translateY(-2px);
+            box-shadow: 0 7px 14px rgba(100, 181, 246, 0.3);
+        }
+
+        .column-more-btn:active {
+            transform: translateY(2px);
+        }
+
+        /* ▼▼▼ スマホ版ビュー（実機600px以下 ＆ PC擬似スマホ枠 .preview-mobile） ▼▼▼ */
+        /* PC上のスマホ擬似プレビュー枠 */
+        body.preview-mobile {
+            background-color: #d9e3ec;
+            padding: 16px 0 90px 0;
+        }
+
+        body.preview-mobile .page-viewport {
+            width: 390px;
+            max-width: calc(100vw - 24px);
+            min-height: auto;
+            margin: 0 auto;
+            border-radius: 30px;
+            border: 8px solid #3c3a39;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.22);
+            overflow-x: hidden;
+        }
+
+        /* PCプレビュー枠時の上部・下部UIモバイル調整 */
+        body.preview-mobile #daily-mission-area > div,
+        body.preview-mobile #parent-picks-area > div {
+            max-width: calc(100% - 24px) !important;
+            padding: 7px 10px !important;
+            border-radius: 14px !important;
+            margin: 10px auto 4px !important;
+        }
+
+        body.preview-mobile #daily-mission-inner > span:first-child,
+        body.preview-mobile #daily-mission-area .bonus-label-mission,
+        body.preview-mobile #daily-mission-area .daily-mission-chip,
+        body.preview-mobile #parent-picks-inline > span:nth-child(2),
+        body.preview-mobile #daily-mission-area .bonus-label-parent,
+        body.preview-mobile #daily-mission-area .parent-pick-chip,
+        body.preview-mobile #parent-picks-area > div > div > span:first-child,
+        body.preview-mobile #parent-picks-area .parent-pick-chip {
+            font-size: 0.72rem !important;
+            padding: 3px 9px !important;
+        }
+
+        body.preview-mobile main {
+            margin: 10px auto;
+            padding: 12px;
+        }
+
+        body.preview-mobile .top-utility-bar {
+            justify-content: center;
+            flex-wrap: nowrap;
+            gap: 5px;
+            margin-bottom: 12px;
+        }
+
+        body.preview-mobile .utility-btn {
+            font-size: 0.7rem;
+            padding: 5px 9px;
+            gap: 3px;
+            flex-shrink: 1;
+            min-width: 0;
+        }
+
+        body.preview-mobile .utility-btn-icon {
+            font-size: 0.8rem;
+        }
+
+        body.preview-mobile .menu-container {
+            grid-template-columns: repeat(3, 1fr);
+            margin: 10px 5px;
+            border-radius: 12px;
+        }
+
+        body.preview-mobile .menu-btn {
+            font-size: 0.75rem;
+            padding: 10px 2px;
+            min-height: 65px;
+        }
+
+        body.preview-mobile .menu-btn .btn-icon {
+            width: 32px;
+            height: 32px;
+        }
+
+        body.preview-mobile .random-start-area {
+            margin: 18px 5px 5px;
+        }
+
+        body.preview-mobile .random-start-button {
+            padding: 14px 10px;
+            border-radius: 16px;
+        }
+
+        body.preview-mobile .random-start-title {
+            font-size: 1.2rem;
+        }
+
+        body.preview-mobile .random-start-description {
+            font-size: 0.82rem;
+        }
+
+        body.preview-mobile .bottom-menu-container {
+            margin: 15px 5px 30px 5px;
+            border-radius: 12px;
+        }
+
+        body.preview-mobile .menu-btn-bottom {
+            font-size: 0.75rem;
+            padding: 10px 2px;
+            min-height: 65px;
+        }
+
+        body.preview-mobile .menu-btn-bottom .btn-emoji {
+            font-size: 28px;
+        }
+
+        body.preview-mobile .section-title {
+            font-size: 1.1rem;
+            padding: 10px 14px;
+            margin: 28px 0 12px 0;
+            border-radius: 14px;
+        }
+
+        body.preview-mobile .category-icon {
+            width: 30px;
+            height: 30px;
+        }
+
+        body.preview-mobile .column-section {
+            width: calc(100% - 24px);
+            margin: 28px auto 8px;
+            padding: 18px 14px 20px;
+            border-radius: 20px;
+        }
+
+        body.preview-mobile .column-title {
+            font-size: 1.12rem;
+            padding-left: 11px;
+            border-left-width: 6px;
+        }
+
+        body.preview-mobile .column-lead {
+            font-size: 0.8rem;
+            margin-bottom: 14px;
+        }
+
+        body.preview-mobile .article-grid {
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+
+        body.preview-mobile .article-card {
+            padding: 14px 14px 12px;
+            border-radius: 18px;
+        }
+
+        body.preview-mobile .article-icon {
+            width: 38px;
+            height: 38px;
+            font-size: 1.18rem;
+            border-radius: 12px;
+        }
+
+        body.preview-mobile .article-card-title {
+            font-size: 0.94rem;
+        }
+
+        body.preview-mobile .article-card-desc {
+            font-size: 0.78rem;
+            margin-bottom: 10px;
+        }
+
+        /* スマホ2列レイアウト（PCプレビュー枠用） */
+        body.preview-mobile.mobile-cols-2 .grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+        }
+
+        body.preview-mobile.mobile-cols-2 .card {
+            padding: 11px 11px 30px;
+            border-radius: 18px;
+        }
+
+        body.preview-mobile.mobile-cols-2 .icon {
+            width: 44px;
+            height: 44px;
+            font-size: 1.35rem;
+            margin: 8px 0 8px;
+            border-radius: 13px;
+        }
+
+        body.preview-mobile.mobile-cols-2 .icon.icon-text {
+            font-size: 0.9rem;
+        }
+
+        body.preview-mobile.mobile-cols-2 .card h3 {
+            font-size: 0.84rem;
+            line-height: 1.32;
+            margin: 0 0 5px;
+        }
+
+        body.preview-mobile.mobile-cols-2 .card p {
+            font-size: 0.71rem;
+            line-height: 1.45;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        body.preview-mobile.mobile-cols-2 .card::after {
+            width: 22px;
+            height: 22px;
+            font-size: 0.6rem;
+            right: 8px;
+            bottom: 8px;
+        }
+
+        body.preview-mobile.mobile-cols-2 .highlight-badge {
+            font-size: 0.62rem;
+            padding: 2px 8px;
+            top: -10px;
+        }
+
+        /* スマホ3列レイアウト（PCプレビュー枠用） */
+        body.preview-mobile.mobile-cols-3 .grid {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 8px;
+        }
+
+        body.preview-mobile.mobile-cols-3 .card {
+            padding: 10px 7px 11px;
+            border-radius: 15px;
+            text-align: center;
+            align-items: center;
+        }
+
+        body.preview-mobile.mobile-cols-3 .label {
+            font-size: 0.58rem;
+            padding: 2px 6px;
+        }
+
+        body.preview-mobile.mobile-cols-3 .icon {
+            width: 40px;
+            height: 40px;
+            font-size: 1.35rem;
+            margin: 6px auto 6px;
+            border-radius: 12px;
+        }
+
+        body.preview-mobile.mobile-cols-3 .icon.icon-text {
+            font-size: 0.8rem;
+        }
+
+        body.preview-mobile.mobile-cols-3 .card h3 {
+            font-size: 0.72rem;
+            line-height: 1.28;
+            margin: 0;
+            word-break: break-word;
+        }
+
+        body.preview-mobile.mobile-cols-3 .card p {
+            display: none;
+        }
+
+        body.preview-mobile.mobile-cols-3 .card::after {
+            display: none;
+        }
+
+        body.preview-mobile.mobile-cols-3 .highlight-badge {
+            font-size: 0.56rem;
+            padding: 2px 6px;
+            top: -10px;
+        }
+
+        /* 実機スマホ・狭幅画面（600px以下） */
+        @media (max-width: 600px) {
+            body,
+            body.preview-mobile {
+                background-color: #f0f9ff;
+                padding: 0 0 74px 0;
+            }
+
+            body.preview-mobile .page-viewport {
+                width: 100%;
+                max-width: 100%;
+                margin: 0;
+                border-radius: 0;
+                border: none;
+                box-shadow: none;
+            }
+
+            #daily-mission-area > div,
+            #parent-picks-area > div {
+                max-width: calc(100% - 24px) !important;
+                padding: 7px 10px !important;
+                border-radius: 14px !important;
+                margin: 10px auto 4px !important;
+            }
+
+            #daily-mission-inner > span:first-child,
+            #daily-mission-area .bonus-label-mission,
+            #daily-mission-area .daily-mission-chip,
+            #parent-picks-inline > span:nth-child(2),
+            #daily-mission-area .bonus-label-parent,
+            #daily-mission-area .parent-pick-chip,
+            #parent-picks-area > div > div > span:first-child,
+            #parent-picks-area .parent-pick-chip {
+                font-size: 0.72rem !important;
+                padding: 3px 9px !important;
+            }
+
+            main {
+                margin: 10px auto;
+                padding: 12px;
+            }
+
+            .top-utility-bar {
+                justify-content: center;
+                flex-wrap: nowrap;
+                gap: 5px;
+                margin-bottom: 12px;
+            }
+
+            .utility-btn {
+                font-size: clamp(0.65rem, 3vw, 0.72rem);
+                padding: 5px 8px;
+                gap: 3px;
+                flex-shrink: 1;
+                min-width: 0;
+            }
+
+            .utility-btn-icon {
+                font-size: 0.8rem;
+            }
+
+            .menu-container {
+                grid-template-columns: repeat(3, 1fr);
+                margin: 10px 5px;
+                border-radius: 12px;
+            }
+
+            .menu-btn {
+                font-size: 0.75rem;
+                padding: 10px 2px;
+                min-height: 65px;
+            }
+
+            .menu-btn .btn-icon {
+                width: 32px;
+                height: 32px;
+            }
+
+            .random-start-area {
+                margin: 18px 5px 5px;
+            }
+
+            .random-start-button {
+                padding: 14px 10px;
+                border-radius: 16px;
+            }
+
+            .random-start-title {
+                font-size: 1.2rem;
+            }
+
+            .random-start-description {
+                font-size: 0.82rem;
+            }
+
+            .bottom-menu-container {
+                margin: 15px 5px 30px 5px;
+                border-radius: 12px;
+            }
+
+            .menu-btn-bottom {
+                font-size: 0.75rem;
+                padding: 10px 2px;
+                min-height: 65px;
+            }
+
+            .menu-btn-bottom .btn-emoji {
+                font-size: 28px;
+            }
+
+            .section-title {
+                font-size: 1.1rem;
+                padding: 10px 14px;
+                margin: 28px 0 12px 0;
+                border-radius: 14px;
+            }
+
+            .category-icon {
+                width: 30px;
+                height: 30px;
+            }
+
+            /* 実機スマホ：デフォルト2列 */
+            .grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 10px;
+            }
+
+            .card {
+                padding: 11px 11px 30px;
+                border-radius: 18px;
+            }
+
+            .icon {
+                width: 44px;
+                height: 44px;
+                font-size: 1.35rem;
+                margin: 8px 0 8px;
+                border-radius: 13px;
+            }
+
+            .icon.icon-text {
+                font-size: 0.9rem;
+            }
+
+            .card h3 {
+                font-size: 0.84rem;
+                line-height: 1.32;
+                margin: 0 0 5px;
+            }
+
+            .card p {
+                font-size: 0.71rem;
+                line-height: 1.45;
+                display: -webkit-box;
+                -webkit-line-clamp: 3;
+                -webkit-box-orient: vertical;
+                overflow: hidden;
+            }
+
+            .card::after {
+                width: 22px;
+                height: 22px;
+                font-size: 0.6rem;
+                right: 8px;
+                bottom: 8px;
+            }
+
+            .highlight-badge {
+                font-size: 0.62rem;
+                padding: 2px 8px;
+                top: -10px;
+            }
+
+            /* 実機スマホ：3列切替時 */
+            body.mobile-cols-3 .grid {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+                gap: 8px;
+            }
+
+            body.mobile-cols-3 .card {
+                padding: 10px 7px 11px;
+                border-radius: 15px;
+                text-align: center;
+                align-items: center;
+            }
+
+            body.mobile-cols-3 .label {
+                font-size: 0.58rem;
+                padding: 2px 6px;
+            }
+
+            body.mobile-cols-3 .icon {
+                width: 40px;
+                height: 40px;
+                font-size: 1.35rem;
+                margin: 6px auto 6px;
+                border-radius: 12px;
+            }
+
+            body.mobile-cols-3 .icon.icon-text {
+                font-size: 0.8rem;
+            }
+
+            body.mobile-cols-3 .card h3 {
+                font-size: 0.72rem;
+                line-height: 1.28;
+                margin: 0;
+                word-break: break-word;
+            }
+
+            body.mobile-cols-3 .card p {
+                display: none;
+            }
+
+            body.mobile-cols-3 .card::after {
+                display: none;
+            }
+
+            body.mobile-cols-3 .highlight-badge {
+                font-size: 0.56rem;
+                padding: 2px 6px;
+                top: -10px;
+            }
+
+            /* 実機スマホ：コラムセクション調整 */
+            .column-section {
+                width: calc(100% - 24px);
+                margin: 28px auto 8px;
+                padding: 18px 14px 20px;
+                border-radius: 20px;
+            }
+
+            .column-title {
+                font-size: 1.12rem;
+                padding-left: 11px;
+                border-left-width: 6px;
+            }
+
+            .column-lead {
+                font-size: 0.8rem;
+                margin-bottom: 14px;
+            }
+
+            .article-grid {
+                grid-template-columns: 1fr;
+                gap: 12px;
+            }
+
+            .article-card {
+                padding: 14px 14px 12px;
+                border-radius: 18px;
+            }
+
+            .article-icon {
+                width: 38px;
+                height: 38px;
+                font-size: 1.18rem;
+                border-radius: 12px;
+            }
+
+            .article-card-title {
+                font-size: 0.94rem;
+            }
+
+            .article-card-desc {
+                font-size: 0.78rem;
+                margin-bottom: 10px;
+            }
+        }
+
+        @media (max-width: 340px) {
+            .utility-btn-icon {
+                display: none;
+            }
+        }
+
+        /* ▼▼▼ デザイン確認用フローティングツールバー ▼▼▼ */
+        .preview-toolbar {
+            position: fixed;
+            right: 14px;
+            bottom: 14px;
+            z-index: 9000;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(255, 255, 255, 0.95);
+            border: 2px solid #ffad60;
+            border-radius: 999px;
+            padding: 6px 10px;
+            box-shadow: 0 8px 22px rgba(85, 76, 70, 0.22);
+            backdrop-filter: blur(6px);
+        }
+
+        .preview-toolbar-label {
+            font-size: 0.75rem;
+            font-weight: bold;
+            color: #8d6e63;
+            padding: 0 4px;
+            white-space: nowrap;
+        }
+
+        .preview-btn {
+            border: 1.5px solid #ffd599;
+            background: #fff8f0;
+            color: #6b4e3d;
+            border-radius: 999px;
+            padding: 6px 12px;
+            font-family: inherit;
+            font-size: 0.78rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.15s, color 0.15s, transform 0.1s;
+            white-space: nowrap;
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .preview-btn:hover {
+            background: #ffe8cc;
+        }
+
+        .preview-btn:active {
+            transform: translateY(2px);
+        }
+
+        .preview-btn.active {
+            background: #ff9800;
+            border-color: #ff9800;
+            color: #fff;
+            box-shadow: 0 3px 8px rgba(255, 152, 0, 0.32);
+        }
+
+        @media (max-width: 600px) {
+            .preview-toolbar {
+                right: 10px;
+                bottom: 10px;
+                padding: 5px 8px;
+                gap: 4px;
+            }
+
+            .preview-toolbar-label {
+                display: none;
+            }
+
+            .preview-btn-pc {
+                display: none;
+            }
+
+            .preview-btn {
+                padding: 6px 10px;
+                font-size: 0.74rem;
+            }
+        }
+    </style>
+</head>
+
+<body class="mobile-cols-2">
+
+    <div class="page-viewport" id="page-viewport">
+
+    <header class="hero-header"></header>
+
+    <div id="daily-mission-area"></div>
+    <div id="parent-picks-area"></div>
+
+    <main>
+        <h1 class="visually-hidden">ぱぱん式 まなびポータル</h1>
+        <div class="top-area-wrap">
+        <div class="top-utility-bar">
+            <button type="button" class="utility-btn utility-btn-sugoroku" onclick="location.href='sugoroku/sugoroku.html'">
+                <span class="utility-btn-icon" aria-hidden="true">🗺️</span>ミッションすごろく
+            </button>
+            <button type="button" class="utility-btn utility-btn-howto" onclick="openHowtoModal()">
+                <span class="utility-btn-icon" aria-hidden="true">💡</span>あそびかた
+            </button>
+            <button type="button" class="utility-btn utility-btn-help" onclick="location.href='help.html'">
+                <span class="utility-btn-icon" aria-hidden="true">💬</span>ヘルプ
+            </button>
+        </div>
+        <div class="filter-container">
+            <div class="filter-row">
+                <div class="filter-group">
+                    <span class="filter-icon">📋</span>
+                    <select class="filter-select" id="age-filter" onchange="applyFilters()">
+                        <option value="all">ねんれい：ぜんぶ</option>
+                        <option value="3,4">3,4さい</option>
+                        <option value="5">5さい</option>
+                        <option value="6">6さい</option>
+                        <option value="7">7さい</option>
+                        <option value="8">8さい</option>
+                        <option value="9">9さい</option>
+                        <option value="10">10さい〜</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <span class="filter-icon">🎮</span>
+                    <select class="filter-select" id="type-filter" onchange="applyFilters()">
+                        <option value="all">タイプ：ぜんぶ</option>
+                        <option value="クイズ">クイズ</option>
+                        <option value="ゲーム">ゲーム</option>
+                        <option value="がくしゅう">がくしゅう</option>
+                        <option value="パズル">パズル</option>
+                        <option value="おんがく">おんがく</option>
+                        <option value="たいけん">たいけん</option>
+                        <option value="プログラミング">プログラミング</option>
+                        <option value="プリント">プリント</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <span class="filter-icon">🔍</span>
+                    <input type="text" class="filter-search" id="keyword-search" placeholder="さがす..."
+                        oninput="applyFilters()">
+                </div>
+            </div>
+
+            <div class="menu-container">
+                <a href="record.html" class="menu-btn"><img src="image/kiroku_icon.webp" class="btn-icon" alt="">きろく</a>
+                <a href="gacha.html" class="menu-btn"><img src="image/gacha_icon.webp" class="btn-icon" alt="">ガチャ</a>
+                <a href="bank.html" class="menu-btn"><img src="image/bank_icon.webp" class="btn-icon" alt="">ぎんこう</a>
+                <a href="stock.html" class="menu-btn"><img src="image/stock_icon.webp" class="btn-icon" alt="">しょうけん</a>
+                <a href="room.html" class="menu-btn"><img src="image/myroom_icon.webp" class="btn-icon" alt="">ルーム</a>
+                <a href="ura/sheep_stable.html" class="menu-btn"><img src="image/sheep_icon.webp" class="btn-icon"
+                        alt="">ひつじ</a>
+            </div>
+
+            <!-- ▼ カテゴリフィルターチップ ▼ -->
+            <div class="category-chip-container">
+                <button class="category-chip chip-math" onclick="filterByCategory('title-math', this)">さんすう</button>
+                <button class="category-chip chip-jp" onclick="filterByCategory('title-jp', this)">ことば</button>
+                <button class="category-chip chip-labo" onclick="filterByCategory('title-labo', this)">ラボ</button>
+                <button class="category-chip chip-brain" onclick="filterByCategory('title-brain', this)">脳トレ</button>
+                <button class="category-chip chip-art" onclick="filterByCategory('title-art', this)">アート</button>
+                <button class="category-chip chip-money" onclick="filterByCategory('title-money', this)">くらし</button>
+                <button class="category-chip chip-science"
+                    onclick="filterByCategory('title-science', this)">かがく</button>
+            </div>
+        </div>
+
+
+
+        <div class="random-start-area">
+            <button type="button" class="random-start-button" onclick="startRandomContent()">
+                <span class="random-start-title">🎲 おまかせスタート</span>
+                <span class="random-start-description">なにが出るかはおたのしみ！すぐにはじめるよ</span>
+            </button>
+        </div>
+
+        </div><!-- /.top-area-wrap -->
+        <h2 class="section-title title-labo" id="title-labo"><img src="image/labo_icon.webp" class="category-icon"
+                alt=""> パフォーマンスラボ</h2>
+        <div class="grid">
+            <a href="learning_labo/labo.html" class="card" data-age="6,7,8,9,10,11,12" data-type="がくしゅう">
+                <span class="label label-quiz">そくてい</span>
+                <div class="icon">📋</div>
+                <h3>がくしゅうスターラボ</h3>
+                <p>様々なミニテストでいろいろな<ruby>勉強<rt>べんきょう</rt></ruby>の<ruby>習熟度<rt>しゅうじゅくど</rt></ruby>をはかろう！</p>
+            </a>
+
+            <a href="performance_labo/labo.html" class="card" data-age="6,7,8,9,10,11,12" data-type="ゲーム">
+                <span class="label label-quiz">そくてい</span>
+                <div class="icon">🔬</div>
+                <h3>スポーツ能力測定ラボ</h3>
+                <p>5つのミニゲームで、きみの<ruby>能力<rt>のうりょく</rt></ruby>をはかろう！レーダーチャートで<ruby>結果<rt>けっか</rt></ruby>がみえるよ</p>
+            </a>
+
+            <a href="performance_labo/labo2.html" class="card" data-age="6,7,8,9,10,11,12" data-type="ゲーム">
+                <span class="label label-quiz">そくてい</span>
+                <div class="icon">🧪</div>
+                <h3>感覚測定ラボ</h3>
+                <p>5つのミニゲームで、きみの「<ruby>直感<rt>ちょっかん</rt></ruby>・<ruby>感覚<rt>かんかく</rt></ruby>」をはかろう！量やスピード、色などの感覚を確かめよう！
+                </p>
+            </a>
+
+            <a href="performance_labo/labo3.html" class="card" data-age="6,7,8,9,10,11,12" data-type="ゲーム">
+                <span class="label label-quiz">そくてい</span>
+                <div class="icon">🧠</div>
+                <h3>きおく力測定ラボ</h3>
+                <p>5つのミニゲームで、きみの「<ruby>記憶力<rt>きおくりょく</rt></ruby>」の限界をはかろう！レーダーチャートで<ruby>記憶<rt>きおく</rt></ruby>のタイプがわかるよ！</p>
+            </a>
+
+            <a href="programming_labo/index.html" class="card" data-age="6,7,8,9,10,11,12" data-type="プログラミング">
+                <span class="label label-quiz">プログラミング</span>
+                <div class="icon">💻</div>
+                <h3>プログラミングラボ</h3>
+                <p>キャラをおいて命令カードをならべよう！上からじゅんに動かしたり、ずっと動くルールを作れるよ</p>
+            </a>
+
+        </div>
+
+        <h2 class="section-title title-math"><img src="image/math_icon.webp" class="category-icon" alt=""> さんすう・けいさん
+        </h2>
+        <div class="grid">
+
+
+            <a href="sansuu.html" class="card" data-age="5,6,7,8,9,10,11,12">
+                <span class="label label-quiz">クイズ</span>
+                <div class="icon">⏱️</div>
+                <h3>さんすうタイムアタック</h3>
+                <p>たしざん、ひきざん、かけざん！10問早解き新記録にちょうせんだ</p>
+            </a>
+
+            <a href="sansuu_bunsu.html" class="card" data-age="8,9,10,11,12">
+                <span class="label label-quiz">クイズ</span>
+                <div class="icon">⏱️</div>
+                <h3>分数タイムアタック</h3>
+                <p>分数のたしざん、ひきざん、かけ算！暗算で10問はやとき！</p>
+            </a>
+
+            <a href="make10.html" class="card" data-age="4,5,6,7,8">
+                <span class="label label-quiz">クイズ</span>
+                <div class="icon">🔟</div>
+                <h3>あわせて10（メイクテン）</h3>
+                <p>あといくつで10になる？くりあがりのきほん！</p>
+            </a>
+
+            <a href="rain.html" class="card" data-age="6,7,8,9,10,11,12">
+                <span class="label label-quiz">ゲーム</span>
+                <div class="icon">☔</div>
+                <h3>あめふりさんすう</h3>
+                <p>空からおちてくるもんだいを、キーパッドでうってけそう！</p>
+            </a>
+
+            <a href="dungeon.html" class="card" data-age="6,7,8,9,10">
+                <span class="label label-quiz">RPG</span>
+                <div class="icon">🗡️</div>
+                <h3>計算ダンジョン</h3>
+                <p>もんだいを解いてモンスターをたおそう！どこまで進めるかな？</p>
+            </a>
+
+            <a href="math_strike.html" class="card" data-age="6,7,8,9,10,11,12">
+                <span class="label label-quiz">ゲーム</span>
+                <div class="icon">🎱</div>
+                <h3>計算ビリヤード</h3>
+                <p>ビリヤードとたし算を組み合わせたさんすうゲーム！おとなでもおもしろい！</p>
+            </a>
+
+            <a href="math_molkky.html" class="card" data-age="6,7,8,9,10,11,12">
+                <span class="label label-quiz">ゲーム</span>
+                <div class="icon">🪵</div>
+                <h3>ひきざんモルック</h3>
+                <p>ねらったピンをたおして数字をひこう！目標の数字にぴったり合わせるモルックゲーム！</p>
+            </a>
+
+            <a href="calc_puzzle.html" class="card" data-age="5,6,7,8,9,10,11,12">
+                <span class="label label-quiz">パズル</span>
+                <div class="icon">🧩</div>
+                <h3>けいさんパズル</h3>
+                <p>数字ときごうのタイルをならべて、もくひょうの数になるしきをつくろう！</p>
+            </a>
+
+            <a href="flash_anzan.html" class="card" data-age="6,7,8,9,10,11,12">
+                <span class="label label-quiz">クイズ</span>
+                <div class="icon">🧮</div>
+                <h3>フラッシュあんざん</h3>
+                <p>じゅんばんに出る数字をたそう！1けた〜3けたまで</p>
+            </a>
+
+            <a href="99.html" class="card" data-age="6,7,8">
+                <span class="label label-quiz">クイズ</span>
+                <div class="icon">✖</div>
+                <h3>かけざん九九チャレンジ</h3>
+                <p>九九（くく）のよみかたをおぼえるクイズ</p>
+            </a>
+
+            <a href="kakezan_maze.html" class="card" data-age="6,7,8,9,10,11,12">
+                <span class="label label-quiz">ゲーム</span>
+                <div class="icon">🌲</div>
+                <h3>かけざんめいろたんけん</h3>
+                <p>こたえの数字を1けたずつたどってゴールをめざそう！1〜9の段＆ミックスでタイムアタック！</p>
+            </a>
+
+            <a href="whattime.html" class="card" data-age="6,7,8">
+                <span class="label label-quiz">クイズ</span>
+                <div class="icon">🕒</div>
+                <h3>とけいの読み方</h3>
+                <p>いまなんじ？とけいをみて正しいじかんをえらぼう！</p>
+            </a>
+
+            <a href="bunsu_learn.html" class="card" data-age="7,8,9,10">
+                <span class="label label-quiz">がくしゅう</span>
+                <div class="icon">🍕</div>
+                <h3>分数マスター</h3>
+                <p>ステージをクリアして分数をマスターしよう！</p>
+            </a>
+
+            <a href="shousu_learn.html" class="card" data-age="7,8,9,10">
+                <span class="label label-quiz">がくしゅう</span>
+                <div class="icon">💧</div>
+                <h3>小数マスター</h3>
+                <p>ブロックで小数をマスターしよう！1と0.1と0.01のひみつ</p>
+            </a>
+
+            <a href="warizan_learn.html" class="card" data-age="7,8,9,10">
+                <span class="label label-quiz">がくしゅう</span>
+                <div class="icon">➗</div>
+                <h3>割り算マスター</h3>
+                <p>ステージをクリアして割り算をマスターしよう！</p>
+            </a>
+
+            <a href="wariai_learn.html" class="card" data-age="8,9,10,11,12">
+                <span class="label label-quiz">がくしゅう</span>
+                <div class="icon">📊</div>
+                <h3>割合と％マスター</h3>
+                <p>ステージをクリアして割合をマスターしよう！</p>
+            </a>
+
+            <a href="water.html" class="card" data-age="8,9,10,11,12">
+                <span class="label label-quiz">パズル</span>
+                <div class="icon">💧</div>
+                <h3>分数少数水槽パズル</h3>
+                <p>コップの水を入れて目盛りをあわせよう。「分数」と「小数」の変換を体感！</p>
+            </a>
+
+            <a href="triangle.html" class="card" data-age="8,9,10,11,12">
+                <span class="label label-quiz">クイズ</span>
+                <div class="icon">📐</div>
+                <h3>三角形の内角</h3>
+                <p>三角形の内角の和は180度！わかっている角から「x」を計算しよう</p>
+            </a>
+
+        </div>
+
+        <h2 class="section-title title-jp"><img src="image/Language_icon.webp" class="category-icon" alt=""> こくご・ことば
+        </h2>
+        <div class="grid">
+            <a href="crossword/index.html" class="card" data-age="6,7,8">
+                <span class="label label-quiz">パズル</span>
+                <div class="icon">🔤</div>
+                <h3>もりのクロスワード</h3>
+                <p>たて・よこの ことばを といて、ひみつの キーワードを みつけよう！</p>
+            </a>
+
+            <a href="kanji_learn.html" class="card" data-age="6,7,8,9,10">
+                <span class="label label-quiz">がくしゅう</span>
+                <div class="icon">📚</div>
+                <h3>漢字フラッシュカード</h3>
+                <p>フラッシュカードで漢字をおぼえよう！おぼえた漢字は「ずかん」にのるよ</p>
+            </a>
+
+            <a href="bunpo_learn.html" class="card" data-age="7,8,9,10,11,12">
+                <span class="label label-quiz">がくしゅう</span>
+                <div class="icon">📝</div>
+                <h3>文法マスター</h3>
+                <p>ステージをクリアして言葉のきまり（文法）をマスターしよう！</p>
+            </a>
+
+            <a href="bunsho.html" class="card" data-age="5,6,7,8">
+                <span class="label label-quiz">クイズ</span>
+                <div class="icon">🧩</div>
+                <h3>バラバラぶんしょう</h3>
+                <p>ことばをならびかえて、ただしい文章をつくろう！</p>
+            </a>
+
+            <a href="katakana.html" class="card" data-age="5,6,7,8">
+                <span class="label label-quiz">クイズ</span>
+                <div class="icon">📖</div>
+                <h3>カタカナへんかん</h3>
+                <p>ひらがなをカタカナになおす特訓！ぜんぶわかるかな？</p>
+            </a>
+
+            <a href="1gradekanji.html" class="card" data-age="6,7,8">
+                <span class="label label-quiz">クイズ</span>
+                <div class="icon">✏️</div>
+                <h3>1年生のかんじクイズ</h3>
+                <p>ぶんしょうにあてはまる正しい漢字をえらぼう</p>
+            </a>
+
+            <a href="kanji_dungeon_2grade.html" class="card" data-age="7,8,9,10">
+                <span class="label label-quiz">RPG</span>
+                <div class="icon">🗡️</div>
+                <h3>漢字ダンジョン（2年生）</h3>
+                <p>漢字の読みをもんだいで冒険！160の漢字をマスターしよう！</p>
+            </a>
+
+            <a href="kanji_card_battle.html" class="card" data-age="6,7,8,9,10,11,12">
+                <span class="label label-quiz">ゲーム</span>
+                <div class="icon">🃏</div>
+                <h3><ruby>漢字<rt>かんじ</rt>カードバトル</ruby></h3>
+                <p>全学年対応！アンと漢字で勝負！お題にあうカードを10秒以内に選ぼう</p>
+            </a>
+
+            <a href="alphabet.html" class="card" data-age="5,6,7,8,9">
+                <span class="label label-quiz">クイズ</span>
+                <div class="icon icon-text">ABC</div>
+                <h3>AからZアルファベット</h3>
+                <p>アルファベットをABCからXYZまでじゅんばんにおしておぼえよう</p>
+            </a>
+
+            <a href="alphabet_read.html" class="card" data-age="5,6,7,8">
+                <span class="label label-quiz">クイズ</span>
+                <div class="icon">🗣️</div>
+                <h3>ABCよみかたクイズ</h3>
+                <p>「A」は「エー」、「Z」は「ズィー」。読み方をクイズでおぼえよう</p>
+            </a>
+
+            <a href="romaji_quiz.html" class="card" data-age="8,9,10,11,12">
+                <span class="label label-quiz">クイズ</span>
+                <div class="icon">🔤</div>
+                <h3>ローマ字 虫くい</h3>
+                <p>ひらがなをローマ字にしよう。「？」にはいるアルファベットはどれかな？</p>
+            </a>
+
+            <a href="rain_romaji.html" class="card" data-age="8,9,10,11,12">
+                <span class="label label-quiz">ゲーム</span>
+                <div class="icon">🔤</div>
+                <h3>あめふりローマ字（子音）</h3>
+                <p>ひらがなに合うアルファベット（k~w）を押して消そう！</p>
+            </a>
+
+            <a href="rain_vowel.html" class="card" data-age="8,9,10,11,12">
+                <span class="label label-quiz">ゲーム</span>
+                <div class="icon">🗣️</div>
+                <h3>あめふりローマ字（母音）</h3>
+                <p>ひらがなの母音（a,i,u,e,o）をえらんで押そう！</p>
+            </a>
+
+            <a href="eigo_nakama.html" class="card" data-age="5,6,7,8,9,10,11,12">
+                <span class="label label-quiz">パズル</span>
+                <div class="icon">🧩</div>
+                <h3>えいごDEなかまさがし</h3>
+                <p>上から落ちてくる英語のブロックを絵やカテゴリでつなげて消そう！</p>
+            </a>
+
+            <a href="100home.html" class="card" data-age="7,8,9,10,11,12">
+                <span class="label label-quiz">クイズ</span>
+                <div class="icon">👘</div>
+                <h3>五色百人一首クイズ</h3>
+                <p>上の句にあう下の句をあてよう！五色百人一首の色ごとにわかれているよ</p>
+            </a>
+
+            <a href="daily_english.html" class="card" data-age="6,7,8,9,10,11,12">
+                <span class="label label-quiz">クイズ</span>
+                <div class="icon">🗣️</div>
+                <h3>まいにちエイゴ</h3>
+                <p>よくつかう英会話のフレーズをおぼえよう！タイムアタック！</p>
+            </a>
+
+            <a href="english_talk.html" class="card" data-age="6,7,8,9,10,11,12">
+                <span class="label label-quiz">ロールプレイ</span>
+                <div class="icon">🗣️</div>
+                <h3>アンと英語でおしゃべり</h3>
+                <p>プロフィールを入力してから、アンと英語でおしゃべりしよう！</p>
+            </a>
+        </div>
+
+        <h2 class="section-title title-brain"><img src="image/puzzle_icon.webp" class="category-icon" alt=""> 脳トレ・パズル
+        </h2>
+        <div class="grid">
+            <a href="memory.html" class="card" data-age="4,5,6,7">
+                <span class="label label-quiz">ゲーム</span>
+                <div class="icon">🃏</div>
+                <h3>どうぶつあわせ</h3>
+                <p>カードをめくって同じ絵をみつけよう！きおく力をきたえるよ</p>
+            </a>
+
+            <a href="flash.html" class="card" data-age="4,5,6,7,8,9,10,11,12">
+                <span class="label label-quiz">クイズ</span>
+                <div class="icon">⚡</div>
+                <h3>フラッシュえもじ</h3>
+                <p>いっしゅんだけみえる絵文字（えもじ）のじゅんばんをおぼえてね！</p>
+            </a>
+
+            <a href="numbers.html" class="card" data-age="5,6,7,8,9,10,11,12">
+                <span class="label label-quiz">ゲーム</span>
+                <div class="icon">🔢</div>
+                <h3>1から25までタッチ</h3>
+                <p>バラバラの数字を1からじゅんばんにさがそう！</p>
+            </a>
+
+            <a href="youji.html" class="card" data-age="3,4,5">
+                <span class="label label-quiz">クイズ</span>
+                <div class="icon">🍎</div>
+                <h3>えあわせパズル</h3>
+                <p>おなじイラストをみつけるちいさいこむけのかんたんパズル</p>
+            </a>
+
+            <a href="kyorokyoro.html" class="card" data-age="5,6,7,8,9,10,11,12">
+                <span class="label label-quiz">クイズ</span>
+                <div class="icon">👀</div>
+                <h3>どこにきえた？動体視力</h3>
+                <p>はこの上を高速でうごくキャラクターを目で追おう！どこで消えたか当てるゲーム</p>
+            </a>
+
+            <a href="search_count.html" class="card" data-age="5,6,7,8,9,10">
+                <span class="label label-quiz">クイズ</span>
+                <div class="icon">🔎</div>
+                <h3>かぞえてさがして</h3>
+                <p>にているもじがまざっているよ。せいかいのもじはいくつあるかな？</p>
+            </a>
+
+            <a href="count30.html" class="card" data-age="6,7,8,9,10,11,12">
+                <span class="label label-quiz">ゲーム</span>
+                <div class="icon">🗣️</div>
+                <h3>30をいわせろ！</h3>
+                <p>じゅんばんに数字を言うゲーム。「30」を言ったら負けだよ！必勝法（ひっしょうほう）わかるかな？</p>
+            </a>
+
+            <a href="molkky.html" class="card" data-age="6,7,8,9,10,11,12">
+                <span class="label label-quiz">ゲーム</span>
+                <div class="icon">🪵</div>
+                <h3>森のモルック</h3>
+                <p>棒の着地点をねらってピンをたおそう！ぴったり50点をめざす戦略ゲーム！</p>
+            </a>
+
+            <a href="tsumitsumi.html" class="card" data-age="6,7,8,9,10,11,12">
+                <span class="label label-quiz">ゲーム</span>
+                <div class="icon">🧱</div>
+                <h3>漢字つみつみ</h3>
+                <p>漢字のブロックをつみあげよう！くずれないように気をつけて！</p>
+            </a>
+
+            <a href="rail.html" class="card" data-age="5,6,7,8,9,10,11,12">
+                <span class="label label-quiz">パズル</span>
+                <div class="icon">🚃</div>
+                <h3>つなげて！トロッコ</h3>
+                <p>バラバラのレールを回転させて、エゾリスのヒーが乗るゴールまでの道をつくろう！脳トレ！</p>
+            </a>
+
+            <a href="detective.html" class="card" data-age="6,7,8,9,10,11,12">
+                <span class="label label-quiz">パズル</span>
+                <div class="icon">🕵️‍♂️</div>
+                <h3>名探偵ぱぱん</h3>
+                <p>ウソをついている「はんにん」はだれだ！？<ruby>証言<rt>しょうげん</rt></ruby>を<ruby>読<rt>よ</rt></ruby>んで<ruby>推理<rt>すいり</rt></ruby>しよう！</p>
+            </a>
+
+            <a href="attention_dual_task.html" class="card" data-age="6,7,8,9,10,11,12">
+                <span class="label label-quiz">ゲーム</span>
+                <div class="icon">🔔</div>
+                <h3>デュアルタスク</h3>
+                <p>計算をしながらベルを見つけよう！ふたつのことを同時にできるかな？</p>
+            </a>
+
+            <a href="memory_route.html" class="card" data-age="5,6,7,8,9,10,11,12">
+                <span class="label label-quiz">ゲーム</span>
+                <div class="icon">👣</div>
+                <h3>きおくルートたんけん</h3>
+                <p>光ったマスの順番を覚えてたどろう！めざせパーフェクト！</p>
+            </a>
+
+            <a href="dokidoki_obstacle.html" class="card" data-age="6,7,8,9,10,11,12">
+                <span class="label label-quiz">ゲーム</span>
+                <div class="icon">⚡</div>
+                <h3>ドキドキ障害物</h3>
+                <p>かべや動く障害物にぶつからないように、ゴールまでなぞって進もう！</p>
+            </a>
+
+            <a href="fingers_chess.html" class="card" data-age="6,7,8,9,10,11,12">
+                <span class="label label-quiz">ゲーム</span>
+                <div class="icon">🖐️</div>
+                <h3>フィンガーチェス</h3>
+                <p>指を使った戦略ゲーム！相手の指を全部消せるかな？再分配も活用しよう！</p>
+            </a>
+
+            <a href="volleyball.html" class="card" data-age="5,6,7,8,9,10,11,12">
+                <span class="label label-quiz">ゲーム</span>
+                <div class="icon">🏐</div>
+                <h3>消えるバレーボール</h3>
+                <p>ボールが消える！？落下地点を予想して、くまのピッピと無限ラリーに挑戦しよう！</p>
+            </a>
+
+            <a href="passcode.html" class="card" data-age="6,7,8,9,10,11,12">
+                <span class="label label-quiz">ゲーム</span>
+                <div class="icon">🔐</div>
+                <h3>パスコードをあてよう！</h3>
+                <p>表示されるパスコードとヒントをおぼえて入力しよう！きおく×ナゾとき！</p>
+            </a>
+
+            <a href="crane_bar_threading.html" class="card" data-age="6,7,8,9,10,11,12">
+                <span class="label label-quiz">ゲーム</span>
+                <div class="icon">🕹️</div>
+                <h3>クレーンゲーム棒とおし</h3>
+                <p>2つのボタンで棒の位置を決めよう！穴に通せたらポイントゲット</p>
+            </a>
+
+            <a href="slide_puzzle.html" class="card" data-age="5,6,7,8,9,10,11,12">
+                <span class="label label-quiz">パズル</span>
+                <div class="icon">🖼️</div>
+                <h3>スライドパズル・アトリエ</h3>
+                <p>ピースをスライドして絵を完成させよう！自分の写真でも遊べるよ</p>
+            </a>
+
+        </div>
+
+        <h2 class="section-title title-art"><img src="image/art_icon.webp" class="category-icon" alt=""> おんがく・アート</h2>
+        <div class="grid">
+
+            <a href="color_lab.html" class="card" data-age="5,6,7,8">
+                <span class="label label-quiz">じっけん</span>
+                <div class="icon">🎨</div>
+                <h3>いろまぜ実験室</h3>
+                <p>絵の具をまぜて色をつくろう！あか＋きいろ は なに色？</p>
+            </a>
+
+            <a href="enogu_creator.html" class="card" data-age="5,6,7,8,9,10,11,12">
+                <span class="label label-quiz">ゲーム</span>
+                <div class="icon">🎨</div>
+                <h3>えのぐクリエーター</h3>
+                <p>赤・青・黄をまぜて12色をつくろう！落ちてくる色をねらいうちするアクションゲーム！</p>
+            </a>
+
+            <a href="leaf_stamp_workshop.html" class="card" data-age="4,5,6,7,8,9,10,11,12">
+                <span class="label label-quiz">たいけん</span>
+                <div class="icon">🍃</div>
+                <h3>葉っぱスタンプ工房</h3>
+                <p>森の色で葉っぱをぽんぽん！アン・ヒー・ピッピと一緒にコラージュをつくろう。</p>
+            </a>
+
+            <a href="pitch.html" class="card" data-age="4,5,6,7,8,9,10,11,12">
+                <span class="label label-quiz">クイズ</span>
+                <div class="icon">🎹</div>
+                <h3>おとあてクイズ</h3>
+                <p>ながれてきた音はドレミのどれ？目指せ絶対音感（ぜったいおんかん）！</p>
+            </a>
+
+            <a href="rhythm.html" class="card" data-age="4,5,6,7,8,9,10,11,12">
+                <span class="label label-quiz">リズム</span>
+                <div class="icon">🎵</div>
+                <h3>アンのリズム教室</h3>
+                <p>ハリネズミのアン先生のマネをして、リズムよくボタンをたたこう！</p>
+            </a>
+
+            <a href="music_class.html" class="card" data-age="4,5,6,7,8,9,10,11,12">
+                <span class="label label-quiz">おんがく</span>
+                <div class="icon">🎹</div>
+                <h3>アンのおんがく教室</h3>
+                <p>こっちではアン先生がピアノを教えてくれるよ！ピアノをひいてみよう！</p>
+            </a>
+
+        </div>
+
+        <h2 class="section-title title-money"><img src="image/money_icon.webp" class="category-icon" alt=""> おかね・しごと・くらし
+        </h2>
+        <div class="grid">
+
+            <a href="shopping.html" class="card" data-age="5,6,7,8,9">
+                <span class="label label-quiz">たいけん</span>
+                <div class="icon">🛒</div>
+                <h3>ピッピ商店（しょうてん）</h3>
+                <p>ねふだを見て、さいふからお金を出そう！ぴったり払えるかな？</p>
+            </a>
+
+            <a href="bank.html" class="card" data-age="9,10,11,12">
+                <span class="label label-quiz">たいけん</span>
+                <div class="icon">💱</div>
+                <h3>ぱぱん銀行（ぎんこう）</h3>
+                <p>べんきょうでためたポイントをどんぐりとこうかん！為替を学べる！ひみつがあるらしい・・</p>
+            </a>
+
+            <a href="stock.html" class="card" data-age="9,10,11,12">
+                <span class="label label-quiz">たいけん</span>
+                <div class="icon">💴</div>
+                <h3>ぱぱん証券（しょうけん）</h3>
+                <p>ポイントやどんぐりをつかって株をかうことができるよ！ためておくよりおトクかも！</p>
+            </a>
+
+            <a href="shopping_mission_brain.html" class="card" data-age="6,7,8,9,10,11,12">
+                <span class="label label-quiz">パズル</span>
+                <div class="icon">🛍️</div>
+                <h3>かいものミッション</h3>
+                <p>予算やタグなどの「条件」に合うように、お買い物をしよう！</p>
+            </a>
+
+            <a href="jobs/job_learn.html" class="card" data-age="5,6,7,8,9,10,11,12">
+                <span class="label label-quiz">がくしゅう</span>
+                <div class="icon">💼</div>
+                <h3>おしごと図鑑</h3>
+                <p>いろんな職業（ジョブ）について学んでみよう！</p>
+            </a>
+
+            <a href="jobs/job_quiz.html" class="card" data-age="5,6,7,8,9,10,11,12">
+                <span class="label label-quiz">クイズ</span>
+                <div class="icon">💡</div>
+                <h3>おしごとクイズ</h3>
+                <p>「〜〜をするしごとは？」の 4たくクイズに ちょうせんしよう！</p>
+            </a>
+
+            <a href="jobs/diagnosis.html" class="card" data-age="5,6,7,8,9,10,11,12">
+                <span class="label label-quiz">たいけん</span>
+                <div class="icon">🔍</div>
+                <h3>おしごと<ruby>診断<rt>しんだん</rt></ruby></h3>
+                <p>しつもんにこたえて、きみにぴったりの<ruby>職業<rt>しょくぎょう</rt></ruby>をさがそう！</p>
+            </a>
+
+            <a href="communication/hub.html" class="card" data-age="7,8,9,10,11,12">
+                <span class="label label-quiz">がくしゅう</span>
+                <div class="icon">🎤</div>
+                <h3>こころのクエスト</h3>
+                <p>ヒーとアンと話し方や仲良しになる方法をまなぶ！</p>
+            </a>
+
+            <a href="eiyou_balance.html" class="card" data-age="6,7,8,9,10,11,12">
+                <span class="label label-quiz">たいけん</span>
+                <div class="icon">🥗</div>
+                <h3>栄養バランスゲーム</h3>
+                <p>３日間の食事を選んで、栄養バランスを整えよう！からだに必要な栄養がわかるよ</p>
+            </a>
+
+        </div>
+
+        <h2 class="section-title title-science"><img src="image/science_icon.webp" class="category-icon" alt=""> サイエンス
+        </h2>
+        <div class="grid">
+            <a href="science_lab.html" class="card" data-age="5,6,7,8,9,10">
+                <span class="label label-quiz">ゲーム</span>
+                <div class="icon">🧪</div>
+                <h3>ヒー先生のふしぎ研究所</h3>
+                <p>じしゃく、うく？しずむ？、とける？とけない？ のステージを ぜんぶクリアして 50ポイントをゲットしよう！</p>
+            </a>
+
+            <a href="science.html" class="card" data-age="7,8,9,10,11,12">
+                <span class="label label-quiz">クイズ</span>
+                <div class="icon">⚗️</div>
+                <h3>ヒー先生のかがくクイズ</h3>
+                <p>ヒー先生がみぢかな理科のクイズをだすぞ！〇×クイズで正解するほどポイントゲット！</p>
+            </a>
+
+            <a href="human_model.html" class="card" data-age="6,7,8,9,10,11,12">
+                <span class="label label-quiz">パズル</span>
+                <div class="icon">💀</div>
+                <h3>ドキドキ人体模型</h3>
+                <p>内臓（ないぞう）を正しい場所にもどそう！</p>
+            </a>
+
+            <a href="star_puzzle.html" class="card" data-age="5,6,7,8,9">
+                <span class="label label-quiz">パズル</span>
+                <div class="icon">🌠</div>
+                <h3>ほしぞらパズル</h3>
+                <p>しじされた数字を順におして星座（せいざ）を完成させよう！</p>
+            </a>
+
+            <a href="programming_labo/index.html" class="card" data-age="6,7,8,9,10,11,12" data-type="プログラミング">
+                <span class="label label-quiz">プログラミング</span>
+                <div class="icon">💻</div>
+                <h3>プログラミングラボ</h3>
+                <p>キャラをおいて命令カードをならべよう！上からじゅんに動かしたり、ずっと動くルールを作れるよ</p>
+            </a>
+
+            <a href="programming.html" class="card" data-age="7,8,9,10,11,12">
+                <span class="label label-quiz">プログラミング</span>
+                <div class="icon">🤖</div>
+                <h3>ロボットゆうどう作戦</h3>
+                <p>ロボットに指示（しじ）をあたえてゴールまでみちびこう！</p>
+            </a>
+
+            <a href="burger_shop.html" class="card" data-age="7,8,9,10,11,12">
+                <span class="label label-quiz">プログラミング</span>
+                <div class="icon">🍔</div>
+                <h3>バーガープログラミング</h3>
+                <p>「もしお肉がきたら焼く」！？条件分岐（じょうけんぶんき）でハンバーガーをつくろう！</p>
+            </a>
+
+            <a href="addiction.html" class="card" data-age="8,9,10,11,12">
+                <span class="label label-quiz">クイズ</span>
+                <div class="icon">🧠</div>
+                <h3>依存症（いぞんしょう）あるなし</h3>
+                <p>「やめられない！とまらない！」は脳の病気（びょうき）かも？</p>
+            </a>
+
+            <a href="unit_runner.html" class="card" data-age="6,7,8,9,10,11,12">
+                <span class="label label-quiz">ゲーム</span>
+                <div class="icon">🚪</div>
+                <h3>単位クイズランナー</h3>
+                <p>正しいゲートをくぐろう！長さ・重さ・かさ・時間・デジタルの単位をマスター！</p>
+            </a>
+
+            <a href="logic_mine.html" class="card" data-age="6,7,8,9,10,11,12">
+                <span class="label label-quiz">プログラミング</span>
+                <div class="icon">🪨</div>
+                <h3>ロジック・マイン</h3>
+                <p>おじゃま岩をさけて安全なマスを全部掘ろう！数字がヒントだよ！</p>
+            </a>
+
+        </div>
+
+        <h2 class="section-title">🖨️ プリントしてべんきょう</h2>
+        <div class="grid">
+            <a href="math100.html" class="card" data-age="5,6,7,8,9,10,11,12">
+                <span class="label label-print">プリント</span>
+                <div class="icon">➕</div>
+                <h3>ひゃくますけいさん表</h3>
+                <p>ひゃくますけいさんは最強のトレーニング！たしざん、ひきざん、かけざんに対応！</p>
+            </a>
+
+            <a href="hissan.html" class="card" data-age="5,6,7,8,9">
+                <span class="label label-print">プリント</span>
+                <div class="icon">➖</div>
+                <h3>２けたのひっさん</h3>
+                <p>ひっさんもんだいメーカー！たしざんとひきざんに対応してます</p>
+            </a>
+
+            <a href="print_alphabet.html" class="card" data-age="5,6,7,8,9">
+                <span class="label label-print">プリント</span>
+                <div class="icon">🔤</div>
+                <h3>アルファベット表</h3>
+                <p>A4サイズで印刷！へやにはっておぼえよう！</p>
+            </a>
+
+            <a href="print_kana.html" class="card" data-age="3,4,5,6">
+                <span class="label label-print">プリント</span>
+                <div class="icon icon-text">あア</div>
+                <h3>あいうえお・カタカナ表</h3>
+                <p>A4サイズで印刷！ひらがなとカタカナを一緒におぼえよう！</p>
+            </a>
+
+            <a href="print_romaji.html" class="card" data-age="7,8,9,10,11,12">
+                <span class="label label-print">プリント</span>
+                <div class="icon icon-text">abc</div>
+                <h3>ローマ字表（濁音つき）</h3>
+                <p>A4横サイズ。がぎぐげご、ぱぴぷぺぽまで入った完ぺきな表です！</p>
+            </a>
+
+            <a href="print_kanji.html" class="card" data-age="6,7,8,9,10,11,12">
+                <span class="label label-print">プリント</span>
+                <div class="icon icon-text">漢</div>
+                <h3>かんじ かきとりプリント</h3>
+                <p>1年生から6年生まで対応！たて書きの本格的な漢字練習プリントが作れます。</p>
+            </a>
+
+        </div>
+
+        <div class="bottom-menu-container">
+            <a href="calendar.html" class="menu-btn-bottom">
+                <span class="btn-emoji">📅</span>
+                <span>カレンダー</span>
+            </a>
+            <a href="backup.html" class="menu-btn-bottom">
+                <span class="btn-emoji">💾</span>
+                <span>データの<br>バックアップ</span>
+            </a>
+            <a href="dashboard.html" class="menu-btn-bottom">
+                <span class="btn-emoji">👪</span>
+                <span style="line-height:1.2;">おうちのかたへ<br><span
+                        style="font-size:0.75em; font-weight:normal;">(ダッシュボード)</span></span>
+            </a>
+        </div>
+
+    </main>
+
+    <section class="column-section" aria-labelledby="column-section-title">
+        <div class="column-header">
+            <h2 id="column-section-title" class="column-title">
+                <span>📝 コラム</span>
+                <span class="column-badge">パパとママにおしえてね</span>
+            </h2>
+            <p class="column-lead">
+                学習に役立つ情報や、家族で遊べる製品、サイトの紹介をしています。
+            </p>
+        </div>
+
+        <div class="article-grid">
+            <a href="blog/article001.html" class="article-card article-theme-sky">
+                <div class="article-card-top">
+                    <div class="article-icon" aria-hidden="true">🌱</div>
+                    <div class="article-meta">
+                        <span class="article-tag">まなびの考え方</span>
+                        <span class="article-num">COLUMN 01</span>
+                    </div>
+                </div>
+                <h3 class="article-card-title">こどもの学習で大事なこと</h3>
+                <p class="article-card-desc">ぱぱん式の目的と誕生の理由、本当に大事な学習方法とは</p>
+                <div class="article-card-cta">
+                    <span class="article-read-pill">記事を読む ▸</span>
+                </div>
+            </a>
+
+            <a href="blog/article002.html" class="article-card article-theme-warm">
+                <div class="article-card-top">
+                    <div class="article-icon" aria-hidden="true">🪙</div>
+                    <div class="article-meta">
+                        <span class="article-tag">お金の教育</span>
+                        <span class="article-num">COLUMN 02</span>
+                    </div>
+                </div>
+                <h3 class="article-card-title">こどものお金の教育について</h3>
+                <p class="article-card-desc">ぱぱん式で銀行・為替・株式投資を体験できることの意義</p>
+                <div class="article-card-cta">
+                    <span class="article-read-pill">記事を読む ▸</span>
+                </div>
+            </a>
+
+            <a href="blog/article003.html" class="article-card article-theme-mint">
+                <div class="article-card-top">
+                    <div class="article-icon" aria-hidden="true">🧭</div>
+                    <div class="article-meta">
+                        <span class="article-tag">サイトのしくみ</span>
+                        <span class="article-num">COLUMN 03</span>
+                    </div>
+                </div>
+                <h3 class="article-card-title">ぱぱん式は現実同様に甘くない</h3>
+                <p class="article-card-desc">裏コンテンツのギャンブル要素、二つの通貨の仕組みについて</p>
+                <div class="article-card-cta">
+                    <span class="article-read-pill">記事を読む ▸</span>
+                </div>
+            </a>
+        </div>
+
+        <div class="column-more-wrap">
+            <a href="blog/index.html" class="column-more-btn">📝 コラム一覧をみる</a>
+        </div>
+    </section>
+
+    <footer
+        style="margin-top: 50px; padding: 20px; background-color: #f9f9f9; text-align: center; border-top: 1px solid #ddd;">
+        <p>
+            <a href="privacy.html" style="color: #666; text-decoration: none; font-size: 14px;">プライバシーポリシー</a>
+            <span style="margin: 0 10px; color: #aaa;">|</span>
+            <a href="https://docs.google.com/forms/d/e/1FAIpQLSeNFBIGZckX6JMXuxQpBFBoT3IGDQU1XIaSwmOx0hdpo8-94A/viewform"
+                target="_blank" rel="noopener noreferrer"
+                style="color: #666; text-decoration: none; font-size: 14px;">お問い合わせ</a>
+            <span style="margin: 0 10px; color: #aaa;">|</span>
+            <a href="welcome/" style="color: #666; text-decoration: none; font-size: 14px;">関連サイト</a>
+        </p>
+        <p style="font-size: 12px; color: #999;">&copy; 2026 Papan-shiki</p>
+    </footer>
+
+    </div><!-- /.page-viewport -->
+
+    <!-- デザイン確認用プレビュー切替ツールバー -->
+    <div class="preview-toolbar" role="region" aria-label="表示プレビュー切り替え">
+        <span class="preview-toolbar-label">表示テスト</span>
+        <button type="button" class="preview-btn preview-btn-pc active" data-mode="pc" onclick="setPreviewMode('pc')">PC (5列)</button>
+        <button type="button" class="preview-btn" data-mode="mobile-2" onclick="setPreviewMode('mobile-2')">スマホ 2列</button>
+        <button type="button" class="preview-btn" data-mode="mobile-3" onclick="setPreviewMode('mobile-3')">スマホ 3列</button>
+    </div>
+
+    <script>
+        // ▼▼▼ プレビュー表示切替スクリプト ▼▼▼
+        let currentPreviewMode = 'pc';
+
+        function syncPreviewButtons() {
+            const isNarrow = window.innerWidth <= 600;
+            const activeMode = isNarrow
+                ? (document.body.classList.contains('mobile-cols-3') ? 'mobile-3' : 'mobile-2')
+                : currentPreviewMode;
+
+            document.querySelectorAll('.preview-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.getAttribute('data-mode') === activeMode);
+            });
+        }
+
+        function setPreviewMode(mode) {
+            currentPreviewMode = mode;
+            document.body.classList.remove('preview-mobile', 'mobile-cols-2', 'mobile-cols-3');
+
+            if (mode === 'mobile-2') {
+                document.body.classList.add('preview-mobile', 'mobile-cols-2');
+            } else if (mode === 'mobile-3') {
+                document.body.classList.add('preview-mobile', 'mobile-cols-3');
+            } else {
+                // PC表示時は実機リサイズ時の既定値として2列クラスを保持
+                document.body.classList.add('mobile-cols-2');
+            }
+            syncPreviewButtons();
+            if (typeof requestAnimationFrame === 'function') {
+                requestAnimationFrame(syncBonusMarqueeLayout);
+            }
+        }
+
+        window.addEventListener('resize', () => {
+            syncPreviewButtons();
+            syncBonusMarqueeLayout();
+        });
+        syncPreviewButtons();
+        // ▲▲▲ プレビュー表示切替スクリプトここまで ▲▲▲
+
+        // ▼▼▼ おまかせスタート ▼▼▼
+        const RANDOM_START_URLS = [
+            'shopping.html',
+            'music_class.html',
+            'dokidoki_obstacle.html',
+            'passcode.html',
+            'numbers.html',
+            'math_strike.html',
+            'math_molkky.html',
+            'alphabet.html',
+            'tsumitsumi.html'
+        ];
+
+        function startRandomContent() {
+            const candidates = new Set(RANDOM_START_URLS);
+
+            // おうちおすすめを追加。同じURLはSetで1件にまとめる。
+            if (typeof getParentPicks === 'function' && typeof GAME_LIST !== 'undefined') {
+                try {
+                    const parentPicks = getParentPicks();
+                    if (Array.isArray(parentPicks)) {
+                        parentPicks.forEach(id => {
+                            const url = GAME_LIST[id]?.url;
+                            if (url) candidates.add(url);
+                        });
+                    }
+                } catch (error) {
+                    console.warn('おうちおすすめを読み込めませんでした。', error);
+                }
+            }
+
+            const urls = Array.from(candidates);
+            const selectedUrl = urls[Math.floor(Math.random() * urls.length)];
+            window.location.href = selectedUrl;
+        }
+        // ▲▲▲ おまかせスタートここまで ▲▲▲
+
+        // ラベルテキストからフィルター用タイプへのマッピング
+        const TYPE_MAP = {
+            'クイズ': 'クイズ',
+            'ゲーム': 'ゲーム',
+            'RPG': 'ゲーム',
+            'がくしゅう': 'がくしゅう',
+            'よみもの': 'がくしゅう',
+            'じっけん': 'がくしゅう',
+            'シミュ': 'がくしゅう',
+            'パズル': 'パズル',
+            'おんがく': 'おんがく',
+            'リズム': 'おんがく',
+            'たいけん': 'たいけん',
+            'ロールプレイ': 'たいけん',
+            'そくてい': 'たいけん',
+            'プリント': 'プリント',
+            'プログラミング': 'プログラミング'
+        };
+
+        // ページ読み込み時にカードにdata-type属性を自動付与
+        document.querySelectorAll('.card').forEach(card => {
+            const labelEl = card.querySelector('.label');
+            if (labelEl) {
+                const labelText = labelEl.textContent.trim();
+                card.setAttribute('data-type', TYPE_MAP[labelText] || labelText);
+            }
+        });
+
+        // 「みつかりませんでした」メッセージ要素を生成
+        const noResultsEl = document.createElement('div');
+        noResultsEl.className = 'no-results';
+        noResultsEl.textContent = '😢 みつかりませんでした';
+        document.querySelector('main').appendChild(noResultsEl);
+
+        // 統合フィルター関数（年齢 × タイプ × キーワードのAND絞り込み）
+        function applyFilters() {
+            const ageValue = document.getElementById('age-filter').value;
+            const typeValue = document.getElementById('type-filter').value;
+            const keyword = document.getElementById('keyword-search').value.trim().toLowerCase();
+
+            // 年齢フィルター値の分解（"3,4"のようなカンマ区切り対応）
+            const ageValues = ageValue === 'all' ? null : ageValue.split(',');
+
+            const cards = document.querySelectorAll('.card');
+            let totalVisible = 0;
+
+            cards.forEach(card => {
+                let show = true;
+
+                // 1. 年齢フィルター
+                if (ageValues) {
+                    const cardAges = (card.getAttribute('data-age') || '').split(',');
+                    show = ageValues.some(a => cardAges.includes(a));
+                }
+
+                // 2. タイプフィルター
+                if (show && typeValue !== 'all') {
+                    const cardType = card.getAttribute('data-type') || '';
+                    show = cardType === typeValue;
+                }
+
+                // 3. キーワード検索（タイトル・説明文・ラベルを対象）
+                if (show && keyword) {
+                    const title = (card.querySelector('h3')?.textContent || '').toLowerCase();
+                    const desc = (card.querySelector('p')?.textContent || '').toLowerCase();
+                    const label = (card.querySelector('.label')?.textContent || '').toLowerCase();
+                    show = title.includes(keyword) || desc.includes(keyword) || label.includes(keyword);
+                }
+
+                card.style.display = show ? 'flex' : 'none';
+                if (show) totalVisible++;
+            });
+
+            // セクション見出しの表示制御
+            document.querySelectorAll('.grid').forEach(grid => {
+                const visibleCards = Array.from(grid.querySelectorAll('.card')).filter(c => c.style.display !== 'none');
+                const title = grid.previousElementSibling;
+                if (title && title.classList.contains('section-title')) {
+                    title.style.display = visibleCards.length > 0 ? 'flex' : 'none';
+                    grid.style.display = visibleCards.length > 0 ? 'grid' : 'none';
+                }
+            });
+
+            // 「みつかりませんでした」メッセージの表示制御
+            noResultsEl.style.display = totalVisible === 0 ? 'block' : 'none';
+        }
+
+        // ▼▼▼ カテゴリチップ用フィルター機能 ▼▼▼
+        function filterByCategory(targetClass, buttonEl) {
+            const isAlreadyActive = buttonEl.classList.contains('active');
+
+            // 全チップのactiveクラスを解除
+            document.querySelectorAll('.category-chip').forEach(btn => {
+                btn.classList.remove('active');
+            });
+
+            // プリントセクションやその他を含む全てのセクションタイトルとグリッドを取得
+            const titles = document.querySelectorAll('.section-title');
+            const grids = document.querySelectorAll('.grid');
+
+            if (isAlreadyActive) {
+                // すでに選択されていたチップを押した場合は「全表示（解除）」
+                titles.forEach(title => title.style.display = 'flex');
+                grids.forEach(grid => grid.style.display = 'grid');
+                // 上部の詳細フィルターを再適用して状態を整合
+                applyFilters();
+            } else {
+                // 新しいチップを選択した場合
+                buttonEl.classList.add('active');
+
+                // 上部フィルター（年齢など）をリセットしておく（競合を防ぐため）
+                document.getElementById('age-filter').value = 'all';
+                document.getElementById('type-filter').value = 'all';
+                document.getElementById('keyword-search').value = '';
+
+                // すべてのカードを一旦表示
+                document.querySelectorAll('.card').forEach(card => card.style.display = 'flex');
+
+                titles.forEach((title, index) => {
+                    const grid = grids[index];
+                    if (title.classList.contains(targetClass)) {
+                        title.style.display = 'flex';
+                        if (grid) grid.style.display = 'grid';
+                    } else {
+                        title.style.display = 'none';
+                        if (grid) grid.style.display = 'none';
+                    }
+                });
+                noResultsEl.style.display = 'none';
+            }
+        }
+        // ▲▲▲ カテゴリチップ用フィルター機能ここまで ▲▲▲
+        // ▲▲▲ スクリプトここまで ▲▲▲
+
+
+        // ▼▼▼ ボーナス・おすすめハイライト処理 ▼▼▼
+        function highlightBonusCards() {
+            let bonusUrls = new Set();
+            let parentUrls = new Set();
+
+            if (typeof getTodayMissionIds === 'function') {
+                getTodayMissionIds().forEach(id => {
+                    if (GAME_LIST[id] && GAME_LIST[id].url) {
+                        bonusUrls.add(GAME_LIST[id].url);
+                    }
+                });
+            }
+
+            if (typeof getParentPicks === 'function') {
+                getParentPicks().forEach(id => {
+                    if (GAME_LIST[id] && GAME_LIST[id].url) {
+                        parentUrls.add(GAME_LIST[id].url);
+                    }
+                });
+            }
+
+            const cards = document.querySelectorAll('.card');
+            cards.forEach(card => {
+                const href = card.getAttribute('href');
+                if (!href) return;
+
+                let isBonus = bonusUrls.has(href);
+                let isParent = parentUrls.has(href);
+
+                if (isBonus || isParent) {
+                    card.classList.add('highlighted');
+                    const badge = document.createElement('div');
+                    badge.className = 'highlight-badge';
+
+                    if (isBonus && isParent) {
+                        card.classList.add('highlight-both');
+                        badge.innerHTML = '🌟 ボーナス & おすすめ 👪';
+                    } else if (isBonus) {
+                        card.classList.add('highlight-bonus');
+                        badge.innerHTML = '🌟 きょうのボーナス';
+                    } else if (isParent) {
+                        card.classList.add('highlight-parent');
+                        badge.innerHTML = '👪 おうちおすすめ';
+                    }
+                    card.appendChild(badge);
+                }
+            });
+        }
+        // ▲▲▲ ボーナス・おすすめハイライト処理ここまで ▲▲▲
+
+        // ▼▼▼ きょうのボーナスバー：文言短縮＆自動マーキー＋手動スクロール両立 ▼▼▼
+        const bonusMotionQuery = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+        const bonusMarqueeState = {
+            viewport: null,
+            track: null,
+            baseGroup: null,
+            groupWidth: 0,
+            rafId: null,
+            lastTime: 0,
+            fracBuffer: 0,
+            isHovered: false,
+            isPointerDown: false,
+            isDragging: false,
+            dragMoved: false,
+            dragStartX: 0,
+            dragStartScrollLeft: 0,
+            pauseUntil: 0,
+            lastAutoScrollLeft: null
+        };
+
+        function setMarqueeScrollLeft(value) {
+            const { viewport } = bonusMarqueeState;
+            if (!viewport) return;
+            viewport.scrollLeft = value;
+            bonusMarqueeState.lastAutoScrollLeft = viewport.scrollLeft;
+        }
+
+        function wrapScrollPosition(allowLeftWrap = false) {
+            const { viewport, groupWidth } = bonusMarqueeState;
+            if (!viewport || groupWidth <= 0) return;
+            if (bonusMotionQuery && bonusMotionQuery.matches) return;
+
+            const maxScrollable = viewport.scrollWidth - viewport.clientWidth;
+            if (maxScrollable < groupWidth) return;
+
+            if (viewport.scrollLeft >= groupWidth) {
+                setMarqueeScrollLeft(viewport.scrollLeft - groupWidth);
+            } else if (allowLeftWrap && viewport.scrollLeft <= 0) {
+                setMarqueeScrollLeft(viewport.scrollLeft + groupWidth);
+            }
+        }
+
+        function syncBonusMarqueeLayout() {
+            const { viewport, track, baseGroup } = bonusMarqueeState;
+            if (!viewport || !track || !baseGroup) return;
+
+            const groupWidth = baseGroup.scrollWidth;
+            if (groupWidth <= 0) return;
+            bonusMarqueeState.groupWidth = groupWidth;
+
+            // 既存の複製グループを整理し、画面幅に応じた必要数だけ配置
+            Array.from(track.children).forEach((child, idx) => {
+                if (idx > 0) child.remove();
+            });
+
+            const neededClones = Math.max(1, Math.ceil((viewport.clientWidth + groupWidth) / groupWidth));
+            for (let i = 0; i < neededClones; i++) {
+                const clone = baseGroup.cloneNode(true);
+                clone.removeAttribute('id');
+                clone.setAttribute('aria-hidden', 'true');
+                clone.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
+                clone.querySelectorAll('a').forEach(a => a.setAttribute('tabindex', '-1'));
+                track.appendChild(clone);
+            }
+
+            wrapScrollPosition(false);
+        }
+
+        function stepBonusMarquee(now) {
+            const state = bonusMarqueeState;
+            if (!state.viewport) {
+                state.rafId = null;
+                return;
+            }
+
+            if (!state.lastTime) state.lastTime = now;
+            const dt = Math.min(0.05, Math.max(0, (now - state.lastTime) / 1000));
+            state.lastTime = now;
+
+            const isPaused = document.hidden
+                || (bonusMotionQuery && bonusMotionQuery.matches)
+                || state.isHovered
+                || state.isPointerDown
+                || now < state.pauseUntil
+                || state.groupWidth <= 0;
+
+            if (isPaused) {
+                state.fracBuffer = 0;
+            } else {
+                const SPEED_PX_PER_SEC = 45;
+                state.fracBuffer += SPEED_PX_PER_SEC * dt;
+                const move = Math.trunc(state.fracBuffer);
+                if (move >= 1) {
+                    setMarqueeScrollLeft(state.viewport.scrollLeft + move);
+                    state.fracBuffer -= move;
+                    wrapScrollPosition(false);
+                }
+            }
+
+            state.rafId = requestAnimationFrame(stepBonusMarquee);
+        }
+
+        function bindBonusMarqueeEvents(viewport) {
+            const PAUSE_AFTER_INTERACTION_MS = 1400;
+
+            // マウスホバー時のみ停止（スマホのタップ後擬似ホバー残留を防ぐ）
+            if (window.PointerEvent) {
+                viewport.addEventListener('pointerenter', e => {
+                    if (e.pointerType === 'mouse') bonusMarqueeState.isHovered = true;
+                });
+                viewport.addEventListener('pointerleave', e => {
+                    if (e.pointerType === 'mouse') bonusMarqueeState.isHovered = false;
+                });
+            } else {
+                viewport.addEventListener('mouseenter', () => {
+                    bonusMarqueeState.isHovered = true;
+                });
+                viewport.addEventListener('mouseleave', () => {
+                    bonusMarqueeState.isHovered = false;
+                });
+            }
+
+            viewport.addEventListener('focusin', () => {
+                bonusMarqueeState.isHovered = true;
+            });
+            viewport.addEventListener('focusout', () => {
+                bonusMarqueeState.isHovered = false;
+            });
+
+            // タッチ操作（指スワイプ）
+            viewport.addEventListener('touchstart', () => {
+                bonusMarqueeState.isPointerDown = true;
+            }, { passive: true });
+            viewport.addEventListener('touchend', () => {
+                bonusMarqueeState.isPointerDown = false;
+                bonusMarqueeState.pauseUntil = performance.now() + PAUSE_AFTER_INTERACTION_MS;
+            }, { passive: true });
+            viewport.addEventListener('touchcancel', () => {
+                bonusMarqueeState.isPointerDown = false;
+                bonusMarqueeState.pauseUntil = performance.now() + PAUSE_AFTER_INTERACTION_MS;
+            }, { passive: true });
+
+            // ホイール・トラックパッド横スクロール
+            viewport.addEventListener('wheel', e => {
+                if (Math.abs(e.deltaX) > 0 || e.shiftKey) {
+                    bonusMarqueeState.pauseUntil = performance.now() + PAUSE_AFTER_INTERACTION_MS;
+                }
+            }, { passive: true });
+
+            // 手動スクロール時の自動一時停止とシームレス折り返し（自動更新の非同期scrollは除外）
+            viewport.addEventListener('scroll', () => {
+                if (bonusMarqueeState.lastAutoScrollLeft !== null
+                    && Math.abs(viewport.scrollLeft - bonusMarqueeState.lastAutoScrollLeft) <= 2) {
+                    return;
+                }
+                bonusMarqueeState.lastAutoScrollLeft = null;
+                bonusMarqueeState.pauseUntil = performance.now() + PAUSE_AFTER_INTERACTION_MS;
+                wrapScrollPosition(true);
+            }, { passive: true });
+
+            // PCマウスドラッグによる横スクロール
+            viewport.addEventListener('dragstart', e => {
+                e.preventDefault();
+            });
+
+            viewport.addEventListener('mousedown', e => {
+                if (e.button !== 0) return;
+                bonusMarqueeState.isPointerDown = true;
+                bonusMarqueeState.isDragging = true;
+                bonusMarqueeState.dragMoved = false;
+                bonusMarqueeState.dragStartX = e.clientX;
+                bonusMarqueeState.dragStartScrollLeft = viewport.scrollLeft;
+            });
+
+            window.addEventListener('mousemove', e => {
+                if (!bonusMarqueeState.isDragging) return;
+                const dx = e.clientX - bonusMarqueeState.dragStartX;
+                if (Math.abs(dx) >= 6) {
+                    bonusMarqueeState.dragMoved = true;
+                    viewport.classList.add('is-dragging');
+                }
+                if (bonusMarqueeState.dragMoved) {
+                    const nextLeft = bonusMarqueeState.dragStartScrollLeft - dx;
+                    setMarqueeScrollLeft(nextLeft);
+                    const beforeWrap = viewport.scrollLeft;
+                    wrapScrollPosition(true);
+                    if (viewport.scrollLeft !== beforeWrap) {
+                        bonusMarqueeState.dragStartScrollLeft += (viewport.scrollLeft - beforeWrap);
+                    }
+                }
+            });
+
+            window.addEventListener('mouseup', () => {
+                if (!bonusMarqueeState.isDragging) return;
+                bonusMarqueeState.isDragging = false;
+                bonusMarqueeState.isPointerDown = false;
+                viewport.classList.remove('is-dragging');
+                if (bonusMarqueeState.dragMoved) {
+                    bonusMarqueeState.pauseUntil = performance.now() + PAUSE_AFTER_INTERACTION_MS;
+                    // 直後のクリックイベント1回分だけ誤遷移を抑止
+                    setTimeout(() => {
+                        bonusMarqueeState.dragMoved = false;
+                    }, 0);
+                }
+            });
+
+            viewport.addEventListener('click', e => {
+                if (bonusMarqueeState.dragMoved) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                }
+            }, true);
+        }
+
+        function initBonusMarquee() {
+            const box = document.querySelector('#daily-mission-area > div');
+            const inner = document.getElementById('daily-mission-inner');
+            if (!box || !inner) return;
+
+            // 文言を短縮し、複製要素にも同じCSSが当たるようにクラスを付与
+            const missionLabel = inner.querySelector(':scope > span:first-child');
+            if (missionLabel) {
+                missionLabel.textContent = '🌟 きょうのボーナス';
+                missionLabel.classList.add('bonus-label-mission');
+            }
+
+            const parentInline = document.getElementById('parent-picks-inline');
+            if (parentInline) {
+                parentInline.classList.add('bonus-parent-inline');
+                const divider = parentInline.querySelector(':scope > span:first-child');
+                if (divider) divider.classList.add('bonus-divider');
+                const parentLabel = parentInline.querySelector(':scope > span:nth-child(2)');
+                if (parentLabel) {
+                    parentLabel.textContent = '👪 おうちおすすめ';
+                    parentLabel.classList.add('bonus-label-parent');
+                }
+            }
+
+            // 1セット目（元要素）の末尾に区切り装飾を追加
+            inner.classList.add('bonus-marquee-group');
+            const sep = document.createElement('span');
+            sep.className = 'bonus-marquee-sep';
+            sep.setAttribute('aria-hidden', 'true');
+            sep.textContent = '✦';
+            inner.appendChild(sep);
+
+            const viewport = document.createElement('div');
+            viewport.className = 'bonus-marquee-viewport';
+
+            const track = document.createElement('div');
+            track.className = 'bonus-marquee-track';
+            track.appendChild(inner);
+            viewport.appendChild(track);
+
+            box.innerHTML = '';
+            box.appendChild(viewport);
+
+            bonusMarqueeState.viewport = viewport;
+            bonusMarqueeState.track = track;
+            bonusMarqueeState.baseGroup = inner;
+
+            bindBonusMarqueeEvents(viewport);
+            syncBonusMarqueeLayout();
+
+            if (!bonusMarqueeState.rafId && typeof requestAnimationFrame === 'function') {
+                bonusMarqueeState.lastTime = 0;
+                bonusMarqueeState.rafId = requestAnimationFrame(stepBonusMarquee);
+            }
+        }
+        // ▲▲▲ きょうのボーナスバー：文言短縮＆自動マーキー＋手動スクロール両立ここまで ▲▲▲
+
+        if (typeof showDailyMissionWidget === 'function') {
+            showDailyMissionWidget('daily-mission-area');
+        }
+        if (typeof showParentPicksWidget === 'function') {
+            showParentPicksWidget('parent-picks-area');
+        }
+
+        // マーキー初期化とカードハイライト実行
+        initBonusMarquee();
+        highlightBonusCards();
+    </script>
+
+    <!-- 「あそびかた」モーダル -->
+    <div id="howto-modal" aria-hidden="true"
+        style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 9999; justify-content: center; align-items: center; padding: 20px; box-sizing: border-box;">
+        <div id="howto-dialog" role="dialog" aria-modal="true" aria-labelledby="howto-title" tabindex="-1"
+            style="background: #fff; border-radius: 20px; max-width: 500px; width: 100%; padding: 25px; text-align: center; box-shadow: 0 10px 25px rgba(0,0,0,0.2); position: relative; max-height: 90vh; overflow-y: auto; overflow-x: hidden; border: 4px solid #ffad60;">
+            <button id="howto-close-btn" type="button" aria-label="あそびかたを閉じる" onclick="closeHowtoModal()"
+                style="position: absolute; top: 15px; right: 15px; background: none; border: none; font-size: 1.5rem; color: #999; cursor: pointer; padding: 5px; line-height: 1;">✖</button>
+            <h2 id="howto-title" style="color: #ff9800; margin-top: 10px; font-size: 1.6rem; margin-bottom: 20px;">🌟 ぱぱん<ruby>式<rt>しき
+                    </rt></ruby>へようこそ 🌟</h2>
+
+            <!-- Step 1 -->
+            <div id="howto-step-0" class="howto-step">
+                <div style="display: flex; justify-content: center; margin-bottom: 15px;">
+                    <img src="hi-192.webp" alt="ヒー" style="width: 80px; height: 80px;">
+                </div>
+                <p
+                    style="font-weight: bold; color: #554c46; font-size: 1.2rem; margin-bottom: 10px; border-bottom: 2px dashed #ffad60; padding-bottom: 5px;">
+                    ① まずはすきなゲームを<ruby>遊<rt>あそ</rt></ruby>ぼう
+                </p>
+                <div
+                    style="text-align: left; color: #554c46; font-size: 1.05rem; line-height: 1.6; margin-bottom: 25px; background: #fff3e0; padding: 15px 20px; border-radius: 10px;">
+                    はじめは「あわせて10（メイクテン）」や「どうぶつあわせ」などがおすすめだよ！いろんなゲームであそんでみてね。
+                </div>
+            </div>
+
+            <!-- Step 2 -->
+            <div id="howto-step-1" class="howto-step" style="display: none;">
+                <div style="display: flex; justify-content: center; margin-bottom: 15px;">
+                    <img src="an192.webp" alt="アン" style="width: 80px; height: 80px;">
+                </div>
+                <p
+                    style="font-weight: bold; color: #554c46; font-size: 1.2rem; margin-bottom: 10px; border-bottom: 2px dashed #ffad60; padding-bottom: 5px;">
+                    ② クリア<ruby>画面<rt>がめん</rt></ruby>でなまえを<ruby>登録<rt>とうろく</rt></ruby>しよう
+                </p>
+                <div
+                    style="text-align: left; color: #554c46; font-size: 1.05rem; line-height: 1.6; margin-bottom: 25px; background: #fff3e0; padding: 15px 20px; border-radius: 10px;">
+                    ゲームをクリアすると、きろくをほぞんする<ruby>画面<rt>がめん</rt></ruby>がでるよ。はじめてのときは自分のなまえを<ruby>入力<rt>にゅうりょく</rt>
+                    </ruby>しよう！つぎからはじぶんのなまえをえらんでね！
+                </div>
+            </div>
+
+            <!-- Step 3 -->
+            <div id="howto-step-2" class="howto-step" style="display: none;">
+                <div style="display: flex; justify-content: center; margin-bottom: 15px;">
+                    <img src="pippi192.webp" alt="ピッピ" style="width: 80px; height: 80px;">
+                </div>
+                <p
+                    style="font-weight: bold; color: #554c46; font-size: 1.2rem; margin-bottom: 10px; border-bottom: 2px dashed #ffad60; padding-bottom: 5px;">
+                    ③ ゲームに<ruby>挑戦<rt>ちょうせん</rt></ruby>するとポイントゲット
+                </p>
+                <div
+                    style="text-align: left; color: #554c46; font-size: 1.05rem; line-height: 1.6; margin-bottom: 25px; background: #fff3e0; padding: 15px 20px; border-radius: 10px;">
+                    ゲームをあそびおわると、「ポイント」がもらえるよ。<ruby>日替<rt>ひが</rt></ruby>わりのボーナスコンテンツをクリアするとさらにポイントゲット！
+                </div>
+            </div>
+
+            <!-- Step 4 -->
+            <div id="howto-step-3" class="howto-step" style="display: none;">
+                <div style="display: flex; justify-content: center; gap: 10px; margin-bottom: 15px;">
+                    <img src="hi-192.webp" alt="ヒー" style="width: 60px; height: 60px;">
+                    <img src="an192.webp" alt="アン" style="width: 60px; height: 60px;">
+                </div>
+                <p
+                    style="font-weight: bold; color: #554c46; font-size: 1.2rem; margin-bottom: 10px; border-bottom: 2px dashed #ffad60; padding-bottom: 5px;">
+                    ④ <ruby>記録<rt>きろく</rt></ruby>ページで<ruby>目標<rt>もくひょう</rt></ruby>を<ruby>作<rt>つく</rt></ruby>ろう
+                </p>
+                <div
+                    style="text-align: left; color: #554c46; font-size: 1.05rem; line-height: 1.6; margin-bottom: 25px; background: #fff3e0; padding: 15px 20px; border-radius: 10px;">
+                    「🏆きろく」ページでは、じぶんのベストきろくがみられるよ。つぎの<ruby>目標<rt>もくひょう</rt></ruby>をたててみよう！「おまかせ」をつかうと<ruby>簡単<rt>かんたん
+                        </rt></ruby>！
+                </div>
+            </div>
+
+            <!-- Step 5 -->
+            <div id="howto-step-4" class="howto-step" style="display: none;">
+                <div style="display: flex; justify-content: center; gap: 10px; margin-bottom: 15px;">
+                    <img src="hi-192.webp" alt="ヒー" style="width: 60px; height: 60px;">
+                    <img src="an192.webp" alt="アン" style="width: 60px; height: 60px;">
+                    <img src="pippi192.webp" alt="ピッピ" style="width: 60px; height: 60px;">
+                </div>
+                <p
+                    style="font-weight: bold; color: #554c46; font-size: 1.2rem; margin-bottom: 10px; border-bottom: 2px dashed #ffad60; padding-bottom: 5px;">
+                    ⑤ ポイントが<ruby>貯<rt>た</rt></ruby>まったら…
+                </p>
+                <div
+                    style="text-align: left; color: #554c46; font-size: 1.05rem; line-height: 1.6; margin-bottom: 25px; background: #fff3e0; padding: 15px 20px; border-radius: 10px;">
+                    ガチャをまわしたり、じぶんの「ルーム」をかざったり、「<ruby>銀行<rt>ぎんこう</rt></ruby>」や「<ruby>証券<rt>しょうけん</rt>
+                    </ruby>」でおかねのべんきょうができるよ！さっそくあそんでみよう！
+                </div>
+            </div>
+
+            <!-- ドットインジケーター -->
+            <div style="margin-bottom: 15px;" id="howto-dots">
+                <span class="howto-dot"
+                    style="display:inline-block; width:10px; height:10px; border-radius:50%; background:#ffad60; margin:0 5px; transition: 0.3s;"></span>
+                <span class="howto-dot"
+                    style="display:inline-block; width:10px; height:10px; border-radius:50%; background:#e0e0e0; margin:0 5px; transition: 0.3s;"></span>
+                <span class="howto-dot"
+                    style="display:inline-block; width:10px; height:10px; border-radius:50%; background:#e0e0e0; margin:0 5px; transition: 0.3s;"></span>
+                <span class="howto-dot"
+                    style="display:inline-block; width:10px; height:10px; border-radius:50%; background:#e0e0e0; margin:0 5px; transition: 0.3s;"></span>
+                <span class="howto-dot"
+                    style="display:inline-block; width:10px; height:10px; border-radius:50%; background:#e0e0e0; margin:0 5px; transition: 0.3s;"></span>
+            </div>
+
+            <!-- ボタンエリア -->
+            <div style="display: flex; justify-content: center; gap: 10px; flex-wrap: wrap;">
+                <button onclick="closeHowtoModal()"
+                    style="background: #fff; color: #ff9800; border: 2px solid #ff9800; padding: 10px 20px; border-radius: 30px; font-size: 1.1rem; font-weight: bold; cursor: pointer; transition: 0.2s;"
+                    onmouseover="this.style.background='#fff3e0'" onmouseout="this.style.background='#fff'">
+                    すぐにはじめる！
+                </button>
+                <button id="howto-next-btn" onclick="nextHowtoStep()"
+                    style="background: #ff9800; color: #fff; border: none; padding: 12px 30px; border-radius: 30px; font-size: 1.1rem; font-weight: bold; cursor: pointer; box-shadow: 0 4px 10px rgba(255, 152, 0, 0.3); transition: transform 0.2s;"
+                    onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
+                    <ruby>次<rt>つぎ</rt></ruby>へ ➡
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentHowtoStep = 0;
+        const totalHowtoSteps = 5;
+        const howtoModal = document.getElementById('howto-modal');
+        const howtoDialog = document.getElementById('howto-dialog');
+        let howtoPreviousFocus = null;
+
+        function getHowtoFocusableElements() {
+            return Array.from(howtoDialog.querySelectorAll(
+                'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+            )).filter(element => element.getClientRects().length > 0);
+        }
+
+        function handleHowtoKeydown(event) {
+            if (howtoModal.style.display === 'none') return;
+
+            if (event.key === 'Escape') {
+                event.preventDefault();
+                closeHowtoModal();
+                return;
+            }
+
+            if (event.key !== 'Tab') return;
+
+            const focusableElements = getHowtoFocusableElements();
+            if (focusableElements.length === 0) {
+                event.preventDefault();
+                howtoDialog.focus();
+                return;
+            }
+
+            const firstElement = focusableElements[0];
+            const lastElement = focusableElements[focusableElements.length - 1];
+            if (!focusableElements.includes(document.activeElement)) {
+                event.preventDefault();
+                (event.shiftKey ? lastElement : firstElement).focus();
+            } else if (event.shiftKey && document.activeElement === firstElement) {
+                event.preventDefault();
+                lastElement.focus();
+            } else if (!event.shiftKey && document.activeElement === lastElement) {
+                event.preventDefault();
+                firstElement.focus();
+            }
+        }
+
+        howtoModal.addEventListener('click', function (event) {
+            if (event.target === howtoModal) closeHowtoModal();
+        });
+        document.addEventListener('keydown', handleHowtoKeydown);
+
+        // 初回訪問時のモーダル表示
+        document.addEventListener('DOMContentLoaded', function () {
+            if (!localStorage.getItem('papan_first_visit_v1')) {
+                openHowtoModal();
+            }
+        });
+
+        function updateHowtoView() {
+            for (let i = 0; i < totalHowtoSteps; i++) {
+                document.getElementById('howto-step-' + i).style.display = (i === currentHowtoStep) ? 'block' : 'none';
+            }
+
+            const dots = document.querySelectorAll('.howto-dot');
+            dots.forEach((dot, i) => {
+                dot.style.background = (i === currentHowtoStep) ? '#ffad60' : '#e0e0e0';
+            });
+
+            const nextBtn = document.getElementById('howto-next-btn');
+            if (currentHowtoStep === totalHowtoSteps - 1) {
+                nextBtn.style.display = 'none';
+            } else {
+                nextBtn.style.display = 'inline-block';
+            }
+        }
+
+        function nextHowtoStep() {
+            if (currentHowtoStep < totalHowtoSteps - 1) {
+                currentHowtoStep++;
+                updateHowtoView();
+            }
+        }
+
+        function openHowtoModal() {
+            howtoPreviousFocus = document.activeElement;
+            currentHowtoStep = 0;
+            updateHowtoView();
+            howtoModal.style.display = 'flex';
+            howtoModal.setAttribute('aria-hidden', 'false');
+            document.getElementById('howto-close-btn').focus();
+        }
+
+        function closeHowtoModal() {
+            localStorage.setItem('papan_first_visit_v1', 'true');
+            howtoModal.style.display = 'none';
+            howtoModal.setAttribute('aria-hidden', 'true');
+            if (howtoPreviousFocus && document.contains(howtoPreviousFocus)) {
+                howtoPreviousFocus.focus();
+            }
+            howtoPreviousFocus = null;
+        }
+    </script>
+
+</body>
+
+</html>
