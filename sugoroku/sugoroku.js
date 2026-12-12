@@ -157,7 +157,7 @@ function updateKomaImage() {
     const imgEl = document.querySelector('#koma img');
     if (!imgEl) return;
     
-    const defaultImg = '../an192.webp';
+    const defaultImg = '../images/characters/an192.webp';
     if (!currentUser) {
         imgEl.src = defaultImg;
         document.getElementById('koma').classList.remove('is-avatar');
@@ -171,7 +171,7 @@ function updateKomaImage() {
         const komaEl = document.getElementById('koma');
 
         if (userData && userData.current && userData.current !== 'none') {
-            imgEl.src = `../avatar/${userData.current}.webp`;
+            imgEl.src = `../images/avatar/${userData.current}.webp`;
             komaEl.classList.add('is-avatar');
         } else {
             imgEl.src = defaultImg;

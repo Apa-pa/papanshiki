@@ -823,16 +823,22 @@ function getTodayString() {
     const d = new Date();
     return `${d.getFullYear()}-${('0' + (d.getMonth() + 1)).slice(-2)}-${('0' + d.getDate()).slice(-2)}`;
 }
+// 旧形式（ファイル名のみ）のスタンプパスを現行の配置先へ解決する
+function resolveStampImagePath(imageName) {
+    if (!imageName) return imageName;
+    if (imageName.includes('/')) return imageName;
+    return `images/characters/${imageName}`;
+}
 function setStamp(userName, dateStr, imageName) {
     const allStamps = getAllStamps();
     if (!allStamps[userName]) allStamps[userName] = {};
-    allStamps[userName][dateStr] = imageName;
+    allStamps[userName][dateStr] = resolveStampImagePath(imageName);
     localStorage.setItem(STAMP_KEY, JSON.stringify(allStamps));
 }
 function toggleStamp(userName, dateStr, forceAdd = false) {
     const allStamps = getAllStamps();
     const current = allStamps[userName] ? allStamps[userName][dateStr] : null;
-    if (forceAdd || !current) setStamp(userName, dateStr, 'hi-an-192.webp');
+    if (forceAdd || !current) setStamp(userName, dateStr, 'images/characters/hi-an-192.webp');
     else { delete allStamps[userName][dateStr]; localStorage.setItem(STAMP_KEY, JSON.stringify(allStamps)); }
 }
 
@@ -1160,14 +1166,14 @@ function showPointGetDialog(amount, arg2 = null, arg3 = null) {
 // --- ガチャ・コレクション管理 ---
 
 const GACHA_ITEMS = [
-    { id: 'hi-an', name: 'ヒー＆アン', img: 'hi-an-192.webp', rarity: '★★★', description: 'エゾリスのヒーとハリネズミのアン。森でであっていっしょにくらしているよ。' },
-    { id: 'hi-an-s', name: '水彩ヒー＆アン', img: 'hi-an-suisai-192.webp', rarity: '★★★★★', description: 'ふんわりやさしい水彩タッチのヒーとアン。とってもレアだよ！' },
-    { id: 'pippi', name: 'くまのピッピ', img: 'pippi192.webp', rarity: '★★★', description: 'くまのピッピはやさしくて植物がだいすき。植物を育てたりしているんだ。' },
-    { id: 'an', name: 'ハリネズミのアン', img: 'an192.webp', rarity: '★★★★', description: 'ハリネズミのおんなのこアン。アンはヒーちゃんよりもおねえさん。ヒーのことがだいすきでヒーをまもっている。' },
-    { id: 'hi', name: 'エゾリスのヒー', img: 'hi-192.webp', rarity: '★★★★', description: 'エゾリスのおんなのこヒー。すこしこわがりなところがあるおちゃめさん。アンのことがだいすき。' },
-    { id: 'yuri', name: 'キツネのユーリ', img: 'yu-ri192.webp', rarity: '★★★★★', description: 'キツネのおんなのこユーリ。コウのおねえさん。めんどうみがいい。' },
-    { id: 'kou', name: 'キツネのコウ', img: 'kou192.webp', rarity: '★★★★★', description: 'キツネのおとこのこコウ。ユーリとはきょうだいでコウがおとうと。かっぱつでユーリといつもじゃれあっている。' },
-    { id: 'calm', name: 'しらかばのハート', img: 'heart256.webp', rarity: '★★★★★', description: 'しらかばの木のハート。みんながよろこぶえがおがだいすき。おだやかなもりをみまもっている。' }
+    { id: 'hi-an', name: 'ヒー＆アン', img: 'images/characters/hi-an-192.webp', rarity: '★★★', description: 'エゾリスのヒーとハリネズミのアン。森でであっていっしょにくらしているよ。' },
+    { id: 'hi-an-s', name: '水彩ヒー＆アン', img: 'images/characters/hi-an-suisai-192.webp', rarity: '★★★★★', description: 'ふんわりやさしい水彩タッチのヒーとアン。とってもレアだよ！' },
+    { id: 'pippi', name: 'くまのピッピ', img: 'images/characters/pippi192.webp', rarity: '★★★', description: 'くまのピッピはやさしくて植物がだいすき。植物を育てたりしているんだ。' },
+    { id: 'an', name: 'ハリネズミのアン', img: 'images/characters/an192.webp', rarity: '★★★★', description: 'ハリネズミのおんなのこアン。アンはヒーちゃんよりもおねえさん。ヒーのことがだいすきでヒーをまもっている。' },
+    { id: 'hi', name: 'エゾリスのヒー', img: 'images/characters/hi-192.webp', rarity: '★★★★', description: 'エゾリスのおんなのこヒー。すこしこわがりなところがあるおちゃめさん。アンのことがだいすき。' },
+    { id: 'yuri', name: 'キツネのユーリ', img: 'images/characters/yu-ri192.webp', rarity: '★★★★★', description: 'キツネのおんなのこユーリ。コウのおねえさん。めんどうみがいい。' },
+    { id: 'kou', name: 'キツネのコウ', img: 'images/characters/kou192.webp', rarity: '★★★★★', description: 'キツネのおとこのこコウ。ユーリとはきょうだいでコウがおとうと。かっぱつでユーリといつもじゃれあっている。' },
+    { id: 'calm', name: 'しらかばのハート', img: 'images/characters/heart256.webp', rarity: '★★★★★', description: 'しらかばの木のハート。みんながよろこぶえがおがだいすき。おだやかなもりをみまもっている。' }
 ];
 
 // ユーザーの持っているコレクション（IDのリスト）を取得する

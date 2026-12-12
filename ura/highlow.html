@@ -140,7 +140,7 @@
     </select>
 
     <div style="text-align:right; font-size:16px; font-weight:bold;">
-        所持: <img src="../image/donguri.webp" class="donguri-icon" alt="どんぐり"> <span id="my-donguri" style="color:#ffd700;">0</span>
+        所持: <img src="../images/icons/donguri.webp" class="donguri-icon" alt="どんぐり"> <span id="my-donguri" style="color:#ffd700;">0</span>
     </div>
 
     <div class="battle-area">
@@ -161,7 +161,7 @@
 
     <div class="bet-area">
         <span style="font-size:18px;">BET:</span>
-        <input type="number" id="bet-amount" placeholder="0"> <img src="../image/donguri.webp" class="donguri-icon" alt="どんぐり">
+        <input type="number" id="bet-amount" placeholder="0"> <img src="../images/icons/donguri.webp" class="donguri-icon" alt="どんぐり">
     </div>
 
     <button id="battle-btn" class="battle-btn" onclick="startBattle()" disabled>BATTLE !</button>
@@ -266,7 +266,7 @@
             // 勝ち
             const reward = bet * 2;
             addDonguri(userName, reward);
-            msg.innerHTML = `YOU WIN !! <br><span style="color:#00e676; font-size:16px;">(+${reward} <img src="../image/donguri.webp" class="donguri-icon" alt="どんぐり">)</span>`;
+            msg.innerHTML = `YOU WIN !! <br><span style="color:#00e676; font-size:16px;">(+${reward} <img src="../images/icons/donguri.webp" class="donguri-icon" alt="どんぐり">)</span>`;
             msg.style.color = "#ffd700";
             myCardEl.classList.add('winner');
             enCardEl.classList.add('loser');

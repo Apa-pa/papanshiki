@@ -332,7 +332,9 @@
                 const stampImage = userStamps[dateStr];
                 if (stampImage) {
                     const img = document.createElement('img');
-                    img.src = stampImage;
+                    img.src = (typeof resolveStampImagePath === 'function')
+                        ? resolveStampImagePath(stampImage)
+                        : stampImage;
                     img.className = 'stamp-mark';
                     cell.appendChild(img);
                 }
@@ -356,7 +358,7 @@
             stampListContainer.innerHTML = '';
             
             // 基本スタンプ
-            const defaultStamps = ['hi-an-192.webp', 'hi-an-suisai-192.webp', 'pippi192.webp', 'an192.webp', 'hi-192.webp'];
+            const defaultStamps = ['images/characters/hi-an-192.webp', 'images/characters/hi-an-suisai-192.webp', 'images/characters/pippi192.webp', 'images/characters/an192.webp', 'images/characters/hi-192.webp'];
             
             // ガチャのコレクションを取得
             const myCollectionIds = getCollection(userName);

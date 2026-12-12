@@ -252,7 +252,7 @@
 
             <!-- キャラクター通知エリア -->
             <div id="character-area">
-                <img id="char-img" class="char-icon" src="hari-an.webp" alt="キャラクター">
+                <img id="char-img" class="char-icon" src="images/characters/hari-an.webp" alt="キャラクター">
                 <div id="char-message" class="char-bubble">がんばってね！</div>
             </div>
 
@@ -336,7 +336,7 @@
             const charArea = document.getElementById('character-area');
             const charImg = document.getElementById('char-img');
             const charMsg = document.getElementById('char-message');
-            const charImages = ['hari-an.webp', 'hi-192.webp'];
+            const charImages = ['images/characters/hari-an.webp', 'images/characters/hi-192.webp'];
             let characterHideTimer = null;
 
             function MathHelpers() {
@@ -743,9 +743,9 @@
             // キャラクターに喋らせる関数
             function showCharacterMessage(text, character = "random", persist = false) {
                 if (character === "ann") {
-                    charImg.src = "hari-an.webp";
+                    charImg.src = "images/characters/hari-an.webp";
                 } else if (character === "hii") {
-                    charImg.src = "hi-192.webp";
+                    charImg.src = "images/characters/hi-192.webp";
                 } else {
                     // random または both はランダムに選ぶ
                     charImg.src = charImages[Math.floor(Math.random() * charImages.length)];

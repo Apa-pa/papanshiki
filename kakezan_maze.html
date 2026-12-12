@@ -629,7 +629,7 @@
             <h1>🌲 かけざん めいろたんけん</h1>
 
             <div class="guide-box">
-                <img src="hi-192.webp" alt="ヒー" class="guide-char" onerror="this.style.display='none'">
+                <img src="images/characters/hi-192.webp" alt="ヒー" class="guide-char" onerror="this.style.display='none'">
                 <div class="guide-text">
                     こたえの すうじを <strong>1けたずつ</strong> えらんで、となりへ すすもう！<br>
                     1ステージ3もん × 5ステージ（ぜんぶで15もん）のタイムアタックだよ！
@@ -700,7 +700,7 @@
                 <div class="result-mode" id="result-mode-badge">2の段</div>
 
                 <div class="guide-box" style="margin-top: 10px;">
-                    <img src="hi-an-192.webp" alt="ヒーとアン" class="guide-char" onerror="this.style.display='none'">
+                    <img src="images/characters/hi-an-192.webp" alt="ヒーとアン" class="guide-char" onerror="this.style.display='none'">
                     <div class="guide-text" id="result-comment">
                         めいろを ゴールまで かけぬけたね！<br>すごい けいさんりょくだよ！
                     </div>
@@ -1354,7 +1354,7 @@
                         }
                         if (isPlayerHere) {
                             btn.classList.add('current-pos');
-                            btn.innerHTML = `<img src="hi-192.webp" alt="プレイヤー" class="player-token" onerror="this.outerHTML='🐿️'">`;
+                            btn.innerHTML = `<img src="images/characters/hi-192.webp" alt="プレイヤー" class="player-token" onerror="this.outerHTML='🐿️'">`;
                         } else if (cellData.isBlank) {
                             // 空白の通路マス（数字なし、足跡ドットのみ）
                             btn.textContent = isVisited ? '🐾' : '・';

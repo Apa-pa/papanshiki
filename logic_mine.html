@@ -478,11 +478,11 @@
 
         <div class="char-buttons" id="char-buttons" style="display:none;">
             <button class="char-btn char-btn-hi active" id="btn-hi" onclick="setMode('dig')">
-                <img src="hi-192.webp" alt="ヒーちゃん">
+                <img src="images/characters/hi-192.webp" alt="ヒーちゃん">
                 <ruby>穴掘<rt>あなほ</rt></ruby>り
             </button>
             <button class="char-btn char-btn-an" id="btn-an" onclick="setMode('flag')">
-                <img src="hari-an.webp" alt="アンちゃん">
+                <img src="images/characters/hari-an.webp" alt="アンちゃん">
                 マーク
             </button>
         </div>
@@ -495,13 +495,13 @@
 
             <div class="char-speech-area">
                 <div class="char-speech">
-                    <img src="hi-192.webp" alt="ヒーちゃん">
+                    <img src="images/characters/hi-192.webp" alt="ヒーちゃん">
                     <div class="speech-bubble hi-bubble">
                         どんどん<ruby>掘<rt>ほ</rt></ruby>っていくよ！<br>（<ruby>穴掘<rt>あなほ</rt></ruby>り）🐿️
                     </div>
                 </div>
                 <div class="char-speech">
-                    <img src="hari-an.webp" alt="アンちゃん">
+                    <img src="images/characters/hari-an.webp" alt="アンちゃん">
                     <div class="speech-bubble an-bubble">
                         <ruby>怪<rt>あや</rt></ruby>しいところは<ruby>任<rt>まか</rt></ruby>せて！<br>（マーク）🦔
                     </div>
@@ -526,7 +526,7 @@
             <h1 id="result-title" style="color:#c62828;">ゲームオーバー</h1>
             <p class="result-msg" id="result-msg">おじゃま<ruby>岩<rt>いわ</rt></ruby>を<ruby>掘<rt>ほ</rt></ruby>ってしまった！</p>
             <div class="result-speech" id="result-speech">
-                <img src="hari-an.webp" alt="アンちゃん">
+                <img src="images/characters/hari-an.webp" alt="アンちゃん">
                 <div class="speech-bubble an-bubble" id="result-speech-text">
                     ドンマイ！つぎはマークしてね🦔
                 </div>
@@ -820,7 +820,7 @@
                 document.getElementById('result-msg').innerHTML =
                     `<ruby>全<rt>ぜん</rt></ruby>マス<ruby>安全<rt>あんぜん</rt></ruby>に<ruby>掘<rt>ほ</rt></ruby>れたよ！🐕<br>` +
                     `タイム: ${formatTime(elapsedSeconds)}`;
-                document.getElementById('result-speech').querySelector('img').src = 'hi-192.webp';
+                document.getElementById('result-speech').querySelector('img').src = 'images/characters/hi-192.webp';
                 document.getElementById('result-speech-text').className = 'speech-bubble hi-bubble';
                 document.getElementById('result-speech-text').innerHTML =
                     'やったね！すごいよ！🐿️';
@@ -850,7 +850,7 @@
                 document.getElementById('result-title').style.color = '#c62828';
                 document.getElementById('result-msg').innerHTML =
                     `おじゃま<ruby>岩<rt>いわ</rt></ruby>を<ruby>掘<rt>ほ</rt></ruby>ってしまった！`;
-                document.getElementById('result-speech').querySelector('img').src = 'hari-an.webp';
+                document.getElementById('result-speech').querySelector('img').src = 'images/characters/hari-an.webp';
                 document.getElementById('result-speech-text').className = 'speech-bubble an-bubble';
                 document.getElementById('result-speech-text').innerHTML =
                     'ドンマイ！つぎはマークしてね🦔';

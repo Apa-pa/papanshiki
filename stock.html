@@ -581,7 +581,7 @@
             </div>
             <div id="desc-content" class="desc-content">
                 <br>
-                💰 ポイントや <img src="image/donguri.webp" class="donguri-icon" alt="どんぐり">どんぐりを 使って、株や 商品を 買えるよ。<br>
+                💰 ポイントや <img src="images/icons/donguri.webp" class="donguri-icon" alt="どんぐり">どんぐりを 使って、株や 商品を 買えるよ。<br>
                 📤 買った 株は、いつでも 売って ポイント・どんぐりに もどせるよ。<br>
                 🎁 株をもっていると、<b>毎日 配当（はいとう）</b>が もらえるよ！<br>
             </div>
@@ -604,7 +604,7 @@
             <div style="font-size:14px; font-weight:bold; color:#1565c0;">買い余力<br><span
                     style="font-size:10px;">(てもち)</span></div>
             <div>💰 <span id="bp-pts" style="font-size:18px; font-weight:bold;">0</span> pt</div>
-            <div><img src="image/donguri.webp" class="donguri-icon" alt="どんぐり"> <span id="bp-don"
+            <div><img src="images/icons/donguri.webp" class="donguri-icon" alt="どんぐり"> <span id="bp-don"
                     style="font-size:18px; font-weight:bold;">0</span> 🌰</div>
         </div>
 
@@ -639,7 +639,7 @@
                     </div>
                     <div class="portfolio-total-item">
                         <div class="portfolio-total-label">総資産 (どんぐり)</div>
-                        <div><img src="image/donguri.webp" class="donguri-icon" alt="どんぐり"> <span id="val-total-don"
+                        <div><img src="images/icons/donguri.webp" class="donguri-icon" alt="どんぐり"> <span id="val-total-don"
                                 class="portfolio-total-val">0</span></div>
                     </div>
                 </div>
@@ -657,7 +657,7 @@
                     </div>
                     <div class="portfolio-card">
                         <div class="portfolio-card-label">手持ちどんぐり</div>
-                        <div><img src="image/donguri.webp" class="donguri-icon" alt="どんぐり"> <span id="my-don"
+                        <div><img src="images/icons/donguri.webp" class="donguri-icon" alt="どんぐり"> <span id="my-don"
                                 class="portfolio-card-val">0</span></div>
                     </div>
                     <div class="portfolio-card">
@@ -856,7 +856,7 @@
                 if (diff > 0) { colorClass = 'up'; sign = '+'; }
                 else if (diff < 0) { colorClass = 'down'; sign = ''; }
 
-                const unit = info.currency === 'point' ? 'pt' : '<img src="image/donguri.webp" class="donguri-icon" alt="どんぐり">';
+                const unit = info.currency === 'point' ? 'pt' : '<img src="images/icons/donguri.webp" class="donguri-icon" alt="どんぐり">';
                 const unitText = info.currency === 'point' ? 'pt' : 'どんぐり'; // テキスト用
 
                 // 「さがす」タブ用カード
@@ -968,7 +968,7 @@
             const price = market.prices[stockId];
             const info = STOCK_MASTER[stockId];
             const isPoint = info.currency === 'point';
-            const unitHtml = isPoint ? 'pt' : '<img src="image/donguri.webp" class="donguri-icon" style="width:16px;height:16px;">';
+            const unitHtml = isPoint ? 'pt' : '<img src="images/icons/donguri.webp" class="donguri-icon" style="width:16px;height:16px;">';
             const titleColor = type === 'buy' ? '#ff5252' : '#4caf50';
 
             document.getElementById('modal-title').innerText = `${info.name} を ${type === 'buy' ? '買う' : '売る'}`;

@@ -91,7 +91,7 @@
             transform: translateX(-50%);
             width: 100px;
             height: 180px;
-            background: url('image/robot_arm.svg') no-repeat center bottom;
+            background: url('images/burger/robot_arm.svg') no-repeat center bottom;
             background-size: contain;
             transition: transform 0.2s;
             z-index: 10;
@@ -337,7 +337,7 @@
             <div class="robot-arm" id="robot"></div>
             <div id="plate"></div>
             <div class="burger-stack" id="stack"></div>
-            <div id="trash-bin"><img src="image/burger_trash.svg" alt="trash"></div>
+            <div id="trash-bin"><img src="images/burger/burger_trash.svg" alt="trash"></div>
         </div>
 
         <!-- ステージ説明 -->
@@ -382,18 +382,18 @@
     <script>
         // ゲームデータ
         const INGREDIENTS = {
-            'meat': { img: 'image/burger_meat_raw.svg', name: 'お肉', type: 'meat' },
-            'bun': { img: 'image/burger_bun_bottom.svg', name: 'パン', type: 'bun' }, // 便宜上bottom
-            'bun_top': { img: 'image/burger_bun_top.svg', name: 'パン', type: 'bun' },
-            'cheese': { img: 'image/burger_cheese.svg', name: 'チーズ', type: 'cheese' },
-            'lettuce': { img: 'image/burger_lettuce.svg', name: 'やさい', type: 'vege' },
-            'tomato': { img: 'image/burger_tomato.svg', name: 'トマト', type: 'vege' },
-            'trash': { img: 'image/burger_trash.svg', name: 'ゴミ', type: 'trash' },
-            'bug_lettuce': { img: 'image/bug_lettuce.svg', name: 'むしくい野菜', type: 'trash' },
+            'meat': { img: 'images/burger/burger_meat_raw.svg', name: 'お肉', type: 'meat' },
+            'bun': { img: 'images/burger/burger_bun_bottom.svg', name: 'パン', type: 'bun' }, // 便宜上bottom
+            'bun_top': { img: 'images/burger/burger_bun_top.svg', name: 'パン', type: 'bun' },
+            'cheese': { img: 'images/burger/burger_cheese.svg', name: 'チーズ', type: 'cheese' },
+            'lettuce': { img: 'images/burger/burger_lettuce.svg', name: 'やさい', type: 'vege' },
+            'tomato': { img: 'images/burger/burger_tomato.svg', name: 'トマト', type: 'vege' },
+            'trash': { img: 'images/burger/burger_trash.svg', name: 'ゴミ', type: 'trash' },
+            'bug_lettuce': { img: 'images/burger/bug_lettuce.svg', name: 'むしくい野菜', type: 'trash' },
 
             // 調理後
-            'cooked_meat': { img: 'image/burger_meat_cooked.svg', name: 'やいたお肉', type: 'meat' },
-            'burnt_bun': { img: 'image/burnt_bun.svg', name: 'こげたパン', type: 'bun' },
+            'cooked_meat': { img: 'images/burger/burger_meat_cooked.svg', name: 'やいたお肉', type: 'meat' },
+            'burnt_bun': { img: 'images/burger/burnt_bun.svg', name: 'こげたパン', type: 'bun' },
         };
 
         const ACTIONS = {

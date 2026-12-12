@@ -422,7 +422,7 @@
             <!-- 「あそびかた」ボタン -->
             <button class="howto-btn" onclick="openSheepHowto()" id="sheep-howto-trigger">あそびかた</button>
             <button id="sound-toggle-btn" class="sound-btn" type="button" aria-label="効果音をオフにする">🔊</button>
-            <div class="balance-box"><img src="../image/donguri.webp" class="donguri-icon" alt="どんぐり"> <span
+            <div class="balance-box"><img src="../images/icons/donguri.webp" class="donguri-icon" alt="どんぐり"> <span
                     id="balance">0</span></div>
         </div>
     </div>
@@ -436,7 +436,7 @@
             <input type="text" id="my-sheep-name" class="name-input" onchange="renameSheep()">
             <div id="remaining-races" class="contract-info">残り契約レース: -- 回</div>
             <div id="record-info" class="contract-info" style="color:#4caf50;">📊 0戦 0勝 ｜ 累計賞金: 0 <img
-                    src="../image/donguri.webp" class="donguri-icon" alt="どんぐり"></div>
+                    src="../images/icons/donguri.webp" class="donguri-icon" alt="どんぐり"></div>
 
             <img src="hitsuji_shomen.webp" class="sheep-main-img" id="my-sheep-img">
 
@@ -464,17 +464,17 @@
 
                 <div class="train-area">
                     <button class="train-btn btn-speed" onclick="trainSheep('speed')">💨 スピード<br>(1<img
-                            src="../image/donguri.webp" class="donguri-icon" alt="どんぐり">)</button>
+                            src="../images/icons/donguri.webp" class="donguri-icon" alt="どんぐり">)</button>
                     <button class="train-btn btn-stamina" onclick="trainSheep('stamina')">🍖 スタミナ<br>(1<img
-                            src="../image/donguri.webp" class="donguri-icon" alt="どんぐり">)</button>
+                            src="../images/icons/donguri.webp" class="donguri-icon" alt="どんぐり">)</button>
                     <button class="train-btn btn-tenacity" onclick="trainSheep('tenacity')">🔥 根性<br>(1<img
-                            src="../image/donguri.webp" class="donguri-icon" alt="どんぐり">)</button>
+                            src="../images/icons/donguri.webp" class="donguri-icon" alt="どんぐり">)</button>
                 </div>
             </div>
 
             <button class="contract-btn"
                 style="background:#4caf50; box-shadow:0 4px #2e7d32; width:100%; margin-bottom:10px;"
-                onclick="startLocalRace()">🏁 ローカルレースに出る (5<img src="../image/donguri.webp" class="donguri-icon"
+                onclick="startLocalRace()">🏁 ローカルレースに出る (5<img src="../images/icons/donguri.webp" class="donguri-icon"
                     alt="どんぐり">)</button>
             <button class="contract-btn" style="background:#2196f3; box-shadow:0 4px #1565c0; width:100%;"
                 onclick="entryNationalRace()">全国レースに出走登録！</button>
@@ -648,7 +648,7 @@
                 <div class="scout-info">
                     <span class="rank-label rank-${m.rank.toLowerCase()}">${m.rank}</span>
                     <div style="font-weight:bold; font-size:13px; color:#ffd700;">${m.name}</div>
-                    <div style="font-size:11px; color:#fff; font-weight:bold;">契約金: ${m.cost} <img src="../image/donguri.webp" class="donguri-icon" alt="どんぐり"></div>
+                    <div style="font-size:11px; color:#fff; font-weight:bold;">契約金: ${m.cost} <img src="../images/icons/donguri.webp" class="donguri-icon" alt="どんぐり"></div>
                     <div style="font-size:9px; color:#ccc;">${m.desc}</div>
                 </div>
                 <button class="contract-btn" onclick="signContract('${m.rank}')">契約</button>

@@ -381,7 +381,7 @@ function renderQuestion(container, questionData, questionNumber, totalQuestions,
     container.appendChild(progress);
 
     const isAn = questionNumber % 2 === 1;
-    const charaImg = isAn ? "../an192.webp" : "../hi-192.webp";
+    const charaImg = isAn ? "../images/characters/an192.webp" : "../images/characters/hi-192.webp";
 
     const questionArea = document.createElement("div");
     questionArea.className = "question-area " + (isAn ? "chara-left" : "chara-right");

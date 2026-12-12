@@ -280,7 +280,7 @@
 ### 5.7 まなびカレンダー（スタンプ機能）
 - `calendar.html` で月間のスタンプを表示
 - ゲーム参加時に自動でスタンプが付く
-- スタンプ画像: `hi-an-192.webp`（ヒー＆アン）
+- スタンプ画像: `images/characters/hi-an-192.webp`（ヒー＆アン）
 
 ### 5.8 ガチャ・コレクション
 - **コスト**: 50pt/回
@@ -325,42 +325,59 @@
 
 ```
 e:\ぱぱん式\
-├── index.html          # トップページ（全コンテンツへの入口）
-├── index2.html         # サブページ
-├── ranking.js          # 共通システム（ポイント・記録・株等）
-├── sound.js            # 共通効果音スクリプト（Web Audio API・ミュート状態共有）
-├── firebase-ranking.js # Firebase連携
-├── service-worker.js   # PWAサービスワーカー
-├── manifest.json       # PWAマニフェスト
-├── CNAME               # カスタムドメイン設定
-├── .gitignore          # Git除外設定
+├── index.html                    # トップページ（全コンテンツへの入口）
+├── ranking.js                    # 共通システム（ポイント・記録・株等）
+├── sound.js                      # 共通効果音スクリプト（Web Audio API・ミュート状態共有）
+├── firebase-ranking.js           # Firebase連携
+├── service-worker.js             # PWAサービスワーカー
+├── manifest.json                 # PWAマニフェスト
+├── header04.webp                 # OGP・トップヘッダー画像（外部参照互換のためルート維持）
+├── 202609*.png                   # Favicon・PWAアイコン類（外部/PWA互換のためルート維持）
+├── CNAME                         # カスタムドメイン設定
+├── .gitignore                    # Git除外設定
 │
-├── [各種ゲーム・学習コンテンツ].html  # 約70+の単体HTMLファイル
+├── [各種ゲーム・学習コンテンツ].html  # 単体HTMLファイル群
 │
-├── record.html         # 記録・目標管理ページ
-├── open_record.html    # 全国ランキング閲覧
-├── dashboard.html      # 保護者向けダッシュボード（成績・成長記録）
-├── calendar.html       # まなびカレンダー
-├── bank.html           # ぱぱん銀行（為替）
-├── stock.html          # ぱぱん証券（株取引）
-├── gacha.html          # ガチャ
-├── room.html           # マイルーム
-├── room_shop.html      # インテリアショップ
-├── room_list.html      # みんなのルーム一覧
-├── avatar_shop.html    # アバターショップ
-├── backup.html         # データバックアップ
-├── privacy.html        # プライバシーポリシー
+├── record.html                   # 記録・目標管理ページ
+├── open_record.html              # 全国ランキング閲覧
+├── dashboard.html                # 保護者向けダッシュボード（成績・成長記録）
+├── calendar.html                 # まなびカレンダー
+├── bank.html                     # ぱぱん銀行（為替）
+├── stock.html                    # ぱぱん証券（株取引）
+├── gacha.html                    # ガチャ
+├── room.html                     # マイルーム
+├── room_shop.html                # インテリアショップ
+├── room_list.html                # みんなのルーム一覧
+├── avatar_shop.html              # アバターショップ
+├── backup.html                   # データバックアップ
+├── privacy.html                  # プライバシーポリシー
 │
-├── avatar/             # アバター画像（boy_01〜09, girl系, none）
-├── room/               # 部屋背景・家具・勲章の画像
-├── organ/              # 人体模型用臓器画像
-├── image/              # バーガーショップSVG、モンスター画像等
-├── se/                 # 効果音・音階MP3ファイル
-├── css/                # CSS（human_model.css のみ）
-├── js/                 # JS（human_model.js のみ）
-├── sugoroku/           # ミッションすごろく（週替わりミッション、ボード、報酬）
-├── blog/               # コラム記事（article001〜003）
-└── ura/                # 裏ページ群（sheep_stable.htmlのみ表コンテンツ扱い）
+├── images/                       # 共通・主要画像アセット
+│   ├── characters/               # キャラクター画像（ヒー・アン・ピッピ・ユーリ・コウ等）
+│   ├── icons/                    # メニュー・カテゴリ用アイコン、どんぐり等
+│   ├── avatar/                   # アバター画像（boy_01〜09, girl系, none）
+│   ├── room/                     # 部屋背景・家具・勲章の画像
+│   ├── organ/                    # 人体模型用臓器画像
+│   ├── monsters/                 # スライム・モンスター画像
+│   ├── burger/                   # バーガーショップ用SVG群
+│   └── misc/                     # ガチャマシン・UFO・その他汎用画像
+│
+├── _raw_images/                  # WebP変換前元画像等の退避用（未使用アセット保管）
+├── se/                           # 効果音・音階MP3ファイル
+├── css/                          # CSS（human_model.css 等）
+├── js/                           # JS（human_model.js 等）
+├── kanji/                        # 学年別漢字データJS（grade1〜6）
+│
+├── blog/                         # コラム記事（専用ヘッダー画像等を同居）
+├── communication/                # コミュニケーションクエスト
+├── crossword/                    # もりのクロスワード
+├── jobs/                         # お仕事診断・クイズ
+├── learning_labo/                # がくしゅうラボ
+├── performance_labo/             # 各種能力測定ラボ（専用画像を同居）
+├── programming_labo/             # プログラミングラボ
+├── sugoroku/                     # ミッションすごろく（専用画像を同居）
+├── ura/                          # 裏ページ群（sheep_stable.htmlのみ表コンテンツ扱い、ひつじ画像を同居）
+└── welcome/                      # ウェルカムページ（専用画像を同居）
 ```
 
 ---
@@ -383,7 +400,7 @@ e:\ぱぱん式\
 
 ### 画像形式
 - **WebP** を標準使用（PNG/JPGからの移行済み）
-- アバター画像は `avatar/` に `boy_01.webp`, `girl_long_01.webp` 等のパターンで配置
+- アバター画像は `images/avatar/` に `boy_01.webp`, `girl_long_01.webp` 等のパターンで配置
 
 ### ブログ（コラム）
 - `blog/` ディレクトリに記事を配置
@@ -460,7 +477,10 @@ e:\ぱぱん式\
    - 記録保存型は `showSaveDialog()` が自動でプレイログを保存する
 
 5. **画像を追加する場合**:
-   - WebP形式で配置
+   - WebP形式で配置（OGP・Favicon・PWAアイコン以外のルート直下への画像追加は禁止）
+   - 共有画像は `images/` 配下の用途別サブフォルダ（`characters/`, `icons/`, `avatar/`, `room/`, `organ/`, `monsters/`, `burger/`, `misc/`）に配置
+   - 独立した機能サブディレクトリ（`ura/`, `sugoroku/`, `performance_labo/`, `welcome/`, `blog/` 等）の専用画像は各フォルダ内に配置
+   - 変換前の元画像など未使用画像は `_raw_images/` へ退避するか削除する
    - `service-worker.js` のキャッシュリストに追加
 
 6. **Service Workerのキャッシュ更新**:
