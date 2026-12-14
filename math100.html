@@ -2,7 +2,9 @@
 <html lang="ja">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>100マス計算メーカー</title>
+    <script src="print-helper.js"></script>
     <style>
         /* 全体のサイズを調整（90%スケール相当） */
         body { font-family: 'Helvetica Neue', Arial, sans-serif; text-align: center; margin: 0; padding: 10px; }
@@ -60,7 +62,8 @@
         </div>
         <div>
             <button onclick="randomizeAll()">🎲 数字をシャッフル</button>
-            <button onclick="window.print()" class="print-btn">🖨️ 印刷 / PDF保存</button>
+            <button onclick="PapanPrint.print({ type: 'math100', filename: 'papanshiki_math100.pdf', title: '100マス計算プリント', orientation: 'portrait' })" class="print-btn">🖨️ 印刷 / PDF保存</button>
+            <button type="button" onclick="PapanPrint.openPdfMenu({ type: 'math100', filename: 'papanshiki_math100.pdf', title: '100マス計算プリント', orientation: 'portrait' })" class="papan-print-pdf-btn">📄 PDF・画像で保存</button>
 		<a href="index.html" class="btn home-btn">🏠 ホームにもどる</a>
         </div>
         <p style="font-size: 11px; color: #666; margin-top: 10px;">
@@ -133,6 +136,7 @@
         }
 
         randomizeAll();
+        PapanPrint.initPage({ controlsSelector: '.controls' });
     </script>
 </body>
 </html>

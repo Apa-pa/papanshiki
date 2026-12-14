@@ -5,6 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ぱぱん式 ひらがな・カタカナ表</title>
+    <script src="print-helper.js"></script>
     <style>
         /* --- 共通設定 --- */
         body {
@@ -225,7 +226,8 @@
 <body>
 
     <div class="nav-area">
-        <button class="print-btn" onclick="window.print()">🖨️ 印刷する</button>
+        <button class="print-btn" onclick="PapanPrint.print({ type: 'kana', filename: 'papanshiki_kana.pdf', title: 'ぱぱん式 ひらがな・カタカナ表', orientation: 'portrait' })">🖨️ 印刷する</button>
+        <button type="button" class="papan-print-pdf-btn" onclick="PapanPrint.openPdfMenu({ type: 'kana', filename: 'papanshiki_kana.pdf', title: 'ぱぱん式 ひらがな・カタカナ表', orientation: 'portrait' })">📄 PDF・画像で保存</button>
         <a href="index.html" class="back-btn">🏠 もどる</a>
         <p style="font-size:14px; color:#666; margin-top:5px;">※印刷ボタンを押すとタイトルが消えてA4に収まります</p>
     </div>
@@ -284,6 +286,7 @@
             }
         });
 
+        PapanPrint.initPage({ controlsSelector: '.nav-area' });
     </script>
 
 </body>

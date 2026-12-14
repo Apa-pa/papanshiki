@@ -24,6 +24,7 @@
 |---|---|
 | `ranking.js` | ポイント・どんぐり・記録・目標・スタンプ・株・ガチャ・日替わりミッション管理 |
 | `sound.js` | 全ゲーム共通の効果音再生・ミュート状態管理（Web Audio API） |
+| `print-helper.js` | プリント教材のPWA対応（A4 PDF/画像生成および共有・保存ダイアログ） |
 | `ura/sheep_sound.js` | ひつじレース関連4ページ専用の独自効果音スクリプト（ミュート設定 `papan_sound_v1` を共有） |
 | `firebase-ranking.js` | Firebase連携（全国ランキング・マイルーム公開・全国ひつじレース） |
 | `service-worker.js` | PWA対応（オフラインキャッシュ、ネットワーク優先戦略） |
@@ -194,6 +195,7 @@
 | `print_alphabet.html` | アルファベット表 |
 | `print_kana.html` | あいうえお・カタカナ表 |
 | `print_romaji.html` | ローマ字表（濁音つき） |
+| `print_kanji.html` | かんじ かきとりプリント |
 
 ### 🔒 裏ページ（`ura/` ディレクトリ）
 銀行の「秘密のカギ」から入れる隠しコンテンツ（ギャンブル的要素を含む教育コンテンツ）。

@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ひっ算れんしゅうシート</title>
+    <script src="print-helper.js"></script>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500&display=swap');
 
@@ -132,7 +133,8 @@
         <h2 style="margin-top:0;">ひっ算練習メーカー</h2>
         <button class="btn-add" onclick="generate('add')">＋ たし算をつくる</button>
         <button class="btn-sub" onclick="generate('sub')">－ ひき算をつくる</button>
-        <button class="btn-print" onclick="window.print()">🖨️ いんさつする</button>
+        <button class="btn-print" onclick="PapanPrint.print({ type: 'hissan', filename: 'papanshiki_hissan.pdf', title: 'ひっ算れんしゅうシート', orientation: 'portrait' })">🖨️ いんさつする</button>
+        <button type="button" class="papan-print-pdf-btn" onclick="PapanPrint.openPdfMenu({ type: 'hissan', filename: 'papanshiki_hissan.pdf', title: 'ひっ算れんしゅうシート', orientation: 'portrait' })">📄 PDF・がぞうで ほぞん</button>
         <a href="index.html" class="btn home-btn">🏠 ホームにもどる</a>
     </div>
 
@@ -173,6 +175,7 @@
             }
         }
         generate('add');
+        PapanPrint.initPage({ controlsSelector: '.controls' });
     </script>
 </body>
 </html>

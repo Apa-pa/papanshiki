@@ -1,5 +1,5 @@
 // キャッシュの名前（更新時にバージョンを変えると新しいキャッシュが作られます）
-var CACHE_NAME = 'papanshiki-v63';
+var CACHE_NAME = 'papanshiki-v64';
 var urlsToCache = [
   // === トップページ ===
   './',
@@ -14,6 +14,7 @@ var urlsToCache = [
   './202609icon-192.png',
   './202609icon-512.png',
   './images/misc/player.webp',
+  './images/misc/icon.webp',
   './images/characters/pippi192.webp',
   './images/characters/an192.webp',
   './images/characters/hi-192.webp',
@@ -277,6 +278,7 @@ var urlsToCache = [
   // === JS・CSS ===
   './ranking.js',
   './sound.js',
+  './print-helper.js',
   './firebase-ranking.js',
   './css/human_model.css',
   './js/human_model.js',

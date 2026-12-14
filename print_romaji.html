@@ -5,6 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ローマ字表</title>
+    <script src="print-helper.js"></script>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap');
 
@@ -275,7 +276,8 @@
 
     <div class="control-bar">
         <a href="index.html" class="ctrl-btn">🏠 ホームにもどる</a>
-        <button onclick="window.print()" class="ctrl-btn btn-print">🖨️ プリントする</button>
+        <button onclick="PapanPrint.print({ type: 'romaji', filename: 'papanshiki_romaji.pdf', title: 'ぱぱん式 ローマ字表', orientation: 'landscape' })" class="ctrl-btn btn-print">🖨️ プリントする</button>
+        <button type="button" onclick="PapanPrint.openPdfMenu({ type: 'romaji', filename: 'papanshiki_romaji.pdf', title: 'ぱぱん式 ローマ字表', orientation: 'landscape' })" class="papan-print-pdf-btn">📄 PDF・画像で保存</button>
     </div>
 
     <div class="sheet">
@@ -627,6 +629,9 @@
         </div>
     </div>
 
+    <script>
+        PapanPrint.initPage({ controlsSelector: '.control-bar' });
+    </script>
 </body>
 
 </html>
