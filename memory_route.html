@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>きおくルートたんけん</title>
     <script src="ranking.js"></script>
+    <script src="sound.js"></script>
     <style>
         body {
             margin: 0;
@@ -168,11 +169,43 @@
             color: #1e6ea0;
             font-weight: bold;
         }
+        .wrap {
+            position: relative;
+        }
+
+        h1 {
+            padding: 0 38px;
+        }
+
+        .hud {
+            padding-right: 48px;
+        }
+
+        .sound-btn {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            z-index: 30;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 2px solid #7cd8ff;
+            background: rgba(255,255,255,0.92);
+            color: #1e6ea0;
+            font-size: 19px;
+            line-height: 1;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+        }
     </style>
 </head>
 
 <body>
     <div class="wrap">
+        <button id="sound-toggle-btn" class="sound-btn" type="button" aria-label="おとのきりかえ">🔊</button>
         <section id="home" class="screen active">
             <h1>きおくルートたんけん</h1>
 
@@ -211,6 +244,12 @@
     </div>
 
     <script>
+        // 効果音ヘルパーと3x3マス用音階
+        function unlockSE() { if (window.PapanSE) window.PapanSE.unlock(); }
+        function playSE(name, opts) { if (window.PapanSE) window.PapanSE.play(name, opts); }
+        if (window.PapanSE) window.PapanSE.bindButton('sound-toggle-btn');
+        const CELL_FREQS = [261.63, 293.66, 329.63, 349.23, 392.00, 440.00, 493.88, 523.25, 587.33];
+
         const SCORE_PER_STAGE = 100;
         const BASE_ROUTE_LENGTH = 3;
         const boardEl = document.getElementById("board");
@@ -295,6 +334,9 @@
             for (let i = 0; i < route.length; i++) {
                 const idx = route[i];
                 cells[idx].classList.add("show");
+                if (window.PapanSE) {
+                    window.PapanSE.tone({ freq: CELL_FREQS[idx] || 440, dur: 0.16, type: 'triangle', gain: 0.14 });
+                }
                 await sleep(380);
                 cells[idx].classList.remove("show");
                 await sleep(120);
@@ -322,15 +364,20 @@
 
                 if (inputIndex >= route.length) {
                     locked = true;
+                    playSE('clear');
                     score += SCORE_PER_STAGE;
                     scoreEl.textContent = String(score);
                     statusEl.textContent = `${SCORE_PER_STAGE}てん げっと！ つぎは もっと ながくなるよ`;
                     stage += 1;
                     setTimeout(startRound, 550);
+                } else if (window.PapanSE) {
+                    window.PapanSE.tone({ freq: CELL_FREQS[idx] || 440, dur: 0.14, type: 'triangle', gain: 0.15 });
                 }
                 return;
             }
 
+            locked = true;
+            playSE('miss');
             cells[idx].classList.add("wrong");
             setTimeout(() => cells[idx].classList.remove("wrong"), 220);
             statusEl.textContent = "ざんねん！ ミスで おしまい";
@@ -338,6 +385,8 @@
         }
 
         function startGame() {
+            unlockSE();
+            playSE('tap');
             setPostPointActionsVisible(false);
             stage = 1;
             score = 0;
@@ -356,6 +405,7 @@
             finalScore = score;
             finalTimeEl.textContent = `${finalScore} てん`;
             resultMessageEl.textContent = `ステージ${stage}で ミス。 ${Math.max(stage - 1, 0)}ステージ クリアしたよ。`;
+            playSE(finalScore > 0 ? 'fanfare' : 'gameover');
             changeScreen("result");
             setPostPointActionsVisible(false);
             saveScore(() => setPostPointActionsVisible(true));

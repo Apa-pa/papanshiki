@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>かいものミッション</title>
     <script src="ranking.js"></script>
+    <script src="sound.js"></script>
     <style>
         body {
             margin: 0;
@@ -177,11 +178,43 @@
             color: #836100;
             font-weight: bold;
         }
+        .wrap {
+            position: relative;
+        }
+
+        h1 {
+            padding: 0 38px;
+        }
+
+        .hud {
+            padding-right: 48px;
+        }
+
+        .sound-btn {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            z-index: 30;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 2px solid #ffcc80;
+            background: rgba(255,255,255,0.92);
+            color: #836100;
+            font-size: 19px;
+            line-height: 1;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+        }
     </style>
 </head>
 
 <body>
     <div class="wrap">
+        <button id="sound-toggle-btn" class="sound-btn" type="button" aria-label="おとのきりかえ">🔊</button>
         <section id="home" class="screen active">
             <h1>かいものミッション</h1>
             <div class="shop-header">
@@ -232,6 +265,11 @@
     </div>
 
     <script>
+        // 効果音ヘルパー
+        function unlockSE() { if (window.PapanSE) window.PapanSE.unlock(); }
+        function playSE(name, opts) { if (window.PapanSE) window.PapanSE.play(name, opts); }
+        if (window.PapanSE) window.PapanSE.bindButton('sound-toggle-btn');
+
         const ROUND_MAX = 5;
         const PENALTY_SEC = 7;
         const TAGS = ["べんきょう", "たべもの", "あそび"];
@@ -344,9 +382,11 @@
             if (selected.has(idx)) {
                 selected.delete(idx);
                 el.classList.remove("selected");
+                playSE('tap');
             } else {
                 selected.add(idx);
                 el.classList.add("selected");
+                playSE('hit', { combo: Math.min(selected.size - 1, 5) });
             }
             renderTotals();
         }
@@ -373,10 +413,12 @@
                     finishGame();
                     return;
                 }
+                playSE('clear');
                 round += 1;
                 current = pickScenario();
                 setTimeout(renderRound, 500);
             } else {
+                playSE('miss');
                 penaltyMs += PENALTY_SEC * 1000;
                 document.getElementById("status").textContent = "ざんねん +7びょう。もういちど";
                 setTimeout(() => {
@@ -388,6 +430,8 @@
         }
 
         function startGame() {
+            unlockSE();
+            playSE('tap');
             setPostPointActionsVisible(false);
             round = 1;
             penaltyMs = 0;
@@ -407,6 +451,7 @@
             if (timerId) clearInterval(timerId);
             finalTime = ((Date.now() - startMs + penaltyMs) / 1000).toFixed(1);
             document.getElementById("final-time").textContent = `${finalTime} びょう`;
+            playSE('fanfare');
             changeScreen("result");
             setPostPointActionsVisible(false);
             saveScore(() => setPostPointActionsVisible(true));

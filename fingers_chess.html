@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>フィンガーチェス〜ゆび計算/マッチ/割り勘〜</title>
     <script src="ranking.js"></script>
+    <script src="sound.js"></script>
     <style>
         body {
             font-family: "UD Digital Kyokasho-tai-R", "Helvetica Neue", Arial, Meiryo, sans-serif;
@@ -284,12 +285,39 @@
             justify-content: center;
             border-radius: 26px;
         }
+        h1 { padding: 0 38px; }
+        button.sound-btn {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            z-index: 350;
+            width: 40px;
+            height: 40px;
+            min-height: 0;
+            padding: 0;
+            border-radius: 50%;
+            border: 2px solid #cfd8dc;
+            background: rgba(255,255,255,0.92);
+            color: #37474f;
+            font-size: 19px;
+            line-height: 1;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+        }
+        button.sound-btn:active:not(:disabled) {
+            transform: scale(0.95);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.12);
+        }
     </style>
 </head>
 
 <body>
 
     <div class="game-container">
+        <button id="sound-toggle-btn" class="sound-btn" type="button" aria-label="おとのきりかえ">🔊</button>
         <div id="setup-overlay">
             <h2 style="margin-bottom: 20px;"><ruby>難易度<rt>なんいど</rt></ruby>をえらんでね</h2>
             <button class="setup-btn btn-easy" onclick="startGame(1, '初級')"><ruby>初級<rt>しょきゅう</rt></ruby> (1<ruby>手<rt>て
@@ -356,6 +384,11 @@
     </div>
 
     <script>
+        // 効果音ヘルパー
+        function unlockSE() { if (window.PapanSE) window.PapanSE.unlock(); }
+        function playSE(name, opts) { if (window.PapanSE) window.PapanSE.play(name, opts); }
+        if (window.PapanSE) window.PapanSE.bindButton('sound-toggle-btn');
+
         let state = {
             p1: [1, 1], p2: [1, 1],
             turn: null, selectedSide: null,
@@ -452,6 +485,8 @@
         });
 
         function startGame(depth, label) {
+            unlockSE();
+            playSE('tap');
             state.cpuDepth = depth;
             state.turn = Math.random() < 0.5 ? 'p1' : 'p2';
             document.getElementById('level-display').textContent = "難易度: " + label;
@@ -506,11 +541,12 @@
             if (player === 'p1') {
                 if (state.p1[sideIndex] === 0) return; // 消えた手は選べない
                 state.selectedSide = (state.selectedSide === sideIndex) ? null : sideIndex;
+                playSE('tap');
             } else if (state.selectedSide !== null && state.p2[sideIndex] !== 0) {
                 const nextP2 = [...state.p2];
                 nextP2[sideIndex] = (nextP2[sideIndex] + state.p1[state.selectedSide]) % 5;
                 const nextStr = getStateString(state.p1, nextP2);
-                if (isThreefoldRepetition(nextStr)) { addLog("その手は3回同じ盤面になるので禁止です！", "warn"); state.selectedSide = null; }
+                if (isThreefoldRepetition(nextStr)) { playSE('miss'); addLog("その手は3回同じ盤面になるので禁止です！", "warn"); state.selectedSide = null; }
                 else { executeMove('attack', { attacker: 'p1', attackerSide: state.selectedSide, targetSide: sideIndex }); }
             }
             updateUI();
@@ -544,16 +580,18 @@
                 } else {
                     btn.onclick = () => {
                         executeMove('split', { player: 'p1', newVals: m.newVals });
-                        closeSplitModal();
+                        closeSplitModal(true);
                     };
                 }
                 container.appendChild(btn);
             });
 
+            playSE('tap');
             document.getElementById('modal-overlay').style.display = 'flex';
         }
 
-        function closeSplitModal() {
+        function closeSplitModal(silent = false) {
+            if (!silent) playSE('tap');
             document.getElementById('modal-overlay').style.display = 'none';
         }
 
@@ -563,9 +601,12 @@
                 const targetP = attacker === 'p1' ? 'p2' : 'p1';
                 state[targetP][targetSide] = (state[targetP][targetSide] + state[attacker][attackerSide]) % 5;
                 addLog(`${attacker === 'p1' ? 'あなた' : 'CPU'}が攻撃`);
+                if (state[targetP][targetSide] === 0) playSE('good');
+                else playSE('hit');
             } else {
                 state[params.player] = params.newVals;
                 addLog(`${params.player === 'p1' ? 'あなた' : 'CPU'}が再分配`);
+                playSE('tap');
             }
             state.history.push(getStateString(state.p1, state.p2));
             if (checkWin()) return;
@@ -582,7 +623,7 @@
             if (bestMove) {
                 if (bestMove.type === 'attack') executeMove('attack', { attacker: 'p2', attackerSide: bestMove.attackerSide, targetSide: bestMove.targetSide });
                 else executeMove('split', { player: 'p2', newVals: bestMove.newVals });
-            } else { addLog("CPUが詰みました！あなたの勝ちです。", "warn"); state.isGameOver = true; updateUI(); }
+            } else { playSE('fanfare'); addLog("CPUが詰みました！あなたの勝ちです。", "warn"); state.isGameOver = true; updateUI(); }
         }
 
         function getBestMove(curr, depth) {
@@ -655,6 +696,7 @@
                 updateUI();
 
                 setTimeout(() => {
+                    playSE(win === 'p1' ? 'fanfare' : 'gameover');
                     let pts = 20; // 負けは全レベル共通20pt
                     if (win === 'p1') {
                         if (state.cpuDepth === 1) pts = 30; // 初級

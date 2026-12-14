@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>デュアルタスク</title>
     <script src="ranking.js"></script>
+    <script src="sound.js"></script>
     <style>
         body {
             margin: 0;
@@ -241,6 +242,37 @@
             color: #9046a0;
             font-weight: bold;
         }
+        .wrap {
+            position: relative;
+        }
+
+        h1 {
+            padding: 0 38px;
+        }
+
+        .hud {
+            padding-right: 48px;
+        }
+
+        .sound-btn {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            z-index: 30;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 2px solid #ce93d8;
+            background: rgba(255,255,255,0.92);
+            color: #4a148c;
+            font-size: 19px;
+            line-height: 1;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+        }
     </style>
 </head>
 
@@ -261,6 +293,7 @@
     </div>
 
     <div class="wrap">
+        <button id="sound-toggle-btn" class="sound-btn" type="button" aria-label="おとのきりかえ">🔊</button>
         <section id="home" class="screen active">
             <h1>デュアルタスク</h1>
             <p>けいさんをしながら、<strong>ベル (🔔)</strong> がでたら「みつけた」をおそう。</p>
@@ -314,6 +347,11 @@
     </div>
 
     <script>
+        // 効果音ヘルパー
+        function unlockSE() { if (window.PapanSE) window.PapanSE.unlock(); }
+        function playSE(name, opts) { if (window.PapanSE) window.PapanSE.play(name, opts); }
+        if (window.PapanSE) window.PapanSE.bindButton('sound-toggle-btn');
+
         const GAME_SECONDS = 45;
         const SIGNALS = ["🍎", "⭐", "🧩", "🎈", "🔔", "🚗"];
         const TARGET = "🔔";
@@ -377,9 +415,11 @@
         function onChoose(n) {
             if (!active) return;
             if (n === correctAnswer) {
+                playSE('good');
                 score += 10;
                 mathOk += 1;
             } else {
+                playSE('miss');
                 score -= 4;
             }
             updateHud();
@@ -392,6 +432,7 @@
             signalId = setTimeout(() => {
                 if (!active) return;
                 if (showingTarget) {
+                    playSE('miss');
                     misses += 1;
                     score -= 10;
                 }
@@ -411,10 +452,12 @@
             if (!active) return;
             if (showingTarget) {
                 hits += 1;
+                playSE('hit', { combo: Math.min(hits - 1, 5) });
                 score += 15;
                 showingTarget = false;
                 document.getElementById("signal").textContent = "◯";
             } else {
+                playSE('miss');
                 falsePress += 1;
                 score -= 8;
             }
@@ -427,12 +470,15 @@
             if (signalId) clearTimeout(signalId);
             finalScore = score;
             document.getElementById("final-score").textContent = `${finalScore} てん`;
+            playSE(finalScore > 0 ? 'fanfare' : 'clear');
             changeScreen("result");
             setPostPointActionsVisible(false);
             saveScore(() => setPostPointActionsVisible(true));
         }
 
         function startGame() {
+            unlockSE();
+            playSE('tap');
             setPostPointActionsVisible(false);
             score = 0;
             mathOk = 0;
@@ -452,6 +498,9 @@
             timerId = setInterval(() => {
                 timeLeft -= 1;
                 updateHud();
+                if (timeLeft > 0 && timeLeft <= 3 && window.PapanSE) {
+                    window.PapanSE.tone({ freq: 880, dur: 0.05, type: 'sine', gain: 0.08 });
+                }
                 if (timeLeft <= 0) finishGame();
             }, 1000);
         }

@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>名探偵ぱぱん</title>
     <script src="ranking.js"></script>
+    <script src="sound.js"></script>
     <style>
         body {
             font-family: "UD Digital Kyokasho-tai-R", sans-serif;
@@ -173,11 +174,32 @@
             margin-top: 20px;
             display: inline-block;
         }
+        header h1 { padding: 0 42px; }
+        .sound-btn {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            z-index: 120;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 2px solid #ffcc80;
+            background: rgba(255,255,255,0.92);
+            color: #5d4037;
+            font-size: 19px;
+            line-height: 1;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.18);
+        }
     </style>
 </head>
 <body>
 
 <div id="game-container">
+    <button id="sound-toggle-btn" class="sound-btn" type="button" aria-label="おとのきりかえ">🔊</button>
     <header>
         <h1>🕵️‍♂️ 名探偵ぱぱん</h1>
         <div class="progress-bar">じけん <span id="current-q">1</span> / 3</div>
@@ -212,7 +234,7 @@
             すべての ナゾが とけたね！<br>きみは 名探偵だ！
         </p>
         <button class="btn" style="background: #ff9800;" 
-            onclick="this.disabled=true; this.innerText='もらいました'; this.style.background='#ccc'; if(typeof showPointGetDialog==='function'){showPointGetDialog(30)}else{alert('ranking.jsを更新してね')}">
+            onclick="playSE('tap'); this.disabled=true; this.innerText='もらいました'; this.style.background='#ccc'; if(typeof showPointGetDialog==='function'){showPointGetDialog(30)}else{alert('ranking.jsを更新してね')}">
             🎁 ポイントをもらう
         </button>
         <button class="btn" onclick="location.reload()">さいしょから やる</button>
@@ -232,6 +254,11 @@
 </div>
 
 <script>
+    // 効果音ヘルパー
+    function unlockSE() { if (window.PapanSE) window.PapanSE.unlock(); }
+    function playSE(name, opts) { if (window.PapanSE) window.PapanSE.play(name, opts); }
+    if (window.PapanSE) window.PapanSE.bindButton('sound-toggle-btn');
+
     const chars = [
         { id: 'rabbit', name: 'ウサギ', icon: '🐰' },
         { id: 'bear', name: 'クマ', icon: '🐻' },
@@ -335,6 +362,8 @@
     let gameProblems = []; // 今回出題する3問
 
     function gameStart() {
+        unlockSE();
+        playSE('tap');
         document.getElementById('start-screen').style.display = 'none';
         
         // 全問題からランダムに3問選ぶ処理
@@ -379,6 +408,7 @@
     }
 
     function selectSuspect(id, element) {
+        playSE('tap');
         selectedSuspectId = id;
         document.querySelectorAll('.suspect-row').forEach(el => el.classList.remove('selected'));
         element.classList.add('selected');
@@ -406,6 +436,7 @@
         }
 
         if (isCorrect) {
+            playSE('clear');
             icon.textContent = "🕵️‍♂️✨";
             title.textContent = "名推理！";
             title.className = "result-title correct-col";
@@ -415,6 +446,7 @@
             nextBtn.style.display = 'block';
 
         } else {
+            playSE('miss');
             icon.textContent = "💦";
             title.textContent = "ちがうみたい...";
             title.className = "result-title wrong-col";
@@ -422,6 +454,7 @@
             
             nextBtn.textContent = "もういちど 考える";
             nextBtn.onclick = () => {
+                playSE('tap');
                 resultScreen.style.display = 'none';
             };
         }
@@ -432,7 +465,9 @@
         if (currentProblemIndex >= gameProblems.length) {
             document.getElementById('result-screen').style.display = 'none';
             document.getElementById('finish-screen').style.display = 'flex';
+            playSE('fanfare');
         } else {
+            playSE('tap');
             loadProblem();
         }
     }

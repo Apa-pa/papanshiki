@@ -7,6 +7,7 @@
     <meta name="description" content="スマホのロック画面みたいにパスコードをおぼえてうちこもう！きおく力がためされるクイズゲームだよ。">
     <script src="ranking.js"></script>
     <script src="sugoroku/mission.js"></script>
+    <script src="sound.js"></script>
     <style>
         /* ===== フォント・リセット ===== */
         @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;700;900&display=swap');
@@ -479,6 +480,26 @@
             margin: 8px 0;
         }
         .answer-row span { color: white; font-weight: 700; }
+        .sound-btn {
+            position: fixed;
+            top: 14px;
+            left: 14px;
+            z-index: 600;
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            border: 1.5px solid rgba(255,255,255,0.35);
+            background: rgba(255,255,255,0.16);
+            color: #fff;
+            font-size: 19px;
+            line-height: 1;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            backdrop-filter: blur(8px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.28);
+        }
     </style>
 </head>
 <body>
@@ -486,6 +507,7 @@
 <!-- 紙吹雪用キャンバス -->
 <canvas id="confetti-canvas"></canvas>
 
+<button id="sound-toggle-btn" class="sound-btn" type="button" aria-label="おとのきりかえ">🔊</button>
 <!-- ヒントFABボタン -->
 <button id="hint-fab" onclick="openHintModal()">💡 ヒントをみる</button>
 
@@ -633,6 +655,11 @@
 
 // ===== ステージ定義 =====
 // { digits: 桁数, hidden: 隠す桁数 }
+// 効果音ヘルパー
+function unlockSE() { if (window.PapanSE) window.PapanSE.unlock(); }
+function playSE(name, opts) { if (window.PapanSE) window.PapanSE.play(name, opts); }
+if (window.PapanSE) window.PapanSE.bindButton('sound-toggle-btn');
+
 const STAGE_CONFIG = [
     { digits: 4, hidden: 0 }, // 第1問
     { digits: 4, hidden: 1 }, // 第2問
@@ -678,6 +705,8 @@ function showScreen(id) {
 
 // ===== ゲーム開始 =====
 function startGame() {
+    unlockSE();
+    playSE('tap');
     state.stageIndex  = 0;
     state.solvedCount = 0;
     state.totalScore  = 0;
@@ -813,6 +842,9 @@ function startCountdown() {
     state.countdownTimer = setInterval(() => {
         state.countdownSec--;
         updateCountdownUI(state.countdownSec);
+        if (state.countdownSec > 0 && state.countdownSec <= 3 && window.PapanSE) {
+            window.PapanSE.tone({ freq: 880, dur: 0.05, type: 'sine', gain: 0.08 });
+        }
         if (state.countdownSec <= 0) {
             clearInterval(state.countdownTimer);
             goToInputPhase();
@@ -828,6 +860,7 @@ function updateCountdownUI(sec) {
 }
 
 function skipMemorize() {
+    playSE('tap');
     clearInterval(state.countdownTimer);
     goToInputPhase();
 }
@@ -900,12 +933,16 @@ function renderInputDigits() {
 
 // ===== カーソル移動（全桁タップ可能） =====
 function selectDigitPos(i) {
+    playSE('tap');
     state.selectedPos = i;
     renderInputDigits();
 }
 
 // ===== テンキー入力 =====
 function numpadPress(num) {
+    if (window.PapanSE) {
+        window.PapanSE.tone({ freq: 440 + num * 35, dur: 0.06, type: 'sine', gain: 0.12 });
+    }
     state.inputDigits[state.selectedPos] = num;
 
     // 次の桁へカーソルを自動移動（最後でなければ）
@@ -919,6 +956,7 @@ function numpadPress(num) {
 
 // ===== テンキー削除 =====
 function numpadDelete() {
+    playSE('tap');
     if (state.inputDigits[state.selectedPos] !== null) {
         // 現在位置を空にする
         state.inputDigits[state.selectedPos] = null;
@@ -963,6 +1001,7 @@ function submitAnswer() {
 
     if (allCorrect) {
         // ===== 正解！ =====
+        playSE('clear');
         state.solvedCount++;
         // パルスアニメーション
         animateDevs('correct-pulse');
@@ -981,6 +1020,7 @@ function submitAnswer() {
         }, 350);
     } else {
         // ===== 不正解 =====
+        playSE('miss');
         shakeDigits();
         if (state.retryCount > 0) {
             state.retryCount--;
@@ -1046,10 +1086,12 @@ function updateStageUI(prefix) {
 
 // ===== ヒントモーダル =====
 function openHintModal() {
+    playSE('tap');
     document.getElementById('hint-modal-text').innerHTML = state.hintText || 'ヒントはないよ！';
     document.getElementById('hint-modal').classList.add('open');
 }
 function closeHintModal() {
+    playSE('tap');
     document.getElementById('hint-modal').classList.remove('open');
 }
 
@@ -1074,12 +1116,14 @@ function showResultScreen(isAllClear) {
     state.totalScore = BASE_PT + state.solvedCount * PER_CORRECT;
 
     if (isAllClear) {
+        playSE('fanfare');
         document.getElementById('result-emoji').textContent  = '\uD83C\uDF8A';
         document.getElementById('result-title').textContent  = 'ぜんもん クリア！ すごい！';
         document.getElementById('result-msg').textContent    = 'ぜんぶ こたえられたね！ きおく力ばっちり！';
         document.getElementById('result-speech').textContent = 'かんぺき！さすがだね！\uD83E\uDD8A';
         launchConfetti();
     } else {
+        playSE('gameover');
         document.getElementById('result-emoji').textContent  = '\uD83D\uDE35';
         document.getElementById('result-title').textContent  = 'ゲームオーバー…';
         document.getElementById('result-msg').textContent    = `${state.solvedCount}もん せいかい！ またちょうせんしてね！`;
@@ -1098,6 +1142,7 @@ function saveResult() {
     const btn = document.getElementById('result-save-btn');
     // 二重受取防止（すでにグレーアウト済みなら何もしない）
     if (btn && btn.disabled) return;
+    playSE('tap');
 
     if (typeof showPointGetDialog === 'function') {
         showPointGetDialog(state.totalScore, 'passcode', (selectedUserName) => {
