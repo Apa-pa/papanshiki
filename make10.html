@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>あわせて10（テン）</title>
     <script src="ranking.js"></script>
+    <script src="sound.js"></script>
     <style>
         body {
             font-family: "UD Digital Kyokasho-tai-R", "Hiragino Kaku Gothic ProN", sans-serif;
@@ -127,6 +128,33 @@
             margin-top: 20px;
         }
 
+        /* 効果音ON/OFFボタン */
+        .sound-btn {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            z-index: 20;
+            width: 40px;
+            height: 40px;
+            padding: 0;
+            border-radius: 50%;
+            background: #fff;
+            color: #e91e63;
+            border: 2px solid #f8bbd0;
+            box-shadow: 0 3px 0 rgba(233, 30, 99, 0.15);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            line-height: 1;
+            cursor: pointer;
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .sound-btn.is-muted {
+            opacity: 0.55;
+        }
+
         /* 正解・不正解 */
         .feedback {
             position: absolute;
@@ -145,6 +173,7 @@
 
 <div id="game-container">
     <div id="feedback-mark" class="feedback">⭕</div>
+    <button id="sound-toggle-btn" class="sound-btn" type="button" aria-label="効果音をオフにする">🔊</button>
 
     <div id="home-screen" class="screen active">
         <h1>あわせて 10</h1>
@@ -156,7 +185,7 @@
     </div>
 
     <div id="quiz-screen" class="screen">
-        <div style="display:flex; justify-content:space-between; padding:0 10px;">
+        <div style="display:flex; justify-content:space-between; padding:0 52px 0 10px;">
             <span id="timer-display">0.0びょう</span>
             <span id="progress">1 / 10</span>
         </div>
@@ -195,6 +224,17 @@
 </div>
 
 <script>
+    // 共通効果音の安全再生ヘルパー
+    function playSE(name, options) {
+        if (window.PapanSE) window.PapanSE.play(name, options);
+    }
+    function unlockSE() {
+        if (window.PapanSE) window.PapanSE.unlock();
+    }
+    if (window.PapanSE) {
+        window.PapanSE.bindButton(document.getElementById('sound-toggle-btn'));
+    }
+
     const totalQuestions = 10;
     let currentQuestion = 0;
     let currentTarget = 0;
@@ -206,6 +246,8 @@
     }
 
     function startGame() {
+        unlockSE();
+        playSE('tap');
         currentQuestion = 0;
         changeScreen('quiz-screen');
         startTimer();
@@ -230,6 +272,7 @@
             const time = stopTimer();
             document.getElementById('final-time').textContent = time + "びょう";
             changeScreen('result-screen');
+            playSE('fanfare');
             if(typeof showSaveDialog === 'function') {
                 showSaveDialog('make10', time);
             }
@@ -269,6 +312,7 @@
         const feedback = document.getElementById('feedback-mark');
 
         if (answer === correct) {
+            playSE('good');
             feedback.textContent = '⭕';
             feedback.style.color = '#ff3d00';
             feedback.style.display = 'block';
@@ -279,6 +323,7 @@
                 nextQuestion();
             }, 400); // テンポよく進めるため短めに
         } else {
+            playSE('miss');
             feedback.textContent = '❌';
             feedback.style.color = '#555';
             feedback.style.display = 'block';

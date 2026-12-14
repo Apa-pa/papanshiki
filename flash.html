@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>フラッシュ絵文字</title>
     <script src="ranking.js"></script>
+    <script src="sound.js"></script>
     <style>
         body {
             font-family: "UD Digital Kyokasho-tai-R", "Hiragino Kaku Gothic ProN", sans-serif;
@@ -20,6 +21,7 @@
         }
 
         #game-container {
+            position: relative;
             text-align: center;
             background: white;
             padding: 20px;
@@ -177,12 +179,40 @@
         .fail {
             color: #555;
         }
+        /* 効果音ON/OFFボタン */
+        .sound-btn {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            z-index: 20;
+            width: 40px;
+            height: 40px;
+            padding: 0;
+            border-radius: 50%;
+            background: #fff;
+            color: #2e7d32;
+            border: 2px solid #a5d6a7;
+            box-shadow: 0 3px 0 rgba(46, 125, 50, 0.15);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            line-height: 1;
+            cursor: pointer;
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .sound-btn.is-muted {
+            opacity: 0.55;
+        }
     </style>
 </head>
 
 <body>
 
     <div id="game-container">
+        <button id="sound-toggle-btn" class="sound-btn" type="button" aria-label="効果音をオフにする">🔊</button>
 
         <div id="home-screen" class="screen active">
             <h1>フラッシュ絵文字</h1>
@@ -256,6 +286,17 @@
     </div>
 
     <script>
+        // 共通効果音の安全再生ヘルパー
+        function playSE(name, options) {
+            if (window.PapanSE) window.PapanSE.play(name, options);
+        }
+        function unlockSE() {
+            if (window.PapanSE) window.PapanSE.unlock();
+        }
+        if (window.PapanSE) {
+            window.PapanSE.bindButton(document.getElementById('sound-toggle-btn'));
+        }
+
         // 使用する絵文字リスト（12個）
         const emojiPool = ['🐶', '🐱', '🐭', '🐹', '🐰', '🦊', '🐻', '🐼', '🐨', '🐯', '🦁', '🐮'];
 
@@ -271,6 +312,8 @@
 
         // ゲーム準備
         function prepareGame() {
+            unlockSE();
+            playSE('tap');
             // ポイントボタンのリセット
             const pointBtn = document.getElementById('get-point-btn');
             earnedPoints = 20;
@@ -290,6 +333,7 @@
                 sequence.push(randomEmoji);
             }
 
+            playSE('tap');
             userAnswers = [];
             changeScreen('display-screen');
             startFlash();
@@ -302,8 +346,9 @@
 
             // カウントダウン
             display.textContent = "3";
-            setTimeout(() => display.textContent = "2", 700);
-            setTimeout(() => display.textContent = "1", 1400);
+            playSE('tap');
+            setTimeout(() => { display.textContent = "2"; playSE('tap'); }, 700);
+            setTimeout(() => { display.textContent = "1"; playSE('tap'); }, 1400);
 
             setTimeout(() => {
                 // フラッシュ開始
@@ -317,6 +362,9 @@
 
                     // 絵文字を表示
                     display.textContent = sequence[index];
+                    if (window.PapanSE) {
+                        window.PapanSE.tone({ freq: 660, duration: 0.055, type: 'sine', volume: 0.065 });
+                    }
 
                     // 一瞬消すための処理（連続で同じ絵文字が出た時にわかるように）
                     setTimeout(() => {
@@ -370,17 +418,20 @@
         function inputEmoji(emoji) {
             if (userAnswers.length < targetCount) {
                 userAnswers.push(emoji);
+                playSE('tap');
                 renderSlots();
             }
         }
 
         // リセット
         function resetInput() {
+            playSE('tap');
             userAnswers = [];
             renderSlots();
         }
 
         function claimPoints() {
+            playSE('tap');
             const pointBtn = document.getElementById('get-point-btn');
             pointBtn.disabled = true;
             pointBtn.innerText = 'もらいました';
@@ -392,6 +443,7 @@
         function checkAnswer() {
             // まだ全部埋まってない場合
             if (userAnswers.length < targetCount) {
+                playSE('miss');
                 alert('さいごまで えらんでね！');
                 return;
             }
@@ -411,11 +463,13 @@
             correctSeq.textContent = sequence.join(' → ');
 
             if (isCorrect) {
+                playSE('clear');
                 earnedPoints = 20;
                 icon.textContent = "💮";
                 msg.textContent = "すごい！ だいせいかい！";
                 msg.className = "success";
             } else {
+                playSE('miss');
                 earnedPoints = 10;
                 icon.textContent = "😢";
                 msg.textContent = "おしい...！";

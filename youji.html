@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>おなじのどーれだ？ タイムアタック</title>
     <script src="ranking.js"></script>
+    <script src="sound.js"></script>
     <style>
         body {
             font-family: 'Helvetica Neue', Arial, sans-serif;
@@ -132,6 +133,33 @@
             100% { background-color: white; }
         }
 
+        /* 効果音ON/OFFボタン */
+        .sound-btn {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            z-index: 20;
+            width: 40px;
+            height: 40px;
+            padding: 0;
+            border-radius: 50%;
+            background: #fff;
+            color: #ff6f61;
+            border: 2px solid #ffcc80;
+            box-shadow: 0 3px 0 rgba(255, 111, 97, 0.15);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            line-height: 1;
+            cursor: pointer;
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .sound-btn.is-muted {
+            opacity: 0.55;
+        }
+
         /* 正解のまる */
         #correct-mark {
             position: absolute;
@@ -152,6 +180,7 @@
 <div id="game-container">
     
     <div id="correct-mark">⭕</div>
+    <button id="sound-toggle-btn" class="sound-btn" type="button" aria-label="効果音をオフにする">🔊</button>
 
     <div id="home-screen" class="screen active">
         <h1>おなじのどーれだ？</h1>
@@ -184,6 +213,17 @@
 </div>
 
 <script>
+    // 共通効果音の安全再生ヘルパー
+    function playSE(name, options) {
+        if (window.PapanSE) window.PapanSE.play(name, options);
+    }
+    function unlockSE() {
+        if (window.PapanSE) window.PapanSE.unlock();
+    }
+    if (window.PapanSE) {
+        window.PapanSE.bindButton(document.getElementById('sound-toggle-btn'));
+    }
+
     const allSymbols = ['🍎','🐶','🚗','⭐️','🌙','🌸','☀️','🎈','🧸','🍦','🍬','🚀','🐱','🐘','🐧','🍄','💎','⚽️','🎨','🎁','🍀','🦁','🍓','🐝'];
     let currentQuestion = 0;
     let selectedQuestions = [];
@@ -218,6 +258,8 @@
     }
 
     function startGame() {
+        unlockSE();
+        playSE('tap');
         currentQuestion = 0;
         selectedQuestions = shuffle([...allSymbols]).slice(0, totalQuestions);
         changeScreen('quiz-screen');
@@ -233,6 +275,7 @@
             // タイマーを止めて結果を表示
             const finalTime = stopTimer();
             document.getElementById('final-time-display').textContent = finalTime + "びょう";
+            playSE('fanfare');
             changeScreen('result-screen');
 
             // IDは 'youji'、記録は finalTime (秒数) です
@@ -260,7 +303,12 @@
             
             // カードを押したときの処理
             card.onclick = () => {
+                if (symbol !== target) {
+                    playSE('miss');
+                    return;
+                }
                 if (symbol === target) {
+                    playSE('good');
                     // まるを表示する
                     const mark = document.getElementById('correct-mark');
                     mark.style.display = 'block';

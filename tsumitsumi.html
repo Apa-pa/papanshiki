@@ -7,6 +7,7 @@
     <title>漢字つみつみ</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.19.0/matter.min.js"></script>
     <script src="ranking.js"></script>
+    <script src="sound.js"></script>
     <script type="module" src="firebase-ranking.js"></script>
     <style>
         body {
@@ -61,8 +62,36 @@
         .life-area {
             position: absolute;
             top: 20px;
-            right: 20px;
+            right: 68px;
             font-size: 24px;
+        }
+
+        /* 効果音ON/OFFボタン */
+        .sound-btn {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            z-index: 30;
+            width: 40px;
+            height: 40px;
+            padding: 0;
+            border-radius: 50%;
+            background: #fff8e1;
+            color: #5d4037;
+            border: 2px solid #8d6e63;
+            box-shadow: 0 3px 0 rgba(93, 64, 55, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            line-height: 1;
+            cursor: pointer;
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .sound-btn.is-muted {
+            opacity: 0.55;
         }
 
         /* スタート・ゲームオーバー画面 */
@@ -161,6 +190,7 @@
 <body>
 
     <div id="game-container">
+        <button id="sound-toggle-btn" class="sound-btn" type="button" aria-label="効果音をオフにする">🔊</button>
         <div class="ui-layer">
             <div class="hud">つんだ数: <span id="score">0</span> こ</div>
             <div class="life-area" id="life-display">❤️❤️❤️</div>
@@ -357,6 +387,17 @@
             "口先": "くちさき"
         };
 
+        // 共通効果音の安全再生ヘルパー
+        function playSE(name, options) {
+            if (window.PapanSE) window.PapanSE.play(name, options);
+        }
+        function unlockSE() {
+            if (window.PapanSE) window.PapanSE.unlock();
+        }
+        if (window.PapanSE) {
+            window.PapanSE.bindButton(document.getElementById('sound-toggle-btn'));
+        }
+
         let engine, render, runner;
         let isPlaying = false;
         let score = 0;
@@ -548,6 +589,7 @@
                     if (matchedWord) {
                         // マッチ！ペアを記録
                         matchedPairs.add(pairKey);
+                        playSE('clear');
 
                         // ブロックを固定化
                         Body.setStatic(bodyA, true);
@@ -630,6 +672,8 @@
         }
 
         function startGame() {
+            unlockSE();
+            playSE('tap');
             if (!engine) init();
 
             // 世界をリセット
@@ -686,6 +730,7 @@
                 if (!b.isStatic && b.position.y > gameH + 50) {
                     Composite.remove(engine.world, b);
                     life--;
+                    if (life > 0) playSE('miss');
                     updateUI();
 
                     // 画面を赤くフラッシュ
@@ -727,6 +772,7 @@
 
         function dropKanji() {
             canDrop = false;
+            playSE('shot', { power: 0.35 });
 
             const data = kanjiList[nextKanjiIndex];
             const baseSize = 50;
@@ -771,6 +817,7 @@
         function gameOver() {
             isPlaying = false;
             Runner.stop(runner);
+            playSE('gameover');
             document.getElementById('final-score').textContent = score;
 
             // 熟語図鑑を表示

@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>つなげて！トロッコ</title>
     <script src="ranking.js"></script>
+    <script src="sound.js"></script>
     <script src="sugoroku/mission.js"></script>
     <script type="module" src="firebase-ranking.js"></script>
     <style>
@@ -63,10 +64,38 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 0 15px;
+            padding: 0 58px 0 15px;
             box-sizing: border-box;
             font-size: 18px;
             z-index: 10;
+        }
+
+        /* 効果音ON/OFFボタン */
+        .sound-btn {
+            position: absolute;
+            top: 6px;
+            right: 10px;
+            z-index: 30;
+            width: 38px;
+            height: 38px;
+            padding: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            color: #fff;
+            border: 2px solid rgba(255, 255, 255, 0.75);
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            line-height: 1;
+            cursor: pointer;
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .sound-btn.is-muted {
+            opacity: 0.55;
         }
 
         canvas {
@@ -133,6 +162,7 @@
 <body>
 
     <div id="game-container">
+        <button id="sound-toggle-btn" class="sound-btn" type="button" aria-label="効果音をオフにする">🔊</button>
         <div class="header">
             <div class="status-item">レベル: <span id="level-disp">1</span></div>
             <div class="status-item">タイム: <span id="time-disp">0.0</span>s</div>
@@ -196,6 +226,21 @@
         }, { passive: false });
         // ▲▲▲ ここまで ▲▲▲
 
+        // 共通効果音の安全再生ヘルパー
+        function playSE(name, options) {
+            if (window.PapanSE) window.PapanSE.play(name, options);
+        }
+        function unlockSE() {
+            if (window.PapanSE) window.PapanSE.unlock();
+        }
+        function isStartScreenHidden() {
+            const el = document.getElementById('start-screen');
+            return el && el.style.display === 'none';
+        }
+        if (window.PapanSE) {
+            window.PapanSE.bindButton(document.getElementById('sound-toggle-btn'));
+        }
+
         const canvas = document.getElementById('gameCanvas');
         const ctx = canvas.getContext('2d');
 
@@ -257,6 +302,8 @@
         window.addEventListener('resize', resize);
 
         function startGame() {
+            unlockSE();
+            playSE('tap');
             document.getElementById('start-screen').style.display = 'none';
             level = 1;
             gameStartTime = Date.now();
@@ -264,18 +311,21 @@
         }
 
         function retryGame() {
+            playSE('tap');
             document.getElementById('gameover-screen').style.display = 'none';
             initLevel();
         }
 
         function nextLevel() {
             if (level >= MAX_LEVEL) {
+                playSE('fanfare');
                 document.getElementById('clear-screen').style.display = 'none';
                 finalTime = ((Date.now() - gameStartTime) / 1000).toFixed(2);
 
                 document.getElementById('final-score').textContent = finalTime;
                 document.getElementById('all-clear-screen').style.display = 'flex';
             } else {
+                playSE('tap');
                 document.getElementById('clear-screen').style.display = 'none';
                 level++;
                 initLevel();
@@ -283,6 +333,7 @@
         }
 
         function saveScoreToRanking() {
+            playSE('tap');
             if (isScoreSaved) {
                 alert('すでに おわっているよ！');
                 return;
@@ -355,9 +406,14 @@
             isSpeedUp = false;
 
             countdownVal = 3;
+            if (isStartScreenHidden()) playSE('tap');
             if (countdownTimer) clearInterval(countdownTimer);
             countdownTimer = setInterval(() => {
                 countdownVal--;
+                if (isStartScreenHidden()) {
+                    if (countdownVal > 0) playSE('tap');
+                    else if (countdownVal === 0) playSE('good');
+                }
                 if (countdownVal < 0) clearInterval(countdownTimer);
             }, 1000);
 
@@ -448,7 +504,7 @@
             });
 
             // 押している間だけスピードアップ
-            const startSpeedUp = (e) => { e.preventDefault(); isSpeedUp = true; btn.style.transform = 'scale(0.9)'; };
+            const startSpeedUp = (e) => { e.preventDefault(); playSE('tap'); isSpeedUp = true; btn.style.transform = 'scale(0.9)'; };
             const endSpeedUp = (e) => { e.preventDefault(); isSpeedUp = false; btn.style.transform = 'scale(1)'; };
 
             btn.addEventListener('mousedown', startSpeedUp);
@@ -498,11 +554,13 @@
             const sIdx = TYPES.STRAIGHT.indexOf(currentType);
             if (sIdx >= 0) {
                 cell.type = TYPES.STRAIGHT[(sIdx + 1) % 2];
+                playSE('tap');
                 draw(); return;
             }
             const cIdx = TYPES.CURVE.indexOf(currentType);
             if (cIdx >= 0) {
                 cell.type = TYPES.CURVE[(cIdx + 1) % 4];
+                playSE('tap');
                 draw(); return;
             }
         }
@@ -564,8 +622,8 @@
         }
 
         function speedUp(on) { isSpeedUp = on; }
-        function gameOver() { isPlaying = false; document.getElementById('gameover-screen').style.display = 'flex'; }
-        function gameClear() { isPlaying = false; updateUI(); document.getElementById('clear-screen').style.display = 'flex'; }
+        function gameOver() { isPlaying = false; playSE('gameover'); document.getElementById('gameover-screen').style.display = 'flex'; }
+        function gameClear() { isPlaying = false; playSE('clear'); updateUI(); document.getElementById('clear-screen').style.display = 'flex'; }
 
         function updateUI() {
             document.getElementById('level-disp').textContent = level;

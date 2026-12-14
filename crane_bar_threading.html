@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>クレーンゲーム棒とおし</title>
     <script src="ranking.js"></script>
+    <script src="sound.js"></script>
     <style>
         :root {
             --bg: #e8f5f3;
@@ -377,6 +378,40 @@
             text-align: center;
         }
 
+        /* 効果音ON/OFFボタン（共通buttonスタイルを上書き） */
+        .sound-btn {
+            position: fixed;
+            top: 10px;
+            right: 10px;
+            z-index: 10010;
+            width: 40px;
+            height: 40px;
+            min-height: 0;
+            padding: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.92);
+            color: #146068;
+            border: 2px solid #80cbc4;
+            box-shadow: 0 3px 8px rgba(20, 96, 104, 0.18);
+            font-size: 18px;
+            line-height: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .sound-btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 1px 4px rgba(20, 96, 104, 0.18);
+        }
+
+        .sound-btn.is-muted {
+            opacity: 0.55;
+        }
+
         @media (max-width: 680px) {
             body {
                 padding: 8px;
@@ -423,6 +458,7 @@
     </style>
 </head>
 <body>
+    <button id="sound-toggle-btn" class="sound-btn" type="button" aria-label="効果音をオフにする">🔊</button>
     <h1>クレーンゲーム棒とおし</h1>
     <div class="player-panel">
         <span>プレイヤー</span>
@@ -473,6 +509,17 @@
     </div>
 
     <script>
+        // 共通効果音の安全再生ヘルパー
+        function playSE(name, options) {
+            if (window.PapanSE) window.PapanSE.play(name, options);
+        }
+        function unlockSE() {
+            if (window.PapanSE) window.PapanSE.unlock();
+        }
+        if (window.PapanSE) {
+            window.PapanSE.bindButton(document.getElementById('sound-toggle-btn'));
+        }
+
         const canvas = document.getElementById('game');
         const ctx = canvas.getContext('2d');
         const messageEl = document.getElementById('message');
@@ -630,7 +677,9 @@
             attemptPaid = false;
             rewardGiven = false;
             holdRight = false;
+            playSE('hit', { combo: 0 });
             holdDepth = false;
+            playSE('hit', { combo: 1 });
             countdown = dropDelay;
             dropY = 0;
             result = null;
@@ -675,16 +724,19 @@
         }
 
         function startRight() {
+            unlockSE();
             if (!gameReady) {
                 startModal.classList.add('active');
                 return;
             }
             if (phase !== 'x') return;
             if (!payChallengeCost()) {
+                playSE('miss');
                 updateUi();
                 return;
             }
             holdRight = true;
+            playSE('tap');
             setMessage(`10pt使いました。離したところで横位置が決まります。`);
             updateUi();
         }
@@ -692,6 +744,7 @@
         function stopRight() {
             if (!holdRight || phase !== 'x') return;
             holdRight = false;
+            playSE('hit', { combo: 0 });
             phase = 'z';
             setMessage('2つ目のボタンです。横から見ながら、棒を奥へ進めます。', '#2679ca');
             updateUi();
@@ -700,6 +753,7 @@
         function startDepth() {
             if (phase !== 'z') return;
             holdDepth = true;
+            playSE('tap');
             setMessage('離したところで奥行きが決まります。');
             updateUi();
         }
@@ -707,6 +761,7 @@
         function stopDepth() {
             if (!holdDepth || phase !== 'z') return;
             holdDepth = false;
+            playSE('hit', { combo: 1 });
             phase = 'countdown';
             countdown = dropDelay;
             setMessage('位置決定。少し待つと棒がおります。', '#2679ca');
@@ -715,6 +770,7 @@
 
         function startDrop() {
             phase = 'drop';
+            playSE('shot', { power: 0.4 });
             dropY = 0;
             setMessage('棒がおりています...', '#2679ca');
             updateUi();
@@ -728,6 +784,7 @@
             result = { dx, dz, distance, success };
             phase = 'result';
             flash = success ? 42 : 12;
+            playSE(success ? 'fanfare' : 'miss');
             if (success) {
                 if (!rewardGiven && selectedUserName && typeof addPoints === 'function') {
                     addPoints(selectedUserName, clearReward);
@@ -1167,8 +1224,8 @@
         bindHold(rightBtn, startRight, stopRight);
         bindHold(depthBtn, startDepth, stopDepth);
 
-        resetBtn.addEventListener('click', () => setup(false));
-        newBtn.addEventListener('click', () => setup(true));
+        resetBtn.addEventListener('click', () => { playSE('tap'); setup(false); });
+        newBtn.addEventListener('click', () => { playSE('tap'); setup(true); });
         userSelect.addEventListener('change', () => {
             selectUser(userSelect.value, true);
         });
@@ -1182,6 +1239,8 @@
                 return;
             }
             gameReady = true;
+            unlockSE();
+            playSE('tap');
             startModal.classList.remove('active');
             setMessage('①を押している間、棒が右へ動きます。離すと横位置が決まります。');
             updateUi();

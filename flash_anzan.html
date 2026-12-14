@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>フラッシュあんざん</title>
     <script src="ranking.js"></script>
+    <script src="sound.js"></script>
     <style>
         body {
             font-family: "UD Digital Kyokasho-tai-R", "Hiragino Kaku Gothic ProN", sans-serif;
@@ -18,6 +19,7 @@
         }
 
         #game-container {
+            position: relative;
             text-align: center;
             background: white;
             padding: 20px;
@@ -137,6 +139,33 @@
             margin-top: 20px;
         }
 
+        /* 効果音ON/OFFボタン */
+        .sound-btn {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            z-index: 20;
+            width: 40px;
+            height: 40px;
+            padding: 0;
+            border-radius: 50%;
+            background: #fff;
+            color: #00695c;
+            border: 2px solid #80cbc4;
+            box-shadow: 0 3px 0 rgba(0, 105, 92, 0.15);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            line-height: 1;
+            cursor: pointer;
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .sound-btn.is-muted {
+            opacity: 0.55;
+        }
+
         /* 結果画面 */
         .result-val { font-size: 32px; font-weight: bold; margin: 10px 0; }
         .correct-color { color: #f44336; }
@@ -147,6 +176,7 @@
 <body>
 
 <div id="game-container">
+    <button id="sound-toggle-btn" class="sound-btn" type="button" aria-label="効果音をオフにする">🔊</button>
 
     <div id="home-screen" class="screen active">
         <h1>フラッシュあんざん</h1>
@@ -235,6 +265,17 @@
 </div>
 
 <script>
+    // 共通効果音の安全再生ヘルパー
+    function playSE(name, options) {
+        if (window.PapanSE) window.PapanSE.play(name, options);
+    }
+    function unlockSE() {
+        if (window.PapanSE) window.PapanSE.unlock();
+    }
+    if (window.PapanSE) {
+        window.PapanSE.bindButton(document.getElementById('sound-toggle-btn'));
+    }
+
     let correctSum = 0;
     let numbers = [];
     let currentInput = "";
@@ -251,6 +292,8 @@
 
     // ゲーム準備
     function prepareGame() {
+        unlockSE();
+        playSE('tap');
         // 設定読み込み
         digits = parseInt(document.getElementById('digit-select').value);
         count = parseInt(document.getElementById('count-select').value);
@@ -285,11 +328,13 @@
         display.textContent = countdown;
         display.style.fontSize = "80px";
         display.style.color = "#aaa";
+        playSE('tap');
 
         const countTimer = setInterval(() => {
             countdown--;
             if(countdown > 0){
                 display.textContent = countdown;
+                playSE('tap');
             } else {
                 clearInterval(countTimer);
                 // 本番スタート
@@ -306,6 +351,7 @@
 
         // 最初の数字を表示
         display.textContent = numbers[index];
+        if (window.PapanSE) window.PapanSE.tone({ freq: 660, duration: 0.055, type: 'sine', volume: 0.065 });
 
         const flashTimer = setInterval(() => {
             // 前の数字を消す（一瞬空白を作ることで、同じ数字が続いても分かるようにする）
@@ -321,6 +367,7 @@
                     updateInputDisplay();
                 } else {
                     display.textContent = numbers[index];
+                    if (window.PapanSE) window.PapanSE.tone({ freq: 660, duration: 0.055, type: 'sine', volume: 0.065 });
                 }
             }, 100); // 0.1秒の空白時間
 
@@ -332,12 +379,14 @@
         if(currentInput.length < 10) { // 文字数制限
             currentInput += n;
             updateInputDisplay();
+            playSE('tap');
         }
     }
 
     function clearInput() {
         currentInput = "";
         updateInputDisplay();
+        playSE('tap');
     }
 
     function updateInputDisplay() {
@@ -360,10 +409,12 @@
         document.getElementById('user-val').textContent = userAns;
 
         if(userAns === correctSum) {
+            playSE('clear');
             icon.textContent = "💮";
             msg.textContent = "だいせいかい！";
             msg.style.color = "#e91e63";
         } else {
+            playSE('miss');
             icon.textContent = "🤔";
             msg.textContent = "おしい！ざんねん";
             msg.style.color = "#555";

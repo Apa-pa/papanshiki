@@ -1,5 +1,5 @@
 // キャッシュの名前（更新時にバージョンを変えると新しいキャッシュが作られます）
-var CACHE_NAME = 'papanshiki-v64';
+var CACHE_NAME = 'papanshiki-v66';
 var urlsToCache = [
   // === トップページ ===
   './',

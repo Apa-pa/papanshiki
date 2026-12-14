@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>どこにきえた？動体視力ゲーム</title>
     <script src="ranking.js"></script>
+    <script src="sound.js"></script>
     <style>
         body {
             font-family: "UD Digital Kyokasho-tai-R", "Hiragino Kaku Gothic ProN", sans-serif;
@@ -106,13 +107,41 @@
 
         /* メッセージ */
         #game-message {
+            padding: 0 44px;
             font-size: 20px; font-weight: bold; color: #e65100; height: 30px;
+        }
+        /* 効果音ON/OFFボタン */
+        .sound-btn {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            z-index: 20;
+            width: 40px;
+            height: 40px;
+            padding: 0;
+            border-radius: 50%;
+            background: #fff;
+            color: #e65100;
+            border: 2px solid #ffcc80;
+            box-shadow: 0 3px 0 rgba(230, 81, 0, 0.15);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            line-height: 1;
+            cursor: pointer;
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .sound-btn.is-muted {
+            opacity: 0.55;
         }
     </style>
 </head>
 <body>
 
 <div id="game-container">
+    <button id="sound-toggle-btn" class="sound-btn" type="button" aria-label="効果音をオフにする">🔊</button>
     <div id="home-screen" class="screen active">
         <h1>どこに きえた？</h1>
         <div style="font-size: 80px; margin: 10px;">👀</div>
@@ -160,7 +189,7 @@
 
         <a href="index.html" class="back-btn" id="giveup-btn">🏠 やめる</a>
         <div id="result-area" style="display:none;">
-            <button id="reward-btn" onclick="this.disabled=true; this.innerText='もらいました'; this.style.background='#ccc'; showPointGetDialog(5)" 
+            <button id="reward-btn" onclick="playSE('tap'); this.disabled=true; this.innerText='もらいました'; this.style.background='#ccc'; showPointGetDialog(5)" 
                 style="padding:10px 20px; font-size:16px; background:#4CAF50; color:white; border:none; border-radius:30px; font-weight:bold; cursor:pointer; margin-top:10px; box-shadow: 0 4px #2e7d32;">
                 🎁 5ポイントをもらう
             </button>
@@ -171,6 +200,18 @@
 </div>
 
 <script>
+    // 共通効果音の安全再生ヘルパー
+    function playSE(name, options) {
+        if (window.PapanSE) window.PapanSE.play(name, options);
+    }
+    function unlockSE() {
+        if (window.PapanSE) window.PapanSE.unlock();
+    }
+    if (window.PapanSE) {
+        window.PapanSE.bindButton(document.getElementById('sound-toggle-btn'));
+    }
+    let lastMoveSoundAt = 0;
+
     const boxes = document.querySelectorAll('.box');
     const mover = document.getElementById('mover');
     const message = document.getElementById('game-message');
@@ -194,6 +235,9 @@
 
     function startGame() {
         // 設定読み込みとリセット
+        unlockSE();
+        playSE('tap');
+        lastMoveSoundAt = 0;
         speed = parseInt(document.getElementById('speed-select').value);
         maxMoves = parseInt(document.getElementById('count-select').value);
         moveCount = 0;
@@ -247,6 +291,14 @@
         currentPos = nextPos;
         // キャラをその箱の上に移動させる
         boxes[currentPos].appendChild(mover);
+        // 高速モードでも耳障りにならないようクールダウン付きで移動音を鳴らす
+        const now = Date.now();
+        if (now - lastMoveSoundAt >= 90) {
+            lastMoveSoundAt = now;
+            if (window.PapanSE) {
+                window.PapanSE.tone({ freq: 540, duration: 0.04, type: 'sine', volume: 0.045 });
+            }
+        }
     }
 
     function finishMoving() {
@@ -258,6 +310,7 @@
             message.textContent = "どこで 消えた？ タッチして！";
             grid.classList.add('answering'); // カーソルを変える用
             isAnswering = true; // 回答受付開始
+            playSE('tap');
         }, speed); // 最後の位置で少し止まってから消える
     }
 
@@ -271,6 +324,7 @@
 
         if (index === lastPos) {
             // 正解！
+            playSE('clear');
             message.textContent = "だいせいかい！✨";
             boxes[index].classList.add('correct-box');
             // 正解の箱にキャラを再表示
@@ -278,6 +332,7 @@
             mover.style.display = 'block';
         } else {
             // 不正解...
+            playSE('miss');
             message.textContent = "ざんねん... ここでした！";
             boxes[index].classList.add('wrong-box'); // 選んだ箱を赤く
             boxes[lastPos].classList.add('correct-box'); // 正解を緑に

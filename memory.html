@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>どうぶつ あわせ（神経衰弱）</title>
     <script src="ranking.js"></script>
+    <script src="sound.js"></script>
     <script type="module" src="firebase-ranking.js"></script>
     <style>
         body {
@@ -21,6 +22,7 @@
         }
 
         #game-container {
+            position: relative;
             text-align: center;
             background: white;
             padding: 20px;
@@ -46,12 +48,41 @@
 
         /* ゲーム情報エリア */
         .info-bar {
+            padding-right: 52px;
             display: flex;
             justify-content: space-between;
             margin-bottom: 15px;
             font-size: 18px;
             font-weight: bold;
             color: #555;
+        }
+
+        /* 効果音ON/OFFボタン */
+        .sound-btn {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            z-index: 20;
+            width: 40px;
+            height: 40px;
+            padding: 0;
+            border-radius: 50%;
+            background: #fff;
+            color: #8e24aa;
+            border: 2px solid #ce93d8;
+            box-shadow: 0 3px 0 rgba(142, 36, 170, 0.15);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            line-height: 1;
+            cursor: pointer;
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .sound-btn.is-muted {
+            opacity: 0.55;
         }
 
         /* カードを並べるグリッド（4x4） */
@@ -168,6 +199,7 @@
 <body>
 
     <div id="game-container">
+        <button id="sound-toggle-btn" class="sound-btn" type="button" aria-label="効果音をオフにする">🔊</button>
 
         <div id="home-screen" class="screen active">
             <h1>どうぶつ あわせ</h1>
@@ -217,9 +249,21 @@
         let isProcessing = false; // アニメーション中の操作防止
         let gameFinishTime = 0; // ランキング登録用のクリアタイム
 
+        // 共通効果音の安全再生ヘルパー
+        function playSE(name, options) {
+            if (window.PapanSE) window.PapanSE.play(name, options);
+        }
+        function unlockSE() {
+            if (window.PapanSE) window.PapanSE.unlock();
+        }
+        if (window.PapanSE) {
+            window.PapanSE.bindButton(document.getElementById('sound-toggle-btn'));
+        }
+
         // ランキング登録関数
         function saveScoreToRanking() {
             if (typeof showSaveDialog === 'function') {
+                playSE('tap');
                 showSaveDialog('memory', gameFinishTime);
             } else {
                 alert('ranking.js が読み込まれていません');
@@ -236,6 +280,8 @@
         }
 
         function startGame() {
+            unlockSE();
+            playSE('tap');
             // リセット
             flippedCards = [];
             matchedPairs = 0;
@@ -294,6 +340,10 @@
             // カードをめくる
             card.classList.add('flipped');
             flippedCards.push(card);
+            // 1枚目のめくり時のみ軽いタップ音を鳴らす（2枚目は直後の判定音を優先）
+            if (flippedCards.length === 1) {
+                playSE('tap');
+            }
 
             // 2枚めくったら判定
             if (flippedCards.length === 2) {
@@ -307,6 +357,7 @@
 
             if (card1.dataset.emoji === card2.dataset.emoji) {
                 // 正解！
+                playSE('good');
                 matchedPairs++;
                 document.getElementById('pairs-left').textContent = emojis.length - matchedPairs;
 
@@ -327,6 +378,7 @@
 
             } else {
                 // 不正解...少し待ってから戻す
+                playSE('miss');
                 setTimeout(() => {
                     card1.classList.remove('flipped');
                     card2.classList.remove('flipped');
@@ -344,6 +396,7 @@
             // 少し待ってから結果画面へ（最後のカードが見えるように）
             setTimeout(() => {
                 changeScreen('result-screen');
+                playSE('fanfare');
             }, 800);
         }
     </script>

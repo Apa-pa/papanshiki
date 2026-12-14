@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>水槽パズル | ぱぱん式</title>
     <script src="ranking.js"></script>
+    <script src="sound.js"></script>
     <style>
         body {
             font-family: "UD Digital Kyokasho-tai-R", sans-serif;
@@ -365,6 +366,34 @@
             box-shadow: none;
         }
 
+        /* 効果音ON/OFFボタン */
+        .sound-btn {
+            position: fixed;
+            top: 12px;
+            right: 12px;
+            z-index: 250;
+            width: 40px;
+            height: 40px;
+            padding: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.95);
+            color: #00838f;
+            border: 2px solid #4dd0e1;
+            box-shadow: 0 3px 8px rgba(0, 131, 143, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            line-height: 1;
+            cursor: pointer;
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .sound-btn.is-muted {
+            opacity: 0.55;
+        }
+
         .start-back-link {
             display: inline-block;
             margin-top: 20px;
@@ -379,6 +408,7 @@
 </head>
 
 <body>
+    <button id="sound-toggle-btn" class="sound-btn" type="button" aria-label="効果音をオフにする">🔊</button>
 
     <!-- スタート画面 -->
     <div id="start-screen" class="start-screen">
@@ -447,6 +477,14 @@
     </div>
 
     <script>
+        // 共通効果音の安全再生ヘルパー
+        function playSE(name, options) {
+            if (window.PapanSE) window.PapanSE.play(name, options);
+        }
+        function unlockSE() {
+            if (window.PapanSE) window.PapanSE.unlock();
+        }
+
         let currentVolume = 0;
         let targetVolume = 0;
         let questions = [];
@@ -462,6 +500,9 @@
         };
 
         window.onload = function () {
+            if (window.PapanSE) {
+                window.PapanSE.bindButton(document.getElementById('sound-toggle-btn'));
+            }
             createTicks();
 
             // コップボタンを生成
@@ -483,12 +524,15 @@
 
         // スタートボタンが押されたらゲーム開始
         function startGameFromScreen() {
+            unlockSE();
+            playSE('tap');
             document.getElementById('start-screen').style.display = 'none';
             initGame();
         }
 
         // もういっかい → スタート画面に戻る
         function backToStart() {
+            playSE('tap');
             document.getElementById('result-screen').style.display = 'none';
             document.getElementById('start-screen').style.display = 'flex';
         }
@@ -563,6 +607,7 @@
         }
 
         function resetWater() {
+            playSE('tap');
             currentVolume = 0;
             updateWaterVisual();
             document.getElementById('msg-area').innerText = "";
@@ -588,6 +633,7 @@
             const msg = document.getElementById('msg-area');
 
             if (currentVolume === targetVolume) {
+                playSE('clear');
                 msg.innerText = "ピッタリ！せいかい！🎉";
                 msg.style.color = "#00e676";
                 enableCups(false);
@@ -598,12 +644,15 @@
                 }, 1000);
 
             } else if (currentVolume > targetVolume) {
+                playSE('miss');
                 if (currentVolume > 100) {
                     msg.innerText = "あふれちゃった！😱";
                 } else {
                     msg.innerText = "線を超えちゃった…やりなおしてね";
                 }
                 msg.style.color = "#ff1744";
+            } else {
+                playSE('hit', { combo: Math.min(5, Math.floor(currentVolume / 20)) });
             }
         }
 
@@ -613,6 +662,7 @@
         }
 
         function finishGame() {
+            playSE('fanfare');
             const endTime = Date.now();
             const timeSec = ((endTime - startTime) / 1000).toFixed(1);
 

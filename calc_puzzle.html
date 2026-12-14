@@ -7,6 +7,7 @@
     <title>けいさんパズル - ぱぱん式</title>
     <meta name="description" content="タイルをならべて計算式を作る算数パズルゲーム。ドラッグ＆ドロップで数字と符号を組み合わせよう！">
     <script src="ranking.js"></script>
+    <script src="sound.js"></script>
     <style>
         /* ===== 基本スタイル ===== */
         :root {
@@ -173,7 +174,7 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 11px 16px;
+            padding: 11px 58px 11px 16px;
             background: linear-gradient(90deg, #42a5f5, #66bb6a);
             color: white;
             font-weight: bold;
@@ -202,6 +203,34 @@
             font-family: inherit;
             font-size: 0.82rem;
             font-weight: bold;
+        }
+
+        /* 効果音ON/OFFボタン */
+        .sound-btn {
+            position: absolute;
+            top: 8px;
+            right: 10px;
+            z-index: 250;
+            width: 38px;
+            height: 38px;
+            padding: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.92);
+            color: #1e88e5;
+            border: 2px solid #90caf9;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            line-height: 1;
+            cursor: pointer;
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .sound-btn.is-muted {
+            opacity: 0.55;
         }
 
         /* ===== ターゲットエリア ===== */
@@ -641,6 +670,7 @@
 
 <body>
     <div id="game-container">
+        <button id="sound-toggle-btn" class="sound-btn" type="button" aria-label="効果音をオフにする">🔊</button>
 
         <!-- ===== スタート画面 ===== -->
         <div id="start-screen">
@@ -742,6 +772,17 @@
          * ゲームタイプ B（ポイント獲得型）
          * showPointGetDialog(points, gameId) を終了時に呼び出す
          */
+
+        // 共通効果音の安全再生ヘルパー
+        function playSE(name, options) {
+            if (window.PapanSE) window.PapanSE.play(name, options);
+        }
+        function unlockSE() {
+            if (window.PapanSE) window.PapanSE.unlock();
+        }
+        if (window.PapanSE) {
+            window.PapanSE.bindButton(document.getElementById('sound-toggle-btn'));
+        }
 
         // --- 定数 ---
         const TOTAL_QUESTIONS = 5;
@@ -1021,6 +1062,8 @@
         // ===================================================================
 
         function startGame(level) {
+            unlockSE();
+            playSE('tap');
             currentLevel = level;
             currentQ = 0;
             finalElapsed = 0;
@@ -1241,7 +1284,9 @@
             dragging = null;
             renderStock();
             renderFormulaSlots();
-            checkAnswer();
+            if (!checkAnswer()) {
+                playSE('hit', { combo: 0 });
+            }
         }
 
         // ===================================================================
@@ -1356,6 +1401,7 @@
 
             clearSelected();
             selectedTile = { source, index };
+            playSE('tap');
 
             // 選択ビジュアル
             document.querySelectorAll('.tile').forEach(el => {
@@ -1405,13 +1451,16 @@
                 clearSelected();
                 renderStock();
                 renderFormulaSlots();
-                checkAnswer();
+                if (!checkAnswer()) {
+                    playSE('hit', { combo: 0 });
+                }
 
             } else if (slot.tile) {
                 // スロット内タイルを選択（ストックへ戻す or 別スロットへ移動）
                 clearSelected();
                 selectedTile = { source: 'slot', index: slotIndex };
                 slot.el.classList.add('selected-slot');
+                playSE('tap');
             }
         }
 
@@ -1427,7 +1476,7 @@
 
         function checkAnswer() {
             const allFilled = slots.every(s => s.tile !== null);
-            if (!allFilled) return;
+            if (!allFilled) return false;
 
             const nums = slots.filter(s => s.type === 'number').map(s => Number(s.tile.value));
             const ops = slots.filter(s => s.type === 'operator').map(s => s.tile.value);
@@ -1435,7 +1484,9 @@
 
             if (res === currentProblem.target) {
                 showCorrectEffect();
+                return true;
             }
+            return false;
         }
 
         // ===================================================================
@@ -1443,6 +1494,7 @@
         // ===================================================================
 
         function showCorrectEffect() {
+            playSE('clear');
             // 式の文字列を構築
             const parts = [];
             slots.forEach(s => parts.push(s.tile.value));
@@ -1503,6 +1555,7 @@
         // ===================================================================
 
         function endGame() {
+            playSE('fanfare');
             clearInterval(timerInterval);
             timerInterval = null;
 
@@ -1515,6 +1568,7 @@
         }
 
         function getReward() {
+            playSE('tap');
             const btn = document.getElementById('reward-btn');
             btn.disabled = true;
             btn.style.background = '#bdbdbd';

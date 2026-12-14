@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>かぞえて！さがして！</title>
     <script src="ranking.js"></script>
+    <script src="sound.js"></script>
     <style>
         body {
             font-family: "UD Digital Kyokasho-tai-R", "Hiragino Kaku Gothic ProN", sans-serif;
@@ -58,6 +59,7 @@
         /* ゲーム画面 */
         .progress-info {
             text-align: right;
+            padding-right: 50px;
             font-size: 16px;
             color: #7986cb;
             margin-bottom: 5px;
@@ -163,11 +165,39 @@
             font-size: 18px; color: #555; margin-bottom: 20px;
         }
 
+        /* 効果音ON/OFFボタン */
+        .sound-btn {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            z-index: 20;
+            width: 40px;
+            height: 40px;
+            padding: 0;
+            border-radius: 50%;
+            background: #fff;
+            color: #3f51b5;
+            border: 2px solid #c5cae9;
+            box-shadow: 0 3px 0 rgba(63, 81, 181, 0.15);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            line-height: 1;
+            cursor: pointer;
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .sound-btn.is-muted {
+            opacity: 0.55;
+        }
+
     </style>
 </head>
 <body>
 
 <div id="game-container">
+    <button id="sound-toggle-btn" class="sound-btn" type="button" aria-label="効果音をオフにする">🔊</button>
 
     <div id="home-screen" class="screen active">
         <h1>かぞえて！さがして！</h1>
@@ -237,6 +267,17 @@
     </div>
 
 <script>
+    // 共通効果音の安全再生ヘルパー
+    function playSE(name, options) {
+        if (window.PapanSE) window.PapanSE.play(name, options);
+    }
+    function unlockSE() {
+        if (window.PapanSE) window.PapanSE.unlock();
+    }
+    if (window.PapanSE) {
+        window.PapanSE.bindButton(document.getElementById('sound-toggle-btn'));
+    }
+
     // 問題データ
     const problemSets = {
         alpha: [
@@ -285,6 +326,8 @@
     }
 
     function startGame(course) {
+        unlockSE();
+        playSE('tap');
         currentCourse = course;
         currentQuestionCount = 0; // カウントリセット
         restartGame();
@@ -372,10 +415,12 @@
         const nextBtn = document.getElementById('next-btn');
 
         if(isCorrect) {
+            playSE('good');
             icon.textContent = "⭕";
             msg.textContent = "だいせいかい！";
             msg.className = "correct";
         } else {
+            playSE('miss');
             icon.textContent = isTimeout ? "⏰" : "❌";
             msg.textContent = isTimeout ? "じかんぎれ..." : "おしい！";
             msg.className = "wrong";
@@ -397,9 +442,11 @@
     function handleNext() {
         if (currentQuestionCount >= MAX_QUESTIONS) {
             // 全問終了したら最終画面へ移動
+            playSE('fanfare');
             changeScreen('final-screen');
         } else {
             // 次の問題へ
+            playSE('tap');
             restartGame();
         }
     }

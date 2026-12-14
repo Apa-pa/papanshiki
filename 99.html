@@ -19,6 +19,7 @@
         }
 
         .quiz-card {
+            position: relative;
             background: white;
             width: 90%;
             max-width: 500px;
@@ -33,7 +34,35 @@
             font-size: 1.4rem;
             margin-bottom: 20px;
             border-bottom: 2px solid #3498db;
-            padding-bottom: 10px;
+            padding: 0 44px 10px;
+        }
+
+        /* 効果音ON/OFFボタン */
+        .sound-btn {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            z-index: 20;
+            width: 40px;
+            height: 40px;
+            padding: 0;
+            border-radius: 50%;
+            background: #fff;
+            color: #2c3e50;
+            border: 2px solid #3498db;
+            box-shadow: 0 3px 0 rgba(52, 152, 219, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            line-height: 1;
+            cursor: pointer;
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .sound-btn.is-muted {
+            opacity: 0.55;
         }
 
         .menu-grid {
@@ -138,11 +167,13 @@
             margin-right: auto;
         }
     </style>
+    <script src="sound.js"></script>
 </head>
 
 <body>
 
     <div class="quiz-card">
+        <button id="sound-toggle-btn" class="sound-btn" type="button" aria-label="効果音をオフにする">🔊</button>
         <h1 id="title">練習する段を選んでね</h1>
 
         <div id="menu" class="menu-grid">
@@ -162,7 +193,7 @@
         <div id="question" class="question"></div>
         <div id="options" class="options"></div>
         <div id="feedback"></div>
-        <button id="next-btn" onclick="loadNextQuestion()">つぎのもんだいへ</button>
+        <button id="next-btn" onclick="playSE('tap'); loadNextQuestion()">つぎのもんだいへ</button>
         <button id="back-btn" onclick="resetToMenu()">メニューに戻る</button>
     </div>
 
@@ -285,10 +316,23 @@
             ]
         };
 
+        // 共通効果音の安全再生ヘルパー
+        function playSE(name, options) {
+            if (window.PapanSE) window.PapanSE.play(name, options);
+        }
+        function unlockSE() {
+            if (window.PapanSE) window.PapanSE.unlock();
+        }
+        if (window.PapanSE) {
+            window.PapanSE.bindButton(document.getElementById('sound-toggle-btn'));
+        }
+
         let currentQuestions = [];
         let qIdx = 0;
 
         function startQuiz(step) {
+            unlockSE();
+            playSE('tap');
             document.getElementById("menu").style.display = "none";
             document.getElementById("stats").style.display = "block";
             document.getElementById("question").style.display = "block";
@@ -316,6 +360,7 @@
                 document.getElementById("feedback").innerText = "チャレンジ完了！";
                 document.getElementById("next-btn").style.display = "none";
                 document.getElementById("stats").innerText = "";
+                playSE('fanfare');
 
                 // ポイント獲得ダイアログを表示 (50ポイント)
                 if (typeof showPointGetDialog === 'function') {
@@ -349,6 +394,7 @@
             btns.forEach(b => b.disabled = true);
 
             if (selected === correct) {
+                playSE('good');
                 btn.classList.add("correct");
                 document.getElementById("feedback").innerText = "正解！⭕️";
                 document.getElementById("feedback").style.color = "#2ecc71";
@@ -358,6 +404,7 @@
                 }, 1000);
 
             } else {
+                playSE('miss');
                 btn.classList.add("wrong");
                 document.getElementById("feedback").innerText = `❌ 正解は「${correct}」`;
                 document.getElementById("feedback").style.color = "#e74c3c";

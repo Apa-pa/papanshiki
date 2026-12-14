@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>ドキドキ障害物</title>
     <script src="ranking.js"></script>
+    <script src="sound.js"></script>
     <script src="sugoroku/mission.js"></script>
     <style>
         body {
@@ -120,6 +121,7 @@
         }
 
         .stage-info {
+            padding: 0 44px;
             font-size: 18px;
             font-weight: bold;
             color: #00838f;
@@ -130,6 +132,34 @@
             font-size: 14px;
             color: #555;
             margin-bottom: 10px;
+        }
+
+        /* 効果音ON/OFFボタン */
+        .sound-btn {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            z-index: 120;
+            width: 40px;
+            height: 40px;
+            padding: 0;
+            border-radius: 50%;
+            background: #fff;
+            color: #00838f;
+            border: 2px solid #80deea;
+            box-shadow: 0 3px 0 rgba(0, 131, 143, 0.15);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            line-height: 1;
+            cursor: pointer;
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .sound-btn.is-muted {
+            opacity: 0.55;
         }
 
         /* 完了画面のオーバーレイ設定 */
@@ -168,6 +198,7 @@
 <body>
 
     <div id="game-container">
+        <button id="sound-toggle-btn" class="sound-btn" type="button" aria-label="効果音をオフにする">🔊</button>
         <div id="home-screen" class="screen active">
             <h1>ドキドキ障害物</h1>
             <div style="font-size: 60px; margin: 10px;">⚡</div>
@@ -222,6 +253,17 @@
     </div>
 
     <script>
+        // 共通効果音の安全再生ヘルパー
+        function playSE(name, options) {
+            if (window.PapanSE) window.PapanSE.play(name, options);
+        }
+        function unlockSE() {
+            if (window.PapanSE) window.PapanSE.unlock();
+        }
+        if (window.PapanSE) {
+            window.PapanSE.bindButton(document.getElementById('sound-toggle-btn'));
+        }
+
         const canvas = document.getElementById('game-canvas');
         const ctx = canvas.getContext('2d', { willReadFrequently: true });
 
@@ -293,6 +335,8 @@
         }
 
         function startGame(levelNum) {
+            unlockSE();
+            playSE('tap');
             currentLevel = levelNum;
             // レベルNならステージ (N-1)*5+1 〜 N*5（レベル4はステージ16〜20）
             currentStage = (levelNum - 1) * 5 + 1;
@@ -335,10 +379,12 @@
         }
 
         function retryStage() {
+            playSE('tap');
             prepareStage();
         }
 
         function nextStage() {
+            playSE('tap');
             currentStage++;
             if (currentStage > maxStage) {
                 finishGame();
@@ -349,6 +395,7 @@
 
         function finishGame() {
             gameState = 'finished';
+            playSE('fanfare');
             if (animationId) cancelAnimationFrame(animationId);
 
             messageEl.innerText = "ぜんぶクリア！ おめでとう！🎉";
@@ -809,6 +856,7 @@
                     pos.y >= s.y - s.h / 2 && pos.y <= s.y + s.h / 2) {
                     gameState = 'playing';
                     isDrawing = true;
+                    playSE('hit', { combo: 0 });
                     messageEl.innerText = "かべに ふれないように 進め！";
                     messageEl.style.color = "#ff9800";
                 }
@@ -857,6 +905,7 @@
 
         function failStage(reason) {
             gameState = 'failed';
+            playSE('miss');
             isDrawing = false;
             messageEl.innerText = reason + " あきらめないで！";
             messageEl.style.color = "#d32f2f";
@@ -869,6 +918,7 @@
             messageEl.innerText = "ゴール！ やったね！";
             messageEl.style.color = "#4CAF50";
             if (currentStage < maxStage) {
+                playSE('clear');
                 nextBtn.style.display = 'inline-block';
             } else {
                 finishGame();
@@ -1060,6 +1110,7 @@
 
         function getPoints() {
             if (rewardBtn.disabled) return;
+            playSE('tap');
             rewardBtn.disabled = true;
             rewardBtn.innerText = 'もらいました';
             rewardBtn.style.background = '#ccc';
