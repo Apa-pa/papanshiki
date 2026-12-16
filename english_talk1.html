@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>英語でじこしょうかい</title>
     <script src="ranking.js"></script>
+    <script src="sound.js"></script>
     <style>
         body {
             font-family: "UD Digital Kyokasho-tai-R", "Hiragino Kaku Gothic ProN", sans-serif;
@@ -37,10 +38,11 @@
         header {
             background: #ffa726;
             color: white;
-            padding: 15px;
+            padding: 15px 52px;
             text-align: center;
             font-size: 1.2rem;
             font-weight: bold;
+            position: relative;
         }
 
         .screen {
@@ -325,13 +327,37 @@
             border-radius: 20px;
             cursor: pointer;
         }
+
+        /* 効果音トグルボタン */
+        .sound-toggle-btn {
+            position: absolute;
+            top: 50%;
+            right: 12px;
+            transform: translateY(-50%);
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: 2px solid rgba(255, 255, 255, 0.7);
+            background: rgba(255, 255, 255, 0.25);
+            color: white;
+            font-size: 1.1rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+            line-height: 1;
+        }
+        .sound-toggle-btn:active {
+            transform: translateY(-50%) scale(0.92);
+        }
     </style>
 </head>
 
 <body>
 
     <div id="game-container">
-        <header>英語でじこしょうかい</header>
+        <header>英語でじこしょうかい<button id="sound-toggle-btn" class="sound-toggle-btn" type="button" aria-label="効果音の切り替え">🔊</button></header>
 
         <!-- スタート画面（プロフィール入力） -->
         <div id="input-screen" class="screen active">
@@ -398,7 +424,7 @@
             <div class="script-box" id="final-script"></div>
 
             <button class="action-btn" style="background:#4caf50;"
-                onclick="this.disabled=true; this.textContent='もらいました'; showPointGetDialog(50);">
+                onclick="playSE('tap'); this.disabled=true; this.textContent='もらいました'; showPointGetDialog(50);">
                 🎁 50ポイントをもらう
             </button>
 
@@ -414,13 +440,20 @@
                 <h3 id="modal-title">えらんでね</h3>
                 <div id="modal-list"></div>
                 <button class="close-modal-btn"
-                    onclick="document.getElementById('help-modal').style.display='none'">とじる</button>
+                    onclick="playSE('tap'); document.getElementById('help-modal').style.display='none'">とじる</button>
             </div>
         </div>
 
     </div>
 
     <script>
+        // 共通効果音ヘルパー
+        function unlockSE() { if (window.PapanSE) window.PapanSE.unlock(); }
+        function playSE(name, opts) { if (window.PapanSE) window.PapanSE.play(name, opts); }
+        if (window.PapanSE) {
+            window.PapanSE.bindButton(document.getElementById('sound-toggle-btn'));
+        }
+
         // 設定データ
         let userProfile = {
             name: "",
@@ -491,6 +524,8 @@
 
         // モーダル操作
         function openHelp(type) {
+            unlockSE();
+            playSE('tap');
             currentHelpType = type;
             const list = HELP_DATA[type];
             const container = document.getElementById('modal-list');
@@ -509,6 +544,7 @@
         }
 
         function selectHelpItem(item) {
+            playSE('tap');
             document.getElementById(`input-${currentHelpType}`).value = item.en;
             document.getElementById(`input-${currentHelpType}-kana`).value = item.kana;
             document.getElementById('help-modal').style.display = 'none';
@@ -524,10 +560,14 @@
             const playKana = document.getElementById('input-play-kana').value.trim() || play;
 
             if (!name || !food || !play) {
+                unlockSE();
+                playSE('miss');
                 alert("ぜんぶ 入力（にゅうりょく）してね！");
                 return;
             }
 
+            unlockSE();
+            playSE('tap');
             userProfile = { name, nameKana, age, food, foodKana, play, playKana };
 
             // シナリオ構築
@@ -575,11 +615,14 @@
 
             // 自動読み上げ（短めの遅延を入れて）
             setTimeout(() => {
-                speakText(data.en);
+                if (!window.PapanSE || window.PapanSE.isEnabled()) {
+                    speakText(data.en);
+                }
             }, 600);
         }
 
         function nextDialogue() {
+            playSE('tap');
             currentLineStep++;
             updateDialogue();
         }
@@ -646,6 +689,7 @@
         }
 
         function finishGame() {
+            playSE('fanfare');
             document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
             document.getElementById('result-screen').classList.add('active');
 

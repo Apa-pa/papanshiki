@@ -42,6 +42,7 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 function initGame() {
+    if (window.PapanSE) window.PapanSE.bindButton(document.getElementById('sound-toggle-btn'));
     setupDragAndDrop();
     updateInstruction();
 }
@@ -107,6 +108,8 @@ function onPointerDown(e) {
     if (isDragging) return; // 既にドラッグ中なら無視（マルチタッチ対策）
 
     e.preventDefault(); // デフォルト動作無効化
+    if (window.PapanSE) window.PapanSE.unlock();
+    playSe('grab');
     isDragging = true;
     currentDragElement = e.target;
 
@@ -278,6 +281,7 @@ function showInfo(organType) {
 }
 
 function closePopup() {
+    playSe('tap');
     document.getElementById('info-popup').style.display = 'none';
 }
 
@@ -320,8 +324,12 @@ function getReward() {
     }
 }
 
-// 簡易SE再生
+// 共通SE（sound.js）による効果音再生
 function playSe(type) {
-    console.log(`Play SE: ${type}`);
-    // 音声ファイルがあれば new Audio(src).play();
+    if (!window.PapanSE) return;
+    if (type === 'correct') window.PapanSE.play('good');
+    else if (type === 'wrong') window.PapanSE.play('miss');
+    else if (type === 'clear') window.PapanSE.play('fanfare');
+    else if (type === 'cancel') window.PapanSE.tone(260, 0.08, 'sine', 0.12);
+    else if (type === 'grab' || type === 'tap') window.PapanSE.play('tap');
 }

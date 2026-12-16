@@ -5,6 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>えいごでおしゃべり</title>
+    <script src="sound.js"></script>
     <style>
         body {
             font-family: "UD Digital Kyokasho-tai-R", "Hiragino Kaku Gothic ProN", sans-serif;
@@ -186,10 +187,36 @@
             font-family: inherit;
             font-size: 1rem;
         }
+
+        /* 効果音トグルボタン */
+        .sound-toggle-btn {
+            position: fixed;
+            top: 12px;
+            right: 12px;
+            z-index: 100;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            border: 2px solid rgba(0, 0, 0, 0.12);
+            background: rgba(255, 255, 255, 0.92);
+            font-size: 1.25rem;
+            cursor: pointer;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.15);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+            line-height: 1;
+            transition: transform 0.15s;
+        }
+        .sound-toggle-btn:active {
+            transform: scale(0.92);
+        }
     </style>
 </head>
 
 <body>
+    <button id="sound-toggle-btn" class="sound-toggle-btn" type="button" aria-label="効果音の切り替え">🔊</button>
     <div id="hub-container">
 
         <!-- ヘッダー -->
@@ -249,6 +276,19 @@
     </div>
 
     <script>
+        // 共通効果音ヘルパーとボタン初期化
+        if (window.PapanSE) {
+            window.PapanSE.bindButton(document.getElementById('sound-toggle-btn'));
+        }
+        document.querySelectorAll('.scenario-card, .nav-btn').forEach(function (el) {
+            el.addEventListener('click', function () {
+                if (window.PapanSE) {
+                    window.PapanSE.unlock();
+                    window.PapanSE.play('tap');
+                }
+            });
+        });
+
         // ダブルタップ拡大防止
         document.addEventListener('dblclick', function (event) {
             event.preventDefault();

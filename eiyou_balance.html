@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>栄養バランスゲーム | ぱぱん式</title>
     <script src="ranking.js"></script>
+    <script src="sound.js"></script>
     <style>
         * {
             box-sizing: border-box;
@@ -614,10 +615,36 @@
                 font-size: 12px;
             }
         }
+
+        /* 効果音トグルボタン */
+        .sound-toggle-btn {
+            position: fixed;
+            top: 12px;
+            right: 12px;
+            z-index: 1100;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            border: 2px solid rgba(0, 0, 0, 0.12);
+            background: rgba(255, 255, 255, 0.92);
+            font-size: 1.25rem;
+            cursor: pointer;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.15);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+            line-height: 1;
+            transition: transform 0.15s;
+        }
+        .sound-toggle-btn:active {
+            transform: scale(0.92);
+        }
     </style>
 </head>
 
 <body>
+    <button id="sound-toggle-btn" class="sound-toggle-btn" type="button" aria-label="効果音の切り替え">🔊</button>
     <div class="container">
         <!-- ===== ヘッダー ===== -->
         <div class="game-header">
@@ -969,6 +996,10 @@
     </div>
 
     <script>
+        // 共通効果音ヘルパー
+        function unlockSE() { if (window.PapanSE) window.PapanSE.unlock(); }
+        function playSE(name, opts) { if (window.PapanSE) window.PapanSE.play(name, opts); }
+
         // ===== 栄養データベース =====
         const FOOD_NUTRITION = {
             // 穀物類（主食）
@@ -1058,6 +1089,8 @@
 
         // ===== 食材選択 =====
         function selectFood(day, mealType, foodId, displayName) {
+            unlockSE();
+            playSE('tap');
             gameState[day][mealType] = foodId;
 
             // ボタンの表示更新
@@ -1224,18 +1257,22 @@
             let emoji, title, feedback, analysisHtml;
 
             if (score >= 85) {
+                playSE('fanfare');
                 emoji = '🌟';
                 title = 'すごい！';
                 feedback = 'からだに良い、素晴らしい献立だね！バランスの取れた栄養摂取で、元気いっぱい過ごせるよ！';
             } else if (score >= 70) {
+                playSE('clear');
                 emoji = '😊';
                 title = '良いね！';
                 feedback = 'なかなか良い献立だね。もう少し、栄養のバランスを意識すると、さらに良くなるよ！';
             } else if (score >= 50) {
+                playSE('clear');
                 emoji = '👍';
                 title = 'まあまあ';
                 feedback = '悪くないけど、もっと色々な食材を組み合わせてみよう。ビタミンしたり、ミネラルをもっと取るといいね！';
             } else {
+                playSE('miss');
                 emoji = '💡';
                 title = 'もう一度挑戦！';
                 feedback = '献立を見直してみよう。主食・主菜・副菜をバランスよく選ぶのがコツだよ！';
@@ -1293,6 +1330,7 @@
 
         // ===== 記録画面に進む =====
         function proceedToRecord() {
+            playSE('tap');
             // ボタン無効化（重複送信防止）
             const buttons = document.querySelectorAll('.modal-button');
             buttons.forEach(btn => {
@@ -1311,6 +1349,7 @@
 
         // ===== ホームに戻る =====
         function goHome() {
+            playSE('tap');
             // ボタン無効化
             const buttons = document.querySelectorAll('.modal-button');
             buttons.forEach(btn => {
@@ -1338,6 +1377,7 @@
         // ===== リセット =====
         function resetGame() {
             if (confirm('すべてのデータをリセットしますか？')) {
+                playSE('tap');
                 // モーダル非表示
                 document.getElementById('feedback-modal').classList.remove('active');
 
@@ -1366,6 +1406,8 @@
 
         // ===== タブ切り替え =====
         function switchDay(day) {
+            unlockSE();
+            playSE('tap');
             // 全セクション非表示
             document.querySelectorAll('.menu-section').forEach(s => s.classList.remove('active'));
             document.querySelectorAll('.menu-tab-btn').forEach(btn => btn.classList.remove('active'));
@@ -1378,6 +1420,9 @@
 
         // ===== ゲーム開始 =====
         window.addEventListener('DOMContentLoaded', () => {
+            if (window.PapanSE) {
+                window.PapanSE.bindButton(document.getElementById('sound-toggle-btn'));
+            }
             startTimer();
             updateNutritionDisplay();
             document.querySelector('.btn-primary').disabled = false;

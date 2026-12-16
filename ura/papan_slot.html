@@ -5,6 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ぱぱんスロット</title>
+    <script src="../sound.js"></script>
     <style>
         /* ベガス風のスタイル */
         body {
@@ -303,10 +304,28 @@
         .jackpot-anim {
             animation: jackpotFlash 0.5s ease-in-out 3;
         }
+
+        /* 効果音オン・オフボタン */
+        .sound-toggle-btn {
+            position: fixed;
+            top: 10px;
+            right: 10px;
+            z-index: 10010;
+            background: rgba(30, 0, 0, 0.85);
+            color: #ffd700;
+            border: 2px solid #ffd700;
+            border-radius: 999px;
+            padding: 6px 12px;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+            text-transform: none;
+        }
     </style>
 </head>
 
 <body>
+    <button type="button" id="sound-toggle-btn" class="sound-toggle-btn" aria-label="効果音のオン・オフ"></button>
 
     <h1>🎰 PAPAN SLOT 🎰</h1>
 
@@ -376,6 +395,10 @@
     <a href="secret_home.html" class="nav-btn">🔙 ぱぱんべガスへ戻る</a>
 
     <script>
+        // 共通効果音再生ヘルパー
+        function playSE(name) { if (window.PapanSE) window.PapanSE.play(name); }
+        function unlockSE() { if (window.PapanSE) window.PapanSE.unlock(); }
+
         // 絵柄リスト
         const symbols = ['🍒', '🔔', '🍉', '⭐', '💎', '7️⃣'];
 
@@ -418,6 +441,7 @@
 
         // --- 初期化 ---
         function init() {
+            if (window.PapanSE) window.PapanSE.bindButton(document.getElementById('sound-toggle-btn'));
             const savedAcorns = localStorage.getItem('acorns');
             if (savedAcorns) {
                 acorns = parseInt(savedAcorns, 10);
@@ -447,12 +471,15 @@
         function addCredit() {
             if (acorns < 1) {
                 showMessage('どんぐりが足りないよ！', '#ff4c4c');
+                playSE('miss');
                 return;
             }
             acorns -= 1;
             credits += 3;
             updateDisplays();
             showMessage('3クレジット追加！', '#00e5ff');
+            unlockSE();
+            playSE('pickup');
         }
 
         // --- 精算 (3クレジット = 1どんぐり) ---
@@ -463,8 +490,11 @@
                 credits = credits % 3; // 3で割った余りをクレジットに残す
                 updateDisplays();
                 showMessage(`${exchangeAcorns} どんぐりに精算したよ！`, '#ffd700');
+                unlockSE();
+                playSE('pickup');
             } else {
                 showMessage('3クレジット以上で精算できるよ', '#ff9900');
+                playSE('miss');
             }
         }
 
@@ -479,11 +509,14 @@
                     showMessage('どんぐりから3クレジット追加！', '#00e5ff');
                 } else {
                     showMessage('どんぐりが足りないよ！', '#ff4c4c');
+                    playSE('miss');
                     return;
                 }
             }
 
             // クレジットを消費
+            unlockSE();
+            playSE('tap');
             credits -= 1;
             updateDisplays();
 
@@ -553,6 +586,7 @@
             // 🎯 設定されたターゲット絵柄でビタ止まりさせる
             reels[index].textContent = targetSymbols[index];
             currentSymbols[index] = targetSymbols[index];
+            playSE('bounce');
 
             checkResult();
         }
@@ -579,6 +613,8 @@
                 showMessage(`🎉 ${winAmount} クレジット獲得！ 🎉`, '#ffd700');
 
                 machineBody.classList.add('jackpot-anim');
+                if (s1 === '7️⃣' || s1 === '⭐') playSE('fanfare');
+                else playSE('clear');
 
             } else {
                 // ハズレ

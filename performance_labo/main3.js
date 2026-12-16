@@ -5,6 +5,10 @@
 
 'use strict';
 
+// 共通効果音ヘルパー
+function unlockSE() { if (window.PapanSE) window.PapanSE.unlock(); }
+function playSE(name, opts) { if (window.PapanSE) window.PapanSE.play(name, opts); }
+
 /* ---------- ラボ3記録のストレージキー ---------- */
 const LABO_RECORDS_KEY = 'papan_labo3_records_v1';
 
@@ -178,6 +182,7 @@ const App = {
     },
 
     showFeedback(type) {
+        playSE(type === 'correct' ? 'good' : 'miss');
         const overlay = document.getElementById('feedback-overlay');
         if (!overlay) return;
         overlay.className = `show ${type}`;
@@ -212,6 +217,7 @@ function startCountdown(callback) {
     const tick = () => {
         if (!display) return;
         if (count > 0) {
+            if (window.PapanSE) window.PapanSE.tone(520, 0.08, 'sine', 0.14);
             display.textContent = count;
             display.style.animation = 'none';
             void display.offsetWidth;
@@ -219,6 +225,7 @@ function startCountdown(callback) {
             count--;
             setTimeout(tick, 700);
         } else {
+            if (window.PapanSE) window.PapanSE.tone(880, 0.14, 'triangle', 0.18);
             display.textContent = 'GO!';
             setTimeout(() => {
                 callback();
@@ -260,6 +267,7 @@ function showResult() {
         );
     }
     changeScene('result');
+    playSE('fanfare');
 
     if (window.ResultModule3 && typeof ResultModule3.draw === 'function') {
         ResultModule3.draw(measurementState.scores, measurementState.recordsText);
@@ -293,12 +301,17 @@ function showResult() {
 
 /* ---------- 初期化 ---------- */
 document.addEventListener('DOMContentLoaded', () => {
+    if (window.PapanSE) {
+        window.PapanSE.bindButton(document.getElementById('sound-toggle-btn'));
+    }
     initTitle();
     changeScene('title');
 
     const startBtn = document.getElementById('start-btn');
     if (startBtn) {
         startBtn.addEventListener('click', () => {
+            unlockSE();
+            playSE('tap');
             measurementState.currentGameIndex = 0;
             Object.keys(measurementState.rawResults).forEach(k => measurementState.rawResults[k] = null);
             Object.keys(measurementState.scores).forEach(k => measurementState.scores[k] = 0);

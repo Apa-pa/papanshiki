@@ -5,6 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>じまんは ほどほどに？ | ココロのクエスト</title>
+    <script src="../sound.js"></script>
     <style>
         * {
             box-sizing: border-box;
@@ -310,10 +311,36 @@
             font-weight: bold;
             margin-bottom: 25px;
         }
+
+        /* 効果音トグルボタン */
+        .sound-toggle-btn {
+            position: fixed;
+            top: 10px;
+            right: 12px;
+            z-index: 200;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            border: 2px solid rgba(0, 0, 0, 0.12);
+            background: rgba(255, 255, 255, 0.92);
+            font-size: 1.25rem;
+            cursor: pointer;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.15);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+            line-height: 1;
+            transition: transform 0.15s;
+        }
+        .sound-toggle-btn:active {
+            transform: scale(0.92);
+        }
     </style>
 </head>
 
 <body>
+    <button id="sound-toggle-btn" class="sound-toggle-btn" type="button" aria-label="効果音の切り替え">🔊</button>
 
     <div class="container">
         <div class="header">
@@ -362,6 +389,13 @@
 
     <script src="../ranking.js"></script>
     <script>
+        // 共通効果音ヘルパーとボタン初期化
+        function unlockSE() { if (window.PapanSE) window.PapanSE.unlock(); }
+        function playSE(name, opts) { if (window.PapanSE) window.PapanSE.play(name, opts); }
+        if (window.PapanSE) {
+            window.PapanSE.bindButton(document.getElementById('sound-toggle-btn'));
+        }
+
         const chars = {
             hi: { name: "ヒーちゃん", type: "img", src: "../images/characters/hi-192.webp", color: "#ff9800", border: "#ffb74d" },
             an: { name: "アンちゃん", type: "img", src: "../images/characters/an192.webp", color: "#e91e63", border: "#f48fb1" },
@@ -495,6 +529,11 @@
         }
 
         function selectOption(opt) {
+            unlockSE();
+            if (opt.score > 0) playSE('good');
+            else if (opt.score < 0) playSE('miss');
+            else playSE('tap');
+
             // ポイント計算
             points += opt.score;
             if (points < 0) points = 0;
@@ -528,6 +567,8 @@
         }
 
         function nextStep() {
+            unlockSE();
+            playSE('tap');
             currentStep++;
             advance();
         }
@@ -546,14 +587,17 @@
             let icon = "";
 
             if (points >= 100) {
+                playSE('fanfare');
                 title = "🎉 <ruby>大成功<rt>だいせいこう</rt></ruby>！";
                 text = "おともだちへの<ruby>優<rt>やさ</rt></ruby>しさがしっかり<ruby>伝<rt>つた</rt></ruby>わったね！みんなから「おめでとう！」って<ruby>心<rt>こころ</rt></ruby>からお<ruby>祝<rt>いわ</rt></ruby>いしてもらえたよ！";
                 icon = "🐶🐹✨";
             } else if (points >= 60) {
+                playSE('clear');
                 title = "👍 <ruby>成功<rt>せいこう</rt></ruby>！";
                 text = "<ruby>少<rt>すこ</rt></ruby>しずつおともだちの<ruby>気持<rt>きも</rt></ruby>ちがわかってきたね。<ruby>次<rt>つぎ</rt></ruby>はもっとかっこよく<ruby>喜<rt>よろこ</rt></ruby>べるはずだよ！";
                 icon = "🐶🐹👍";
             } else {
+                playSE('gameover');
                 title = "😢 <ruby>失敗<rt>しっぱい</rt></ruby>…";
                 text = "うーん、おともだちが<ruby>遠<rt>とお</rt></ruby>くへ<ruby>行<rt>い</rt></ruby>っちゃったみたい…。「<ruby>自分<rt>じぶん</rt></ruby>が<ruby>言<rt>い</rt></ruby>われたらどう<ruby>思<rt>おも</rt></ruby>うかな？」ともう<ruby>一度<rt>いちど</rt></ruby> <ruby>考<rt>かんが</rt></ruby>えてみよう！";
                 icon = "🐶🐹💧";
@@ -572,6 +616,7 @@
         let pointsGiven = false;
         function getPoints() {
             if (pointsGiven) return;
+            playSE('tap');
             pointsGiven = true;
 
             const pointBtn = document.getElementById("point-btn");

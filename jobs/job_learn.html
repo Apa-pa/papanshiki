@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>おしごと図鑑 | ぱぱん式</title>
     <script src="../ranking.js"></script>
+    <script src="../sound.js"></script>
     <script src="jobs_data.js"></script>
     <style>
         * {
@@ -340,13 +341,37 @@
         .pop-anim {
             animation: pop 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
         }
+        /* 効果音トグルボタン */
+        .sound-toggle-btn {
+            position: fixed;
+            top: 12px;
+            right: 12px;
+            z-index: 10010;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            border: 2px solid rgba(0, 0, 0, 0.12);
+            background: rgba(255, 255, 255, 0.92);
+            font-size: 1.25rem;
+            cursor: pointer;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.15);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+            line-height: 1;
+            transition: transform 0.15s;
+        }
+        .sound-toggle-btn:active {
+            transform: scale(0.92);
+        }
     </style>
 </head>
 
 <body>
 
     <!-- ユーザー選択 -->
-    <div id="user-overlay">
+    <div id="user-overlay"><button id="sound-toggle-btn" class="sound-toggle-btn" type="button" aria-label="効果音の切り替え">🔊</button>
         <div class="user-select-box">
             <h2>💼 おしごと<ruby>図鑑<rt>ずかん</rt></ruby></h2>
             <p>だれが まなぶ？</p>
@@ -408,6 +433,9 @@
         var currentJob = null;
         var pointsGiven = false;
 
+        // 共通効果音ヘルパー
+        function unlockSE() { if (window.PapanSE) window.PapanSE.unlock(); }
+        function playSE(name, opts) { if (window.PapanSE) window.PapanSE.play(name, opts); }
         function getStorageKey() {
             return PROGRESS_KEY_PREFIX + currentUserName;
         }
@@ -453,7 +481,7 @@
         }
 
         function selectUser(name) {
-            currentUserName = name;
+            unlockSE(); playSE('tap'); currentUserName = name;
             document.getElementById('user-overlay').style.display = 'none';
             renderList();
         }
@@ -508,7 +536,7 @@
         }
 
         function showDetail(job, category) {
-            currentJob = job;
+            playSE('tap'); currentJob = job;
             pointsGiven = false;
 
             document.getElementById('list-screen').style.display = 'none';
@@ -547,7 +575,7 @@
             detailCard.classList.add('pop-anim');
         }
 
-        function backToList() {
+        function backToList() { playSE('tap');
             renderList();
             window.scrollTo(0, 0);
         }
@@ -562,7 +590,7 @@
             var clearedJobs = loadProgress();
 
             // 初めての学習の場合にポイント付与
-            if (clearedJobs.indexOf(currentJob.id) === -1) {
+            if (clearedJobs.indexOf(currentJob.id) === -1) { playSE('fanfare');
                 clearedJobs.push(currentJob.id);
                 saveProgress(clearedJobs);
 
@@ -577,6 +605,7 @@
                 }
             } else {
                 // すでに学習済みの場合
+                playSE('good');
                 btn.innerHTML = '✅ <ruby>学<rt>まな</rt></ruby>んだよ！';
             }
 
@@ -589,7 +618,7 @@
         // ===================================================
         //  初期化
         // ===================================================
-        window.onload = function () {
+        window.onload = function () { if (window.PapanSE) window.PapanSE.bindButton(document.getElementById('sound-toggle-btn'));
             initUserSelection();
         };
 

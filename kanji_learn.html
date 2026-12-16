@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>漢字フラッシュカード | ぱぱん式</title>
     <script src="ranking.js"></script>
+    <script src="sound.js"></script>
     <style>
         /* --- 基本設定 --- */
         * {
@@ -751,10 +752,36 @@
                 font-size: 80px;
             }
         }
+
+        /* 効果音トグルボタン */
+        .sound-toggle-btn {
+            position: fixed;
+            top: 12px;
+            right: 12px;
+            z-index: 10010;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            border: 2px solid rgba(0, 0, 0, 0.12);
+            background: rgba(255, 255, 255, 0.92);
+            font-size: 1.25rem;
+            cursor: pointer;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.15);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+            line-height: 1;
+            transition: transform 0.15s;
+        }
+        .sound-toggle-btn:active {
+            transform: scale(0.92);
+        }
     </style>
 </head>
 
 <body>
+    <button id="sound-toggle-btn" class="sound-toggle-btn" type="button" aria-label="効果音の切り替え">🔊</button>
 
     <!-- ユーザー選択画面 -->
     <div id="user-overlay">
@@ -902,6 +929,13 @@
 
     <script>
         (function () {
+            // 共通効果音ヘルパー
+            function unlockSE() { if (window.PapanSE) window.PapanSE.unlock(); }
+            function playSE(name, opts) { if (window.PapanSE) window.PapanSE.play(name, opts); }
+            if (window.PapanSE) {
+                window.PapanSE.bindButton(document.getElementById('sound-toggle-btn'));
+            }
+
             // === 学年データの登録 ===
             // 新しい学年を追加するには、ここに { id, label, data } を追加し、対応するJSファイルを読み込む
             var GRADE_LIST = [
@@ -984,6 +1018,8 @@
             }
 
             function selectUser(name) {
+                unlockSE();
+                playSE('tap');
                 currentUserName = name;
                 document.getElementById('user-overlay').style.display = 'none';
                 renderGradeButtons();
@@ -1007,6 +1043,8 @@
 
             // 学年を選択
             function selectGrade(gradeId, btn) {
+                unlockSE();
+                playSE('tap');
                 selectedGrade = gradeId;
                 const gradeInfo = GRADE_LIST.find(g => g.id === gradeId);
                 currentKanjiData = gradeInfo.data;
@@ -1035,6 +1073,8 @@
 
             // === 学習モード ===
             function startLearning() {
+                unlockSE();
+                playSE('tap');
                 const mastered = getMasteredList(selectedGrade);
                 // 未習得の漢字を取得
                 let unmastered = currentKanjiData.filter(k => !mastered.includes(k.kanji));
@@ -1082,6 +1122,7 @@
             // カードをめくる
             function flipCard() {
                 if (isFlipped) return;
+                playSE('tap');
                 isFlipped = true;
                 document.getElementById('flash-card').classList.add('flipped');
                 // ボタンを表示
@@ -1092,6 +1133,7 @@
 
             // 次のカードへ
             function nextCard(memorized) {
+                playSE('tap');
                 const k = studySet[studyIndex];
 
                 if (memorized) {
@@ -1158,6 +1200,7 @@
 
                 if (selected === correct) {
                     // 正解！
+                    playSE('good');
                     btn.classList.add('correct');
                     feedback.textContent = '🎉 せいかい！';
                     feedback.style.display = 'block';
@@ -1178,6 +1221,7 @@
                     }, 1200);
                 } else {
                     // 不正解
+                    playSE('miss');
                     btn.classList.add('wrong');
                     // 正解を表示
                     allBtns.forEach(b => {
@@ -1214,6 +1258,7 @@
             function showResult() {
                 showScreen('result-screen');
                 const newCount = newlyMastered.length;
+                playSE(newCount > 0 ? 'fanfare' : 'clear');
                 document.getElementById('result-new-count').textContent = newCount + ' じ';
 
                 // ポイントボタンのリセット
@@ -1238,6 +1283,7 @@
 
             // ポイント獲得
             function getPoints() {
+                playSE('tap');
                 const btn = document.getElementById('result-point-btn');
                 btn.disabled = true;
                 btn.textContent = 'もらいました！';
@@ -1254,6 +1300,7 @@
 
             // === 図鑑画面 ===
             function showZukan() {
+                playSE('tap');
                 showScreen('zukan-screen');
                 const mastered = getMasteredList(selectedGrade);
                 const total = currentKanjiData.length;
@@ -1282,6 +1329,7 @@
 
             // 図鑑の詳細表示
             function showZukanDetail(k) {
+                playSE('tap');
                 document.getElementById('modal-kanji').textContent = k.kanji;
                 document.getElementById('modal-reading').textContent = k.readings.join(' / ');
                 document.getElementById('modal-meaning').textContent = k.meaning;
@@ -1290,6 +1338,7 @@
             }
 
             function closeZukanModal(event) {
+                playSE('tap');
                 document.getElementById('zukan-modal').classList.remove('show');
             }
 
@@ -1306,6 +1355,7 @@
 
             // スタート画面に戻る
             function backToStart() {
+                playSE('tap');
                 showScreen('start-screen');
                 if (selectedGrade) {
                     updateProgressDisplay();

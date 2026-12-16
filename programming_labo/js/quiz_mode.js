@@ -55,6 +55,8 @@
         cancelClearCelebrationTimer();
         quizStartedAt = performance.now();
         if (!window.ProgramLaboMain.openLab()) return;
+        window.ProgramLaboMain.unlockSE?.();
+        window.ProgramLaboMain.playSE?.("tap");
         window.ProgramLaboMain.setModeLabel("クイズ");
         window.ProgramLaboMain.setObjectsFromData(quiz.initialObjects);
         els.quizPanel.classList.remove("hidden");
@@ -99,6 +101,7 @@
     }
 
     function toggleQuizNav() {
+        window.ProgramLaboMain.playSE?.("tap");
         const willOpen = els.quizNav.classList.contains("hidden");
         els.quizNav.classList.toggle("hidden", !willOpen);
         els.quizMenuBtn.setAttribute("aria-expanded", String(willOpen));
@@ -112,6 +115,7 @@
     }
 
     function exitQuizMode() {
+        window.ProgramLaboMain.playSE?.("tap");
         currentQuiz = null;
         cleared = false;
         cancelClearRewardTimer();
@@ -126,6 +130,7 @@
         if (!currentQuiz || cleared) return;
         if (isQuizCleared(currentQuiz)) {
             cleared = true;
+            window.ProgramLaboMain.playSE?.("clear");
             els.quizResult.textContent = "クリア！花丸が出たよ。";
             if (currentQuiz.clearMessage) {
                 els.quizResult.textContent = currentQuiz.clearMessage;
@@ -211,6 +216,7 @@
         }
         void els.clearCelebration.offsetWidth;
         els.clearCelebration.classList.add("active");
+        window.ProgramLaboMain.playSE?.("fanfare");
         setTimeout(() => {
             els.clearCelebration.classList.remove("active");
             els.clearCelebration.querySelectorAll(".confetti-piece").forEach((piece) => piece.remove());

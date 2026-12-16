@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>CHIN-CHIRO | ぱぱんべガス</title>
     <script src="../ranking.js"></script>
+    <script src="../sound.js"></script>
     <style>
         /* ▼▼▼ ぱぱんべガス共通デザイン（ここから元のコード） ▼▼▼ */
         body {
@@ -201,9 +202,27 @@
         }
         .user-btn:hover { background: #ffd700; color: #000; }
 
+        /* 効果音オン・オフボタン（ユーザー選択オーバーレイより前面に表示） */
+        .sound-toggle-btn {
+            position: fixed;
+            top: 10px;
+            right: 10px;
+            z-index: 10010;
+            background: rgba(20, 0, 40, 0.85);
+            color: #ffd700;
+            border: 2px solid #ffd700;
+            border-radius: 999px;
+            padding: 6px 12px;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+            font-family: inherit;
+        }
+
     </style>
 </head>
 <body>
+<button type="button" id="sound-toggle-btn" class="sound-toggle-btn" aria-label="効果音のオン・オフ"></button>
 
 <div id="user-overlay">
     <div class="user-list-container">
@@ -337,17 +356,25 @@
     let playerHand = null;
     let enemyHand = null;
 
-    function openRules() { document.getElementById('rule-modal').style.display = 'flex'; }
+    // 共通効果音再生ヘルパー
+    function playSE(name) { if (window.PapanSE) window.PapanSE.play(name); }
+    function unlockSE() { if (window.PapanSE) window.PapanSE.unlock(); }
+
+    function openRules() { playSE('tap'); document.getElementById('rule-modal').style.display = 'flex'; }
+    function closeRules() { playSE('tap'); document.getElementById('rule-modal').style.display = 'none'; }
     function closeRules() { document.getElementById('rule-modal').style.display = 'none'; }
 
     // --- ★追加：ユーザー決定後の処理 ---
     function selectUser(name) {
+        unlockSE();
+        playSE('tap');
         document.getElementById('user-select').value = name;
         document.getElementById('user-overlay').style.display = 'none';
         updateInfo();
     }
 
     window.onload = function() {
+        if (window.PapanSE) window.PapanSE.bindButton(document.getElementById('sound-toggle-btn'));
         const users = getUserNames();
         const select = document.getElementById('user-select');
         const list = document.getElementById('user-list'); // ★追加
@@ -383,14 +410,18 @@
         const currentDonguri = getUserDonguri(userName);
 
         if (!userName || isNaN(currentBet) || currentBet <= 0) {
+            playSE('miss');
             alert("賭けるどんぐりを入力しろ...");
             return;
         }
         if (currentBet > currentDonguri) {
+            playSE('miss');
             alert("どんぐりが足りないようだ...");
             return;
         }
         
+        unlockSE();
+        playSE('tap');
         gameState = 'player_roll';
         rollCount = MAX_ROLLS;
         playerHand = null;
@@ -417,6 +448,7 @@
 
         const dices = [document.getElementById('dice1'), document.getElementById('dice2'), document.getElementById('dice3')];
         dices.forEach(d => d.classList.add('rolling'));
+        playSE('bounce');
         
         await new Promise(r => setTimeout(r, 800));
 
@@ -436,11 +468,14 @@
         updateRollCount();
 
         if (hand.type !== 'menashi' || rollCount === 0) {
+            if (hand.type !== 'menashi') playSE('pickup');
+            else playSE('tap');
             playerHand = hand;
             document.getElementById('yaku-display').innerText = hand.name;
             document.getElementById('res-you').innerText = hand.name;
             setTimeout(startEnemyTurn, 1500);
         } else {
+            playSE('tap');
             document.getElementById('yaku-display').innerText = "目なし...";
             btn.disabled = false;
             btn.innerText = "もう一回！";
@@ -465,6 +500,7 @@
         while (enRolls > 0) {
             const dices = [document.getElementById('dice1'), document.getElementById('dice2'), document.getElementById('dice3')];
             dices.forEach(d => d.classList.add('rolling'));
+        playSE('bounce');
             await new Promise(r => setTimeout(r, 800));
 
             const res = [
@@ -481,11 +517,14 @@
             enRolls--;
 
             if (hand.type !== 'menashi' || enRolls === 0) {
+                if (hand.type !== 'menashi') playSE('pickup');
+                else playSE('tap');
                 finalHand = hand;
                 document.getElementById('yaku-display').innerText = hand.name;
                 document.getElementById('res-enemy').innerText = hand.name;
                 break;
             }
+            playSE('tap');
             document.getElementById('yaku-display').innerText = "目なし...";
             await new Promise(r => setTimeout(r, 1000));
         }
@@ -513,6 +552,8 @@
             addDonguri(userName, winAmount);
             
             msg.innerHTML = `YOU WIN !! (+${winAmount}<img src="../images/icons/donguri.webp" class="donguri-icon" alt="どんぐり">)`;
+            if (multiplier >= 3) playSE('fanfare');
+            else playSE('clear');
             msg.style.color = "#00e676";
         } else if (myStr < enStr) {
             let multiplier = enemyHand.payout;
@@ -525,9 +566,11 @@
             spendDonguri(userName, actualLoss);
 
             msg.innerHTML = `YOU LOSE ... (-${actualLoss}<img src="../images/icons/donguri.webp" class="donguri-icon" alt="どんぐり">)`;
+            playSE('gameover');
             msg.style.color = "#ff1744";
         } else {
             msg.innerText = "DRAW (返金)";
+            playSE('tap');
             msg.style.color = "#aaa";
         }
 
@@ -536,6 +579,7 @@
     }
 
     function resetGame() {
+        playSE('tap');
         document.getElementById('bet-phase').style.display = 'block';
         document.getElementById('roll-phase').style.display = 'none';
         document.getElementById('next-phase').style.display = 'none';

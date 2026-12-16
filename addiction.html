@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>依存症（いぞんしょう）あるなしクイズ</title>
     <script src="ranking.js"></script>
+    <script src="sound.js"></script>
     <style>
         body {
             font-family: "UD Digital Kyokasho-tai-R", sans-serif;
@@ -262,12 +263,33 @@
             margin: 0 20px;
             text-align: center;
         }
+        .quit-btn { right: 58px; }
+        .sound-btn {
+            position: absolute;
+            top: 8px;
+            right: 10px;
+            z-index: 120;
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            border: 2px solid #8e24aa;
+            background: rgba(255,255,255,0.92);
+            color: #4a148c;
+            font-size: 18px;
+            line-height: 1;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.16);
+        }
     </style>
 </head>
 
 <body>
 
     <div id="game-container">
+        <button id="sound-toggle-btn" class="sound-btn" type="button" aria-label="おとのきりかえ">🔊</button>
         <div class="hud" id="hud" style="display:none;">もんだい: <span id="q-num">1</span> / 10</div>
         <a href="index.html" class="quit-btn">🏠 やめる</a>
 
@@ -380,6 +402,11 @@
     <script>
         document.addEventListener('gesturestart', e => e.preventDefault());
         document.addEventListener('dblclick', e => e.preventDefault(), { passive: false });
+
+        // 効果音ヘルパー
+        function unlockSE() { if (window.PapanSE) window.PapanSE.unlock(); }
+        function playSE(name, opts) { if (window.PapanSE) window.PapanSE.play(name, opts); }
+        if (window.PapanSE) window.PapanSE.bindButton('sound-toggle-btn');
 
         // ▼▼▼ 問題データ ▼▼▼
         const ALL_QUESTIONS = [
@@ -496,6 +523,8 @@
 
         // スライド切り替え
         function showSlide(num) {
+            unlockSE();
+            playSE('tap');
             // 全スライド非表示
             for (let i = 1; i <= 4; i++) {
                 const s = document.getElementById('slide-' + i);
@@ -514,6 +543,8 @@
         }
 
         function startGame() {
+            unlockSE();
+            playSE('tap');
             document.getElementById('start-screen').style.display = 'none';
             document.getElementById('hud').style.display = 'block';
             document.getElementById('answer-area').style.visibility = 'visible';
@@ -545,6 +576,7 @@
             const expText = document.getElementById('explanation-text');
 
             if (isCorrect) {
+                playSE('good');
                 score++;
                 mark.innerText = "⭕";
                 mark.className = "result-mark correct";
@@ -552,6 +584,7 @@
                 msg.style.color = "#ff5252";
                 document.getElementById('prof-img').style.transform = "translateY(-10px) scale(1.1)";
             } else {
+                playSE('miss');
                 mark.innerText = "❌";
                 mark.className = "result-mark wrong";
                 msg.innerText = "ざんねん！";
@@ -568,6 +601,7 @@
             currentIndex++;
 
             if (currentIndex < currentQuestions.length) {
+                playSE('tap');
                 showQuestion();
             } else {
                 showResult();
@@ -576,6 +610,7 @@
 
         function showResult() {
             document.getElementById('result-screen').style.display = 'flex';
+            playSE(score >= 7 ? 'fanfare' : 'clear');
             document.getElementById('score-display').innerText = score;
             document.getElementById('hud').style.display = 'none';
             document.getElementById('answer-area').style.visibility = 'hidden';
@@ -590,6 +625,7 @@
         }
 
         function getReward() {
+            playSE('tap');
             const btn = document.getElementById('reward-btn');
             btn.disabled = true;
             btn.style.background = '#ccc';

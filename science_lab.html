@@ -7,6 +7,7 @@
     <meta name="description" content="ヒー先生のふしぎ研究所で、みぢかな理科のステージにちょうせんしよう。">
     <title>ヒー先生のふしぎ研究所 | ぱぱん式</title>
     <script src="ranking.js"></script>
+    <script src="sound.js"></script>
     <style>
         *, *::before, *::after {
             box-sizing: border-box;
@@ -940,11 +941,32 @@
                 padding: 14px;
             }
         }
+        #lab-header { padding-right: 58px; }
+        .sound-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            z-index: 80;
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            border: 2px solid rgba(255,255,255,0.75);
+            background: rgba(255,255,255,0.22);
+            color: #fff;
+            font-size: 18px;
+            line-height: 1;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.18);
+        }
     </style>
 </head>
 
 <body>
     <div id="lab-container">
+        <button id="sound-toggle-btn" class="sound-btn" type="button" aria-label="おとのきりかえ">🔊</button>
         <div id="lab-header">
             <div class="header-main">
                 <span style="font-size:1.8rem;">🧪</span>
@@ -1091,6 +1113,11 @@
     </div>
 
     <script>
+        // 効果音ヘルパー
+        function unlockSE() { if (window.PapanSE) window.PapanSE.unlock(); }
+        function playSE(name, opts) { if (window.PapanSE) window.PapanSE.play(name, opts); }
+        if (window.PapanSE) window.PapanSE.bindButton('sound-toggle-btn');
+
         const GAME_ID = 'science_lab';
         const REWARD_POINTS = 50;
         const QUESTIONS_PER_STAGE = 5;
@@ -1385,6 +1412,8 @@
         }
 
         function selectArea(areaIndex) {
+            unlockSE();
+            playSE('tap');
             state.currentAreaIndex = areaIndex;
             state.currentStageIndex = 0;
             state.currentQuestionIndex = 0;
@@ -1419,6 +1448,8 @@
         }
 
         function startStage() {
+            unlockSE();
+            playSE('tap');
             state.currentQuestionIndex = 0;
             state.stageQuestions = pickRandomQuestions(getCurrentStage().questionPool, QUESTIONS_PER_STAGE);
             state.currentDragChoiceId = null;
@@ -1719,6 +1750,7 @@
 
             if (!isCorrect) {
                 state.answeringLocked = true;
+                playSE('miss');
                 showFeedback('wrong', '✖');
                 setTimeout(() => {
                     hideFeedback();
@@ -1728,6 +1760,7 @@
             }
 
             state.answeringLocked = true;
+            playSE(state.currentQuestionIndex === state.stageQuestions.length - 1 ? 'clear' : 'good');
             showFeedback('correct', '○');
             setTimeout(() => {
                 hideFeedback();
@@ -1754,6 +1787,7 @@
             state.answeringLocked = false;
             finishMessage.textContent = `${getCurrentArea().title} エリアを ぜんぶ クリアしたよ。`;
             setProgress(4);
+            playSE('fanfare');
             showScene('finish');
         }
 
@@ -1763,6 +1797,7 @@
                 return;
             }
 
+            playSE('tap');
             showPointGetDialog(REWARD_POINTS, GAME_ID, (userName) => {
                 if (!userName) return;
                 state.rewardClaimed = true;
@@ -1773,6 +1808,7 @@
         }
 
         function resetRun() {
+            playSE('tap');
             state.currentAreaIndex = null;
             state.currentStageIndex = 0;
             state.currentQuestionIndex = 0;
@@ -1786,12 +1822,14 @@
         }
 
         document.getElementById('to-area-select-btn').addEventListener('click', () => {
+            unlockSE();
+            playSE('tap');
             renderAreaList();
             setProgress(0);
             showScene('area');
         });
-        document.getElementById('back-title-btn').addEventListener('click', () => showScene('title'));
-        document.getElementById('back-area-btn').addEventListener('click', () => showScene('area'));
+        document.getElementById('back-title-btn').addEventListener('click', () => { playSE('tap'); showScene('title'); });
+        document.getElementById('back-area-btn').addEventListener('click', () => { playSE('tap'); showScene('area'); });
         document.getElementById('start-stage-btn').addEventListener('click', startStage);
         document.getElementById('restart-btn').addEventListener('click', resetRun);
         rewardButton.addEventListener('click', claimReward);

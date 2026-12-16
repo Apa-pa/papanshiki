@@ -6,6 +6,7 @@
     <title>バレーボール ラリーチャレンジ</title>
     <!-- ranking.js を読み込む -->
     <script src="ranking.js"></script>
+    <script src="sound.js"></script>
     <style>
         /* 基本スタイル・色縛り */
         :root {
@@ -165,9 +166,28 @@
             justify-content: center;
             margin-top: 10px;
         }
+
+        /* 効果音オン・オフボタン */
+        .sound-toggle-btn {
+            position: fixed;
+            top: 10px;
+            right: 10px;
+            z-index: 10000;
+            background: rgba(255, 255, 255, 0.92);
+            color: #6a1b9a;
+            border: 2px solid #ce93d8;
+            border-radius: 999px;
+            padding: 6px 12px;
+            font-size: 13px;
+            font-weight: bold;
+            font-family: inherit;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+        }
     </style>
 </head>
 <body>
+    <button type="button" id="sound-toggle-btn" class="sound-toggle-btn" aria-label="効果音のオン・オフ"></button>
     <!-- ルール説明オーバーレイ -->
     <div id="rule-overlay">
         <h2>消えるバレーボール！</h2>
@@ -238,6 +258,7 @@
         // SE（効果音）
         const hitSe = new Audio('se/peta.mp3');
         function playHitSound() {
+            if (window.PapanSE && !window.PapanSE.isEnabled()) return;
             hitSe.currentTime = 0;
             hitSe.play().catch(e => console.log('SE play error:', e)); 
         }
@@ -255,10 +276,12 @@
         pippiImg.src = 'images/characters/pippi_right.webp';
 
         function init() {
+            if (window.PapanSE) window.PapanSE.bindButton(document.getElementById('sound-toggle-btn'));
             bindEvents();
             draw();
             // オーバーレイの「あそぶ」ボタンで開始
             ruleStartBtn.addEventListener('click', () => {
+                if (window.PapanSE) { window.PapanSE.unlock(); window.PapanSE.play('tap'); }
                 document.getElementById('rule-overlay').style.display = 'none';
                 startGame();
             });
@@ -401,6 +424,7 @@
 
         function gameOver() {
             gameState = 'gameover';
+            if (window.PapanSE) window.PapanSE.play('gameover');
             ball.visible = true; 
             
             messageDiv.innerHTML = `ゲームオーバー！ 記録: ${rallyCount}回ラリ―！`;

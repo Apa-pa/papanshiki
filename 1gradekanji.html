@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>1ねんせい かんじクイズ</title>
     <script src="ranking.js"></script>
+    <script src="sound.js"></script>
     <style>
         /* --- デザイン設定 --- */
         body {
@@ -145,11 +146,31 @@
             #question-text { font-size: 24px; }
             .option-btn { font-size: 32px; padding: 10px 20px; }
         }
+        .sound-btn {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            z-index: 120;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 2px solid #81c784;
+            background: rgba(255,255,255,0.92);
+            color: #2e7d32;
+            font-size: 19px;
+            line-height: 1;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+        }
     </style>
 </head>
 <body>
 
     <div class="container">
+        <button id="sound-toggle-btn" class="sound-btn" type="button" aria-label="おとのきりかえ">🔊</button>
         <a href="index.html" class="home-btn">← もどる</a>
 
         <div id="quiz-screen">
@@ -167,7 +188,7 @@
             <h2>おしまい！</h2>
             <p class="score-text" id="result-msg">よくがんばったね！</p>
             <button class="btn" style="background: #ff9800;" 
-            onclick="this.disabled=true; this.innerText='もらいました'; this.style.background='#ccc'; if(typeof showPointGetDialog==='function'){showPointGetDialog(30)}else{alert('ranking.jsを更新してね')}">
+            onclick="playSE('tap'); this.disabled=true; this.innerText='もらいました'; this.style.background='#ccc'; if(typeof showPointGetDialog==='function'){showPointGetDialog(30)}else{alert('ranking.jsを更新してね')}">
             🎁 ポイントをもらう
             </button>
             <button class="restart-btn" onclick="location.reload()">もういちど やる</button>
@@ -179,6 +200,11 @@
     <script>
         // --- 1. 問題データ（ここを増やすとランダムの幅が広がります） ---
         // q: 問題文（__の部分が穴埋め）, a: 正解, dummy: 間違いの選択肢
+        // 効果音ヘルパー
+        function unlockSE() { if (window.PapanSE) window.PapanSE.unlock(); }
+        function playSE(name, opts) { if (window.PapanSE) window.PapanSE.play(name, opts); }
+        if (window.PapanSE) window.PapanSE.bindButton('sound-toggle-btn');
+
         const allQuestions = [
             // --- 自然・天気 ---
     { q: "あさに<span class='blank'>__</span> が のぼる。", a: "日", dummy: ["白", "目"] },
@@ -286,10 +312,12 @@
 
         // --- 5. 正誤判定 ---
         function checkAnswer(selected, correct) {
+            unlockSE();
             const feedback = document.getElementById('feedback');
             
             if (selected === correct) {
                 // 正解の処理
+                playSE('good');
                 feedback.textContent = "◎";
                 feedback.className = "feedback correct-mark";
                 feedback.style.display = "block";
@@ -305,6 +333,7 @@
 
             } else {
                 // 不正解の処理
+                playSE('miss');
                 feedback.textContent = "×";
                 feedback.className = "feedback wrong-mark";
                 feedback.style.display = "block";
@@ -334,6 +363,7 @@
         function showResult() {
             document.getElementById('quiz-screen').style.display = 'none';
             document.getElementById('end-screen').style.display = 'block';
+            playSE('fanfare');
         }
 
         // --- ユーティリティ: 配列シャッフル ---

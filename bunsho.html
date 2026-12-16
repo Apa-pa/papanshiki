@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>バラバラぶんしょうパズル</title>
     <script src="ranking.js"></script>
+    <script src="sound.js"></script>
     <style>
         body {
             font-family: "UD Digital Kyokasho-tai-R", "Hiragino Kaku Gothic ProN", sans-serif;
@@ -139,11 +140,33 @@
             margin: 10px; font-weight: bold; cursor: pointer;
         }
 
+        #game-container { position: relative; }
+        h1 { padding: 0 38px; }
+        .sound-btn {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            z-index: 120;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 2px solid #f48fb1;
+            background: rgba(255,255,255,0.92);
+            color: #e91e63;
+            font-size: 19px;
+            line-height: 1;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+        }
     </style>
 </head>
 <body>
 
 <div id="game-container">
+    <button id="sound-toggle-btn" class="sound-btn" type="button" aria-label="おとのきりかえ">🔊</button>
 
     <div id="home-screen" class="screen active">
         <h1>バラバラぶんしょう</h1>
@@ -156,7 +179,7 @@
     </div>
 
     <div id="game-screen" class="screen">
-        <div style="text-align: right; color:#888; font-size:14px;">
+        <div style="text-align: right; color:#888; font-size:14px; padding-right:48px;">
             もんだい <span id="q-count">1</span> / 5
         </div>
         
@@ -186,7 +209,7 @@
         <div style="font-size: 80px; margin: 20px;">💮</div>
         <p>すごい！ こくごマスターだね！</p>
         <button class="btn" style="background: #ff9800;"
-            onclick="this.disabled=true; this.innerText='もらいました'; this.style.background='#ccc'; if(typeof showPointGetDialog==='function'){showPointGetDialog(30)}else{alert('ranking.jsを更新してね')}">
+            onclick="playSE('tap'); this.disabled=true; this.innerText='もらいました'; this.style.background='#ccc'; if(typeof showPointGetDialog==='function'){showPointGetDialog(30)}else{alert('ranking.jsを更新してね')}">
             🎁 ポイントをもらう
         </button>
         <button class="start-btn" onclick="startGame()">もういっかい</button>
@@ -199,6 +222,11 @@
 <script>
     // 問題データ（すべてひらがな）
     // 30問以上に増やしました
+    // 効果音ヘルパー
+    function unlockSE() { if (window.PapanSE) window.PapanSE.unlock(); }
+    function playSE(name, opts) { if (window.PapanSE) window.PapanSE.play(name, opts); }
+    if (window.PapanSE) window.PapanSE.bindButton('sound-toggle-btn');
+
     const problems = [
         ["ねこ", "が", "さかな", "を", "たべた"],
         ["わたし", "は", "りんご", "が", "すき"],
@@ -251,6 +279,8 @@
     }
 
     function startGame() {
+        unlockSE();
+        playSE('tap');
         currentProblemIndex = 0;
         
         // 全問題からランダムに5問選ぶ
@@ -264,6 +294,7 @@
     function loadProblem() {
         // 全問終了チェック
         if(currentProblemIndex >= totalQuestions) {
+            playSE('fanfare');
             changeScreen('clear-screen');
             return;
         }
@@ -340,13 +371,15 @@
     function selectWord(item) {
         if(document.getElementById('next-area').style.display === 'block') return;
         userAns.push(item);
+        playSE('hit', { combo: Math.min(userAns.length - 1, 5) });
         renderArea();
     }
 
     // 言葉を戻す（上から下へ）
     function returnWord(index) {
         if(document.getElementById('next-area').style.display === 'block') return;
-        userAns.splice(index, 1); 
+        userAns.splice(index, 1);
+        playSE('tap'); 
         renderArea();
     }
 
@@ -363,6 +396,7 @@
         }
 
         if (isCorrect) {
+            playSE('clear');
             msg.textContent = "⭕ だいせいかい！";
             msg.style.color = "#e91e63";
             document.getElementById('answer-area').classList.add('correct-anim');
@@ -371,6 +405,7 @@
             document.getElementById('next-area').style.display = 'block';
             document.getElementById('quit-btn').style.display = 'none'; 
         } else {
+            playSE('miss');
             msg.textContent = "❌ あれれ？ ちょっとちがうかも";
             msg.style.color = "#555";
         }
@@ -379,6 +414,7 @@
     function nextProblem() {
         document.getElementById('answer-area').classList.remove('correct-anim');
         currentProblemIndex++;
+        if (currentProblemIndex < totalQuestions) playSE('tap');
         loadProblem();
     }
 

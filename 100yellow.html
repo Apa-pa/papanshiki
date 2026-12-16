@@ -4,6 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <title>五色百人一首クイズ - 黄色（きいろ）</title>
+    <script src="sound.js"></script>
     <style>
         body {
             font-family: 'Helvetica Neue', Arial, sans-serif;
@@ -97,10 +98,36 @@
             cursor: pointer;
             display: none;
         }
+
+        /* 効果音トグルボタン */
+        .sound-toggle-btn {
+            position: fixed;
+            top: 12px;
+            right: 12px;
+            z-index: 200;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            border: 2px solid rgba(0, 0, 0, 0.12);
+            background: rgba(255, 255, 255, 0.92);
+            font-size: 1.25rem;
+            cursor: pointer;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.15);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+            line-height: 1;
+            transition: transform 0.15s;
+        }
+        .sound-toggle-btn:active {
+            transform: scale(0.92);
+        }
     </style>
 </head>
 
 <body>
+    <button id="sound-toggle-btn" class="sound-toggle-btn" type="button" aria-label="効果音の切り替え">🔊</button>
 
     <div id="quiz-card">
         <h1>五色百人一首クイズ【きいろ】</h1>
@@ -126,6 +153,13 @@
     </div>
 
     <script>
+        // 共通効果音ヘルパーとボタン初期化
+        function unlockSE() { if (window.PapanSE) window.PapanSE.unlock(); }
+        function playSE(name, opts) { if (window.PapanSE) window.PapanSE.play(name, opts); }
+        if (window.PapanSE) {
+            window.PapanSE.bindButton(document.getElementById('sound-toggle-btn'));
+        }
+
         // CSVから抽出した「だいだい色」の厳密な20首データ
         const allData = [
             { no: 2, u: "はるすぎて なつきにけらし しろたえの", l: "ころもほすちょー あまのかぐやま" },
@@ -192,14 +226,17 @@
         }
 
         function checkAnswer(selected, correct, questionObj) {
+            unlockSE();
             const resultArea = document.getElementById("result-area");
             const btns = document.getElementsByClassName("option-btn");
             for (let btn of btns) btn.disabled = true;
 
             if (selected === correct) {
+                playSE('good');
                 resultArea.innerHTML = "<span class='correct'>正解！</span>";
                 if (!isReviewMode) score++;
             } else {
+                playSE('miss');
                 resultArea.innerHTML = `<span class='incorrect'>残念！正解は：<br>${correct}</span>`;
                 // 間違えた問題をリストに追加（重複しないように）
                 if (!wrongQuestions.includes(questionObj)) {
@@ -210,6 +247,7 @@
         }
 
         function nextQuestion() {
+            playSE('tap');
             currentIndex++;
             if (currentIndex < currentQuestions.length) {
                 showQuestion();
@@ -220,6 +258,7 @@
 
         function finishQuiz() {
             if (wrongQuestions.length > 0) {
+                playSE('clear');
                 if (confirm(`終了！スコア: ${score}/10\n間違えた ${wrongQuestions.length} 問を復習しますか？`)) {
                     startReview();
                 } else {
@@ -228,6 +267,7 @@
             } else {
                 // alert(`全問正解です！おめでとうございます！`);
                 // initQuiz();
+                playSE('fanfare');
                 showPointGetDialog(50, () => { location.href = '100home.html'; });
             }
         }

@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>えのぐクリエーター　ぱぱん式</title>
     <script src="ranking.js"></script>
+    <script src="sound.js"></script>
     <style>
         * {
             box-sizing: border-box;
@@ -500,11 +501,32 @@
             opacity: 0;
             transition: opacity 0.15s;
         }
+        #ui-header { padding-right: 54px; }
+        .sound-btn {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            z-index: 60;
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            border: 2px solid rgba(255,255,255,0.75);
+            background: rgba(255,255,255,0.2);
+            color: #fff;
+            font-size: 18px;
+            line-height: 1;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.22);
+        }
     </style>
 </head>
 
 <body>
     <div id="app">
+        <button id="sound-toggle-btn" class="sound-btn" type="button" aria-label="おとのきりかえ">🔊</button>
         <!-- ヘッダー -->
         <div id="ui-header">
             <div class="header-item">🎨 スコア: <span id="score-display">0</span></div>
@@ -597,6 +619,11 @@
         document.addEventListener('gesturestart', e => e.preventDefault());
         document.addEventListener('dblclick', e => e.preventDefault(), { passive: false });
 
+        // 効果音ヘルパー
+        function unlockSE() { if (window.PapanSE) window.PapanSE.unlock(); }
+        function playSE(name, opts) { if (window.PapanSE) window.PapanSE.play(name, opts); }
+        if (window.PapanSE) window.PapanSE.bindButton('sound-toggle-btn');
+
         // ===== 12色の定義 =====
         const COLOR_DEFS = {
             // 基本色（1色）
@@ -659,11 +686,13 @@
             if (colorStack.length >= 3) return;
 
             colorStack.push(color);
+            playSE('tap');
             updateStackUI();
             checkAutoShoot();
         }
 
         function resetStack() {
+            if (isPlaying && colorStack.length > 0) playSE('tap');
             if (!isPlaying) return;
             colorStack = [];
             updateStackUI();
@@ -740,6 +769,7 @@
 
         // ===== 発射アニメーション =====
         function shootAt(target, colorDef) {
+            playSE('shot');
             // 発射台の位置を取得
             const launcherRect = document.getElementById('launcher').getBoundingClientRect();
             const fieldRect = gameField.getBoundingClientRect();
@@ -811,6 +841,7 @@
             // スコア加算
             score += 10;
             comboCount++;
+            playSE('hit', { combo: Math.min(comboCount - 1, 5) });
             document.getElementById('score-display').textContent = score;
 
             // 速度更新
@@ -946,6 +977,8 @@
 
         // ===== ゲーム開始 =====
         function startGame() {
+            unlockSE();
+            playSE('tap');
             document.getElementById('start-screen').style.display = 'none';
             document.getElementById('gameover-screen').style.display = 'none';
 
@@ -980,6 +1013,7 @@
 
         // ===== ゲームオーバー =====
         function gameOver() {
+            playSE('gameover');
             isPlaying = false;
             if (spawnTimer) clearTimeout(spawnTimer);
             if (animId) cancelAnimationFrame(animId);

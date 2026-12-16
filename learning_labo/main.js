@@ -1,4 +1,8 @@
 (function () {
+    // 共通効果音ヘルパー
+    function unlockSE() { if (window.PapanSE) window.PapanSE.unlock(); }
+    function playSE(name, opts) { if (window.PapanSE) window.PapanSE.play(name, opts); }
+
     const RECORD_KEY = "papan_learning_labo_records_v1";
     const LAST_USER_KEY = "papan_learning_labo_last_user";
 
@@ -179,6 +183,10 @@
     }
 
     function selectUser(userName, moveNext = true) {
+        if (moveNext) {
+            unlockSE();
+            playSE('tap');
+        }
         state.userName = userName;
         localStorage.setItem(LAST_USER_KEY, userName);
         $("selected-user-label").textContent = userName;
@@ -216,6 +224,8 @@
 
         $("subject-list").querySelectorAll(".subject-card").forEach((button) => {
             button.addEventListener("click", () => {
+                unlockSE();
+                playSE('tap');
                 state.subject = window.LearningLaboCategories.find((item) => item.id === button.dataset.subject);
                 renderCategories();
                 showPanel("category");
@@ -263,6 +273,8 @@
             return;
         }
 
+        unlockSE();
+        playSE('tap');
         state.subject = found.subject;
         state.category = found.category;
         state.questions = test.createQuestions(found.category.questionCount).slice(0, found.category.questionCount);
@@ -431,6 +443,7 @@
         if (state.answerLocked) return;
         const maze = question.programming;
         if (state.programmingInput.length >= question.answer.length) return;
+        playSE('tap');
         state.programmingInput.push(command);
         if (maze.type === "maze_follow") moveProgrammingRobot(question, command);
         updateProgrammingMaze(question);
@@ -453,10 +466,13 @@
         updateProgrammingMaze(question);
         if (state.programmingInput.length === question.answer.length) {
             submitProgrammingMaze(question);
+        } else {
+            playSE('tap');
         }
     }
 
     function flashWrongCell(button) {
+        playSE('miss');
         button.classList.add("wrong");
         setTimeout(() => {
             button.classList.remove("wrong");
@@ -632,11 +648,13 @@
         const index = parseInt(button.dataset.orderIndex, 10);
         const existingIndex = state.programmingOrder.findIndex((item) => item.index === index);
         if (existingIndex >= 0) {
+            playSE('tap');
             state.programmingOrder.splice(existingIndex, 1);
             refreshProgrammingOrder(question);
             return;
         }
         if (state.programmingOrder.length >= question.programming.items.length) return;
+        playSE('tap');
         state.programmingOrder.push({
             index,
             label: button.textContent.trim()
@@ -674,11 +692,13 @@
         if (state.answerLocked) return;
         if (button.classList.contains("matched")) return;
         if (button.classList.contains("selected")) {
+            playSE('tap');
             button.classList.remove("selected");
             state.matchSelection = state.matchSelection.filter((item) => item !== button);
             return;
         }
         if (state.matchSelection.length >= 2) return;
+        playSE('tap');
         button.classList.add("selected");
         state.matchSelection.push(button);
         if (state.matchSelection.length === 2) {
@@ -701,10 +721,13 @@
             const matchedCount = $("choices").querySelectorAll(".kana-match-button.matched").length;
             if (matchedCount === question.matchItems.length) {
                 answerQuestion(state.matchMistakes === 0 ? String(question.answer) : "__wrong_match__", selectedButtons);
+            } else {
+                playSE('pickup');
             }
             return;
         }
 
+        playSE('miss');
         state.matchMistakes += 1;
         selectedButtons.forEach((button) => {
             button.classList.add("wrong");
@@ -741,8 +764,11 @@
             if (state.sequenceProgress === question.sequenceItems.length) {
                 const selectedButtons = Array.from($("choices").querySelectorAll(".kana-match-button"));
                 answerQuestion(state.sequenceMistakes === 0 ? String(question.answer) : "__wrong_sequence__", selectedButtons);
+            } else {
+                playSE('pickup');
             }
         } else {
+            playSE('miss');
             state.sequenceMistakes += 1;
             button.classList.add("wrong");
             setTimeout(() => {
@@ -903,12 +929,14 @@
         if (state.answerLocked) return;
         if (button.dataset.key) {
             if (state.numericInput.length >= 3) return;
+            playSE('tap');
             if (state.numericInput === "0") state.numericInput = "";
             state.numericInput += button.dataset.key;
             updateNumberDisplay();
             return;
         }
         if (button.dataset.action === "backspace") {
+            playSE('tap');
             state.numericInput = state.numericInput.slice(0, -1);
             updateNumberDisplay();
             return;
@@ -922,11 +950,13 @@
         if (state.answerLocked) return;
         const { activePart } = state.clockInput;
         if (button.dataset.key) {
+            playSE('tap');
             appendClockDigit(button.dataset.key);
             updateClockDisplay();
             return;
         }
         if (button.dataset.action === "backspace") {
+            playSE('tap');
             const currentValue = state.clockInput[activePart];
             if (currentValue) {
                 state.clockInput[activePart] = currentValue.slice(0, -1);
@@ -946,11 +976,13 @@
         if (state.answerLocked) return;
         const { activePart } = state.lengthInput;
         if (button.dataset.key) {
+            playSE('tap');
             appendLengthDigit(button.dataset.key);
             updateLengthDisplay();
             return;
         }
         if (button.dataset.action === "backspace") {
+            playSE('tap');
             const currentValue = state.lengthInput[activePart];
             if (currentValue) {
                 state.lengthInput[activePart] = currentValue.slice(0, -1);
@@ -1056,6 +1088,7 @@
         const question = state.questions[state.currentIndex];
         const elapsed = (Date.now() - state.questionStartedAt) / 1000;
         const isCorrect = isAnswerCorrect(question, selected);
+        playSE(isCorrect ? 'good' : 'miss');
 
         state.answerTimes.push(elapsed);
         if (isCorrect) state.correctCount += 1;
@@ -1203,6 +1236,7 @@
         };
         $("progress-bar").style.width = "100%";
         renderResult();
+        playSE(mastery >= 70 ? 'fanfare' : 'clear');
         showPanel("result");
     }
 
@@ -1225,6 +1259,7 @@
 
     function saveResult() {
         if (!state.result || state.saved) return;
+        playSE('tap');
 
         const records = getRecords();
         if (!records[state.userName]) records[state.userName] = {};
@@ -1267,11 +1302,14 @@
     }
 
     function init() {
+        if (window.PapanSE) {
+            window.PapanSE.bindButton($("sound-toggle-btn"));
+        }
         $("new-user-form").addEventListener("submit", registerUser);
-        $("back-to-subjects").addEventListener("click", () => showPanel("subject"));
+        $("back-to-subjects").addEventListener("click", () => { playSE('tap'); showPanel("subject"); });
         $("quit-test").addEventListener("click", quitTest);
         $("save-result").addEventListener("click", saveResult);
-        $("back-to-categories").addEventListener("click", backToCategories);
+        $("back-to-categories").addEventListener("click", () => { playSE('tap'); backToCategories(); });
         document.addEventListener("keydown", handleKeyboard);
         renderUsers();
     }

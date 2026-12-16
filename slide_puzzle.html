@@ -7,6 +7,7 @@
     <meta name="description" content="ピースをスライドしてイラストを完成させよう！3×3のかんたんモードから5×5のむずかしいモードまで遊べる脳トレパズルゲーム。">
     <link rel="icon" type="image/png" sizes="32x32" href="202609favicon-32.png">
     <script src="ranking.js"></script>
+    <script src="sound.js"></script>
     <script src="sugoroku/mission.js"></script>
     <style>
         :root {
@@ -1117,7 +1118,7 @@
         class SoundEffects {
             constructor() {
                 this.ctx = null;
-                this.muted = false;
+                this.muted = window.PapanSE ? !window.PapanSE.isEnabled() : false;
             }
 
             init() {
@@ -2008,16 +2009,25 @@
 
                 // 数字ガイド切替
                 document.getElementById('btn-numbers').addEventListener('click', () => {
+                    if (window.PapanSE) window.PapanSE.play('tap');
                     this.showNumbers = !this.showNumbers;
                     document.getElementById('label-numbers').innerHTML = `<ruby>数字<rt>すうじ</rt></ruby>: ${this.showNumbers ? 'ON' : 'OFF'}`;
                     this.updateNumberBadges();
                 });
 
-                // 効果音ミュート切替
-                document.getElementById('btn-sound').addEventListener('click', () => {
-                    this.sound.muted = !this.sound.muted;
+                // 効果音ミュート切替（ポータル共通設定 papan_sound_v1 と同期）
+                const syncSoundIcon = () => {
                     document.getElementById('icon-sound-on').classList.toggle('hidden', this.sound.muted);
                     document.getElementById('icon-sound-off').classList.toggle('hidden', !this.sound.muted);
+                };
+                syncSoundIcon();
+                document.getElementById('btn-sound').addEventListener('click', () => {
+                    if (window.PapanSE) {
+                        this.sound.muted = !window.PapanSE.toggle();
+                    } else {
+                        this.sound.muted = !this.sound.muted;
+                    }
+                    syncSoundIcon();
                 });
 
                 // シャッフルボタン
@@ -2029,6 +2039,7 @@
                 // お手本プレビューボタン
                 const btnPeek = document.getElementById('btn-peek');
                 btnPeek.addEventListener('click', () => {
+                    if (window.PapanSE) window.PapanSE.play('tap');
                     this.peekOverlay.classList.toggle('active');
                 });
                 this.peekOverlay.addEventListener('click', () => {

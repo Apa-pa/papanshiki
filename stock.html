@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ぱぱん証券</title>
     <script src="ranking.js"></script>
+    <script src="sound.js"></script>
     <script src="sugoroku/mission.js"></script>
     <style>
         body {
@@ -561,11 +562,36 @@
 
         /* ▲▲▲ ここまで ▲▲▲ */
         /* ▲▲▲ ここまで ▲▲▲ */
+        /* 効果音トグルボタン */
+        .sound-toggle-btn {
+            position: fixed;
+            top: 12px;
+            right: 12px;
+            z-index: 1100;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            border: 2px solid rgba(0, 0, 0, 0.12);
+            background: rgba(255, 255, 255, 0.92);
+            font-size: 1.25rem;
+            cursor: pointer;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.15);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+            line-height: 1;
+            transition: transform 0.15s;
+        }
+        .sound-toggle-btn:active {
+            transform: scale(0.92);
+        }
     </style>
 </head>
 
 <body>
 
+    <button id="sound-toggle-btn" class="sound-toggle-btn" type="button" aria-label="効果音の切り替え">🔊</button>
     <div class="container">
         <div class="top-home-row">
             <a href="index.html" class="home-link" aria-label="ホームにもどる">もどる</a>
@@ -730,8 +756,11 @@
 
     <script>
         const STOCK_KEYS = ['motor', 'food', 'tech', 'nikkei', 'sp500', 'nasdaq', 'wheat', 'gold', 'oil'];
+        // 共通効果音ヘルパー
+        function unlockSE() { if (window.PapanSE) window.PapanSE.unlock(); }
+        function playSE(name, opts) { if (window.PapanSE) window.PapanSE.play(name, opts); }
 
-        window.onload = function () {
+        window.onload = function () { if (window.PapanSE) window.PapanSE.bindButton(document.getElementById('sound-toggle-btn'));
             const users = getUserNames();
             const select = document.getElementById('user-select');
             users.forEach(u => {
@@ -752,7 +781,7 @@
                     btn.style.fontSize = '18px';
                     btn.innerText = u;
                     btn.onclick = () => {
-                        document.getElementById('user-select').value = u;
+                        unlockSE(); playSE('tap'); document.getElementById('user-select').value = u;
                         closeUserSelectModal();
                         updateUI();
                     };
@@ -933,12 +962,12 @@
             }
         }
 
-        function closeUserSelectModal() {
+        function closeUserSelectModal() { unlockSE(); playSE('tap');
             document.getElementById('user-select-modal').style.display = 'none';
         }
 
         // タブ切り替え
-        function switchTab(tabId) {
+        function switchTab(tabId) { unlockSE(); playSE('tap');
             document.getElementById('tab-search').classList.remove('active');
             document.getElementById('tab-portfolio').classList.remove('active');
             document.getElementById('tab-dash').classList.remove('active');
@@ -956,7 +985,7 @@
         let currentModalType = ''; // 'buy' or 'sell'
         let currentModalAmount = 1;
 
-        function openTradeModal(stockId, type) {
+        function openTradeModal(stockId, type) { unlockSE(); playSE('tap');
             const userName = document.getElementById('user-select').value;
             if (!userName) return;
 
@@ -983,7 +1012,7 @@
             document.getElementById('trade-modal').style.display = 'flex';
         }
 
-        function updateModalAmount(change) {
+        function updateModalAmount(change) { if (change !== 0) playSE('tap');
             const userName = document.getElementById('user-select').value;
             const market = getMarketData();
             const price = market.prices[currentModalStock];
@@ -1033,9 +1062,7 @@
             }
         }
 
-        function closeTradeModal() {
-            document.getElementById('trade-modal').style.display = 'none';
-        }
+        function closeTradeModal() { playSE('tap'); document.getElementById('trade-modal').style.display = 'none'; }
 
         function confirmTrade() {
             const userName = document.getElementById('user-select').value;
@@ -1048,7 +1075,7 @@
                 success = sellStock(userName, currentModalStock, currentModalAmount);
             }
 
-            if (success) {
+            if (success) { playSE('good');
                 closeTradeModal();
                 updateUI();
                 // ミッション達成記録（株の売買）
@@ -1060,7 +1087,7 @@
                     alert(`${currentModalType === 'buy' ? 'かいました！' : 'うりました！'}`);
                 }, 100);
             } else {
-                alert("エラーが発生しました。");
+                playSE('miss'); alert("エラーが発生しました。");
             }
         }
 
@@ -1075,7 +1102,7 @@
         }
 
         // 説明ボックスの開閉
-        function toggleDesc() {
+        function toggleDesc() { unlockSE(); playSE('tap');
             const content = document.getElementById('desc-content');
             const arrow = document.getElementById('desc-arrow');
             if (content.style.display === 'block') {

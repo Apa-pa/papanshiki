@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>ロボットゆうどう作戦</title>
     <script src="ranking.js"></script>
+    <script src="sound.js"></script>
     <style>
         body {
             font-family: "UD Digital Kyokasho-tai-R", sans-serif;
@@ -165,11 +166,33 @@
         }
         .result-btn:active { transform: translateY(2px); box-shadow: none; }
 
+        #game-container { position: relative; }
+        .quit-btn { right: 58px; }
+        .sound-btn {
+            position: absolute;
+            top: 8px;
+            right: 10px;
+            z-index: 120;
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            border: 2px solid #90caf9;
+            background: rgba(255,255,255,0.92);
+            color: #263238;
+            font-size: 18px;
+            line-height: 1;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+        }
     </style>
 </head>
 <body>
 
 <div id="game-container">
+    <button id="sound-toggle-btn" class="sound-btn" type="button" aria-label="おとのきりかえ">🔊</button>
     <a href="index.html" class="quit-btn">🏠 やめる</a>
     <div style="position:absolute; top:10px; left:10px; font-weight:bold; color:white; z-index:5;">
         ステージ <span id="level-display">1</span>
@@ -206,6 +229,11 @@
 </div>
 
 <script>
+    // 効果音ヘルパー
+    function unlockSE() { if (window.PapanSE) window.PapanSE.unlock(); }
+    function playSE(name, opts) { if (window.PapanSE) window.PapanSE.play(name, opts); }
+    if (window.PapanSE) window.PapanSE.bindButton('sound-toggle-btn');
+
     // マップデータ (0:床, 1:壁, 2:ゴール, 9:スタート)
     const LEVELS = [
         [ // Lv1
@@ -250,6 +278,8 @@
         document.getElementById('result-screen').style.display = 'none';
         document.getElementById('level-display').innerText = currentLevel + 1;
         mapData = JSON.parse(JSON.stringify(LEVELS[currentLevel]));
+        unlockSE();
+        playSE('tap');
         commands = [];
         updateQueue();
         renderGrid();
@@ -312,12 +342,16 @@
             alert("これ以上 めいれい できません！");
             return; 
         }
+        unlockSE();
+        playSE('tap');
         commands.push(type);
         updateQueue();
     }
 
     function clearCommands() {
         if(isRunning) return;
+        unlockSE();
+        playSE('tap');
         commands = [];
         updateQueue();
         renderGrid(); 
@@ -345,6 +379,8 @@
 
     async function runProgram() {
         if(isRunning || commands.length === 0) return;
+        unlockSE();
+        playSE('tap');
         isRunning = true;
 
         for(const cmd of commands) {
@@ -352,8 +388,10 @@
             
             if(cmd === 'left') {
                 robotPos.dir = (robotPos.dir + 3) % 4;
+                playSE('tap');
             } else if(cmd === 'right') {
                 robotPos.dir = (robotPos.dir + 1) % 4;
+                playSE('tap');
             } else if(cmd === 'forward') {
                 let nr = robotPos.r;
                 let nc = robotPos.c;
@@ -362,18 +400,22 @@
                 if(robotPos.dir === 2) nr++; // 下
                 if(robotPos.dir === 3) nc--; // 左
                 
+                let moved = false;
                 if(nr >= 0 && nr < mapData.length && nc >= 0 && nc < mapData[0].length) {
-                    if(mapData[nr][nc] !== 1) { 
+                    if(mapData[nr][nc] !== 1) {
                         robotPos.r = nr;
                         robotPos.c = nc;
-                    } 
+                        moved = true;
+                    }
                 }
+                playSE(moved ? 'tap' : 'wall');
             }
             drawRobot();
 
             // ゴール判定
             if(LEVELS[currentLevel][robotPos.r][robotPos.c] === 2) {
                 await new Promise(r => setTimeout(r, 200));
+                playSE('clear');
                 document.getElementById('result-screen').style.display = 'flex';
                 isRunning = false;
                 
@@ -387,12 +429,15 @@
         
         isRunning = false;
         await new Promise(r => setTimeout(r, 500));
+        playSE('miss');
         alert("ゴールにつかなかったよ！ もういちど やってみよう。");
         renderGrid();
     }
 
     function nextLevel() {
         currentLevel++;
+        if (currentLevel >= LEVELS.length) playSE('fanfare');
+        else playSE('tap');
         if(currentLevel >= LEVELS.length) {
             alert("全ステージクリア！ おめでとう！");
             currentLevel = 0;

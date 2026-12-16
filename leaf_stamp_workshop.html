@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>葉っぱスタンプ工房</title>
     <script src="ranking.js"></script>
+    <script src="sound.js"></script>
     <style>
         :root {
             --forest-1: #f1f8ee;
@@ -325,11 +326,33 @@
                 grid-template-columns: 1fr;
             }
         }
+        .app { position: relative; }
+        .title { padding: 0 38px; }
+        .sound-btn {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            z-index: 50;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 2px solid #abd49c;
+            background: rgba(255,255,255,0.94);
+            color: #356237;
+            font-size: 19px;
+            line-height: 1;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(21,45,24,0.16);
+        }
     </style>
 </head>
 
 <body>
     <main class="app">
+        <button id="sound-toggle-btn" class="sound-btn" type="button" aria-label="おとのきりかえ">🔊</button>
         <section id="home-screen" class="screen active">
             <h1 class="title">葉っぱスタンプ工房</h1>
             <p class="subtitle">もりのなかま と いっしょに、葉っぱでコラージュをつくろう</p>
@@ -403,6 +426,12 @@
     </main>
 
     <script>
+        // 効果音ヘルパー
+        function unlockSE() { if (window.PapanSE) window.PapanSE.unlock(); }
+        function playSE(name, opts) { if (window.PapanSE) window.PapanSE.play(name, opts); }
+        if (window.PapanSE) window.PapanSE.bindButton('sound-toggle-btn');
+        let lastStampSoundAt = 0;
+
         const palette = ["#7cad54", "#9fba66", "#d9a74f", "#d98a4e", "#a87d57", "#5a8f58", "#8f6a49", "#b74f4f", "#ff9bb2", "#ffffff"];
         const stampTools = [
             { id: "leaf", label: "葉っぱ", kind: "leaf" },
@@ -444,6 +473,7 @@
                 button.setAttribute("aria-label", "色を選ぶ");
                 button.addEventListener("click", () => {
                     selectedColor = color;
+                    playSE('tap');
                     updateActiveStates();
                 });
                 swatchRow.appendChild(button);
@@ -460,6 +490,7 @@
                 button.dataset.shapeId = tool.id;
                 button.addEventListener("click", () => {
                     selectedToolId = tool.id;
+                    playSE('tap');
                     updateActiveStates();
                 });
                 shapeRow.appendChild(button);
@@ -615,6 +646,11 @@
 
         function addStampAt(point) {
             stamps.push(createStamp(point));
+            const now = performance.now();
+            if (now - lastStampSoundAt >= 90) {
+                lastStampSoundAt = now;
+                playSE('hit', { combo: 0 });
+            }
             redrawAll();
             statusText.textContent = `スタンプ ${stamps.length} こ`;
         }
@@ -653,6 +689,8 @@
         }
 
         function switchToStudio() {
+            unlockSE();
+            playSE('tap');
             homeScreen.classList.remove("active");
             studioScreen.classList.add("active");
             redrawAll();
@@ -662,17 +700,20 @@
         function undoStamp() {
             if (!stamps.length) return;
             stamps.pop();
+            playSE('tap');
             redrawAll();
             statusText.textContent = `スタンプ ${stamps.length} こ`;
         }
 
         function clearStamps() {
+            if (stamps.length > 0) playSE('tap');
             stamps = [];
             redrawAll();
             statusText.textContent = "キャンバスをタップしてスタンプを置こう";
         }
 
         function saveImage() {
+            playSE('clear');
             const a = document.createElement("a");
             const now = new Date();
             const stamp = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, "0")}${String(now.getDate()).padStart(2, "0")}`;
@@ -685,6 +726,7 @@
         function claimPoint() {
             if (rewardClaimed) return;
             rewardClaimed = true;
+            playSE('fanfare');
             const btn = document.getElementById("claim-point-btn");
             btn.disabled = true;
             btn.textContent = "もらいました";

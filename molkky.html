@@ -7,6 +7,7 @@
     <title>森のモルック - ぱぱん式</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.19.0/matter.min.js"></script>
     <script src="ranking.js"></script>
+    <script src="sound.js"></script>
     <style>
         :root {
             --wood-dark: #5d4037;
@@ -414,7 +415,7 @@
             let throwCount = 0;
             let history = [];
             let messageTimer = null;
-            let soundOn = true;
+            let soundOn = window.PapanSE ? window.PapanSE.isEnabled() : true;
             let audioContext = null;
             let rewardShown = false;
             let airFlight = null;
@@ -1130,6 +1131,7 @@
                     return;
                 }
                 unlockAudio();
+                if (window.PapanSE) { window.PapanSE.unlock(); window.PapanSE.play('tap'); }
                 clearTimeout(turnTimer);
                 clearTimeout(messageTimer);
 
@@ -1172,6 +1174,7 @@
                     : `3回つづけてミスしました。<br>今回の得点は <strong>${score}点</strong>！${rewardLine}`;
                 resultScreen.hidden = false;
                 if (clear) playClearSound();
+                else if (window.PapanSE) window.PapanSE.play('gameover');
 
                 if (!rewardShown && typeof showPointGetDialog === 'function') {
                     rewardShown = true;
@@ -1180,7 +1183,8 @@
             }
 
             function unlockAudio() {
-                if (!soundOn) return;
+                const isSoundOn = window.PapanSE ? window.PapanSE.isEnabled() : soundOn;
+                if (!isSoundOn) return;
                 if (!audioContext) {
                     const AudioCtx = window.AudioContext || window.webkitAudioContext;
                     if (AudioCtx) audioContext = new AudioCtx();
@@ -1189,7 +1193,8 @@
             }
 
             function playTone(frequency, duration, type = 'sine', volume = .03, delay = 0) {
-                if (!soundOn || !audioContext) return;
+                const isSoundOn = window.PapanSE ? window.PapanSE.isEnabled() : soundOn;
+                if (!isSoundOn || !audioContext) return;
                 const start = audioContext.currentTime + delay;
                 const oscillator = audioContext.createOscillator();
                 const gain = audioContext.createGain();
@@ -1220,15 +1225,23 @@
             document.getElementById('retry-button').addEventListener('click', startGame);
             document.getElementById('rules-button').addEventListener('click', () => {
                 if (throwActive) return;
+                if (window.PapanSE) window.PapanSE.play('tap');
                 rulesScreen.hidden = false;
             });
             document.getElementById('close-rules-button').addEventListener('click', () => {
+                if (window.PapanSE) window.PapanSE.play('tap');
                 rulesScreen.hidden = true;
             });
-            document.getElementById('sound-button').addEventListener('click', event => {
-                soundOn = !soundOn;
-                event.currentTarget.textContent = soundOn ? '♪' : '×';
-                event.currentTarget.setAttribute('aria-label', soundOn ? '音を切る' : '音を出す');
+            // ポータル共通設定（papan_sound_v1）と効果音トグルボタンを同期
+            const soundButton = document.getElementById('sound-button');
+            function syncSoundButton() {
+                soundButton.textContent = soundOn ? '♪' : '×';
+                soundButton.setAttribute('aria-label', soundOn ? '音を切る' : '音を出す');
+            }
+            syncSoundButton();
+            soundButton.addEventListener('click', () => {
+                soundOn = window.PapanSE ? window.PapanSE.toggle() : !soundOn;
+                syncSoundButton();
                 if (soundOn) {
                     unlockAudio();
                     playTone(440, .09, 'sine', .03);

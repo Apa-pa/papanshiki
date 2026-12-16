@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>HIGH CARD BATTLE | ぱぱんべガス</title>
     <script src="../ranking.js"></script>
+    <script src="../sound.js"></script>
     <style>
         /* ▼▼▼ ぱぱんべガス共通デザイン ▼▼▼ */
         body {
@@ -127,9 +128,27 @@
         }
         .back-link:hover { color: #fff; text-shadow: 0 0 10px #00e5ff; }
 
+        /* 効果音オン・オフボタン */
+        .sound-toggle-btn {
+            position: fixed;
+            top: 10px;
+            right: 10px;
+            z-index: 10010;
+            background: rgba(20, 0, 40, 0.85);
+            color: #ffd700;
+            border: 2px solid #ffd700;
+            border-radius: 999px;
+            padding: 6px 12px;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+            font-family: inherit;
+        }
+
     </style>
 </head>
 <body>
+<button type="button" id="sound-toggle-btn" class="sound-toggle-btn" aria-label="効果音のオン・オフ"></button>
 
 <div class="container">
     <h1>🃏 HIGH CARD BATTLE 🃏</h1>
@@ -170,6 +189,10 @@
 <a href="secret_home.html" class="back-link">◀ ぱぱんべガス ロビーへ戻る</a>
 
 <script>
+    // 共通効果音再生ヘルパー
+    function playSE(name) { if (window.PapanSE) window.PapanSE.play(name); }
+    function unlockSE() { if (window.PapanSE) window.PapanSE.unlock(); }
+
     // 数字の強さ定義 (1(A) > 13(K) > 12 > ... > 2)
     function getStrength(num) {
         if (num === 1) return 14; // Aは最強
@@ -185,6 +208,7 @@
     }
 
     window.onload = function() {
+        if (window.PapanSE) window.PapanSE.bindButton(document.getElementById('sound-toggle-btn'));
         const users = getUserNames();
         const select = document.getElementById('user-select');
         users.forEach(u => {
@@ -231,15 +255,18 @@
 
         // バリデーション
         if (!userName || isNaN(bet) || bet <= 0) {
+            playSE('miss');
             alert("賭けるどんぐりを入力しろ...");
             return;
         }
         if (bet > currentDonguri) {
+            playSE('miss');
             alert("どんぐりが足りないようだ...");
             return;
         }
 
         // まず賭け金を徴収
+        unlockSE();
         spendDonguri(userName, bet);
         updateInfo();
 
@@ -270,16 +297,20 @@
             msg.style.color = "#ffd700";
             myCardEl.classList.add('winner');
             enCardEl.classList.add('loser');
+            playSE('fanfare');
         } else if (myStr < enStr) {
             // 負け
             msg.innerText = "YOU LOSE...";
             msg.style.color = "#ff1744";
             myCardEl.classList.add('loser');
             enCardEl.classList.add('winner');
+            playSE('gameover');
         } else {
             // 引き分け (賭け金返還)
             addDonguri(userName, bet);
             msg.innerText = "DRAW (返金)";
+            msg.style.color = "#aaa";
+            playSE('tap');
             msg.style.color = "#aaa";
         }
         

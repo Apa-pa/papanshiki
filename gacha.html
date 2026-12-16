@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ぱぱんガチャ</title>
     <script src="ranking.js"></script>
+    <script src="sound.js"></script>
     <script src="sugoroku/mission.js"></script>
     <style>
         body {
@@ -408,11 +409,36 @@
             padding: 3px 10px;
             font-size: 0.7rem;
         }
+        /* 効果音トグルボタン */
+        .sound-toggle-btn {
+            position: fixed;
+            top: 12px;
+            right: 12px;
+            z-index: 300;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            border: 2px solid rgba(0, 0, 0, 0.12);
+            background: rgba(255, 255, 255, 0.92);
+            font-size: 1.25rem;
+            cursor: pointer;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.15);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+            line-height: 1;
+            transition: transform 0.15s;
+        }
+        .sound-toggle-btn:active {
+            transform: scale(0.92);
+        }
     </style>
 </head>
 
 <body>
 
+    <button id="sound-toggle-btn" class="sound-toggle-btn" type="button" aria-label="効果音の切り替え">🔊</button>
     <div class="container">
         <!-- 右上ナビリンク -->
         <div class="top-nav-chips">
@@ -478,8 +504,11 @@
 
     <script>
         const GACHA_COST = 50;
+        // 共通効果音ヘルパー
+        function unlockSE() { if (window.PapanSE) window.PapanSE.unlock(); }
+        function playSE(name, opts) { if (window.PapanSE) window.PapanSE.play(name, opts); }
 
-        window.onload = function () {
+        window.onload = function () { if (window.PapanSE) window.PapanSE.bindButton(document.getElementById('sound-toggle-btn'));
             const users = getUserNames();
             const select = document.getElementById('user-select');
             users.forEach(u => {
@@ -526,7 +555,7 @@
 
             // ポイント消費
             const success = spendPoints(userName, GACHA_COST);
-            if (!success) {
+            if (!success) { unlockSE(); playSE('miss');
                 alert("ポイントが足りません！");
                 return;
             }
@@ -539,6 +568,7 @@
             }
 
             // 演出開始
+            unlockSE(); playSE('tap'); [200, 500, 800, 1100].forEach((ms, i) => setTimeout(() => { if (window.PapanSE) window.PapanSE.tone(360 + i * 50, 0.05, 'triangle', 0.14); }, ms));
             const machine = document.getElementById('machine-body');
             machine.classList.add('shaking'); // ガタガタ揺らす
 
@@ -557,7 +587,7 @@
             const capsule = document.getElementById('capsule-anim');
             const view = document.getElementById('result-view');
 
-            overlay.style.display = 'flex';
+            overlay.style.display = 'flex'; playSE('bounce');
             capsule.style.display = 'block';
             view.style.display = 'none';
 
@@ -566,7 +596,7 @@
 
             // カプセルが開く演出（1秒後）
             setTimeout(() => {
-                capsule.style.display = 'none';
+                capsule.style.display = 'none'; playSE(isNew ? 'fanfare' : 'clear');
                 view.style.display = 'block';
 
                 document.getElementById('res-img').src = item.img;
@@ -583,7 +613,7 @@
             }, 1000);
         }
 
-        function closeResult() {
+        function closeResult() { playSE('tap');
             document.getElementById('result-overlay').style.display = 'none';
             renderCollection(); // 図鑑更新
         }
@@ -620,7 +650,7 @@
         }
 
         // 詳細表示
-        function showDetail(itemId) {
+        function showDetail(itemId) { playSE('tap');
             const item = GACHA_ITEMS.find(i => i.id === itemId);
             if (!item) return;
 
@@ -632,7 +662,7 @@
             document.getElementById('detail-overlay').style.display = 'flex';
         }
 
-        function closeDetail(event) {
+        function closeDetail(event) { playSE('tap');
             document.getElementById('detail-overlay').style.display = 'none';
         }
     </script>

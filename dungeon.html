@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>計算ダンジョン | ぱぱん式</title>
     <script src="ranking.js"></script>
+    <script src="sound.js"></script>
     <style>
         body {
             font-family: "UD Digital Kyokasho-tai-R", sans-serif;
@@ -382,6 +383,7 @@
                 <div id="hero-hp-bar" class="hp-bar"></div>
                 <div id="hero-hp-text" class="hp-text">50/50</div>
             </div>
+            <button type="button" id="sound-toggle-btn" style="background:none; border:1px solid #aaa; color:#fff; border-radius:5px; font-size:12px; cursor:pointer; margin-right:6px;" aria-label="効果音のオン・オフ"></button>
             <button onclick="saveAndQuit()"
                 style="background:none; border:1px solid #aaa; color:#fff; border-radius:5px; font-size:12px; cursor:pointer;">中断</button>
         </div>
@@ -500,6 +502,7 @@
         };
 
         function playSe(type) {
+            if (window.PapanSE && !window.PapanSE.isEnabled()) return;
             try {
                 const audio = SE[type];
                 if (audio) {
@@ -513,6 +516,7 @@
         // ▲▲▲ ここまで ▲▲▲
 
         window.onload = function () {
+            if (window.PapanSE) window.PapanSE.bindButton(document.getElementById('sound-toggle-btn'));
             const users = getUserNames();
             const select = document.getElementById('user-select');
             users.forEach(u => {
@@ -560,6 +564,7 @@
         function gameStart() {
             const user = document.getElementById('user-select').value;
             if (!user) { alert("なまえをえらんでね"); return; }
+            if (window.PapanSE) { window.PapanSE.unlock(); window.PapanSE.play('tap'); }
 
             currentUser = user;
             const saved = loadGameData(user);
@@ -579,6 +584,7 @@
             if (!user) return;
 
             if (confirm(user + "さんの データを消して\n1階から はじめますか？")) {
+                if (window.PapanSE) { window.PapanSE.unlock(); window.PapanSE.play('tap'); }
                 currentUser = user;
                 gameState = { floor: 1, maxHp: 50, currentHp: 50 };
                 saveGameData(currentUser, gameState);
@@ -710,10 +716,12 @@
         // --- 入力・判定 ---
         function inputNum(n) {
             if (inputBuffer.length >= 4) return;
+            if (window.PapanSE) window.PapanSE.play('tap');
             inputBuffer += n;
             document.getElementById('user-input').innerText = inputBuffer;
         }
         function delNum() {
+            if (window.PapanSE) window.PapanSE.play('tap');
             inputBuffer = inputBuffer.slice(0, -1);
             document.getElementById('user-input').innerText = inputBuffer;
         }
@@ -849,6 +857,7 @@
         }
 
         function nextFloor() {
+            if (window.PapanSE) { window.PapanSE.unlock(); window.PapanSE.play('tap'); }
             document.getElementById('clear-screen').style.display = 'none';
 
             // 自動報酬のためボタンリセットは不要
@@ -871,10 +880,12 @@
         }
 
         function gameOver() {
+            if (window.PapanSE) window.PapanSE.play('gameover');
             document.getElementById('gameover-screen').style.display = 'flex';
         }
 
         function retryFloor() {
+            if (window.PapanSE) { window.PapanSE.unlock(); window.PapanSE.play('tap'); }
             document.getElementById('gameover-screen').style.display = 'none';
             gameState.currentHp = Math.floor(gameState.maxHp / 2);
             updateHeroHpUI();

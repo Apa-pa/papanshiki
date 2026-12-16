@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>単位クイズランナー　ぱぱん式</title>
     <script src="ranking.js"></script>
+    <script src="sound.js"></script>
     <style>
         * {
             box-sizing: border-box;
@@ -256,11 +257,32 @@
             object-fit: contain;
             margin: 5px;
         }
+        #hud { padding-right: 48px; }
+        .sound-btn {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            z-index: 40;
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            border: 2px solid rgba(255,255,255,0.75);
+            background: rgba(0,0,0,0.45);
+            color: #fff;
+            font-size: 18px;
+            line-height: 1;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.28);
+        }
     </style>
 </head>
 
 <body>
     <div id="app">
+        <button id="sound-toggle-btn" class="sound-btn" type="button" aria-label="おとのきりかえ">🔊</button>
         <canvas id="gameCanvas"></canvas>
 
         <!-- HUD -->
@@ -321,6 +343,11 @@
         // ピンチズーム防止
         document.addEventListener('gesturestart', e => e.preventDefault());
         document.addEventListener('dblclick', e => e.preventDefault(), { passive: false });
+
+        // 効果音ヘルパー
+        function unlockSE() { if (window.PapanSE) window.PapanSE.unlock(); }
+        function playSE(name, opts) { if (window.PapanSE) window.PapanSE.play(name, opts); }
+        if (window.PapanSE) window.PapanSE.bindButton('sound-toggle-btn');
 
         // ===== クイズデータ =====
         const quizData = [
@@ -421,6 +448,8 @@
 
         // ===== ゲーム開始 =====
         function startGame() {
+            unlockSE();
+            playSE('tap');
             resizeCanvas();
             document.getElementById('start-screen').style.display = 'none';
             document.getElementById('result-screen').style.display = 'none';
@@ -474,6 +503,7 @@
         // ===== 入力処理 =====
         function chooseLane(dir) {
             if (!isPlaying || answered || !gate) return;
+            if (playerLane !== dir) playSE('tap');
             playerLane = dir; // -1 or 1
             laneAnimProgress = 0;
         }
@@ -523,9 +553,11 @@
             const isCorrect = (playerLane === gate.correctSide);
 
             if (isCorrect) {
+                playSE('good');
                 correctCount++;
                 showFeedback('⭕', '#4caf50');
             } else {
+                playSE('miss');
                 allCorrectSoFar = false;
                 showFeedback('❌', '#f44336');
             }
@@ -899,6 +931,7 @@
             }
 
             document.getElementById('result-screen').style.display = 'flex';
+            playSE(correctCount >= totalAnswered * 0.5 ? 'fanfare' : 'gameover');
 
             // ポイントボタンリセット
             const btn = document.getElementById('reward-btn');
@@ -909,6 +942,7 @@
 
         // ===== ポイント付与 =====
         function getReward() {
+            playSE('tap');
             const btn = document.getElementById('reward-btn');
             btn.disabled = true;
             btn.style.background = '#ccc';

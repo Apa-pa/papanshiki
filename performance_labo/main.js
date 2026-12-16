@@ -5,6 +5,10 @@
 
 'use strict';
 
+// 共通効果音ヘルパー
+function unlockSE() { if (window.PapanSE) window.PapanSE.unlock(); }
+function playSE(name, opts) { if (window.PapanSE) window.PapanSE.play(name, opts); }
+
 /* ---------- ラボ記録のストレージキー ---------- */
 const LABO_RECORDS_KEY = 'papan_labo_records_v1';
 
@@ -174,6 +178,7 @@ const App = {
 
     // フィードバック（正解・不正解）を表示するヘルパー
     showFeedback(type) {  // type: 'correct' | 'wrong'
+        playSE(type === 'correct' ? 'good' : 'miss');
         const overlay = document.getElementById('feedback-overlay');
         if (!overlay) return;
         overlay.className = `show ${type}`;
@@ -212,6 +217,7 @@ function startCountdown(callback) {
     const tick = () => {
         if (!display) return;
         if (count > 0) {
+            if (window.PapanSE) window.PapanSE.tone(520, 0.08, 'sine', 0.14);
             display.textContent = count;
             display.style.animation = 'none';
             // リフロー強制でアニメーションをリセット
@@ -220,6 +226,7 @@ function startCountdown(callback) {
             count--;
             setTimeout(tick, 700);
         } else {
+            if (window.PapanSE) window.PapanSE.tone(880, 0.14, 'triangle', 0.18);
             display.textContent = 'GO!';
             setTimeout(() => {
                 callback();
@@ -259,6 +266,7 @@ function showResult() {
         ResultModule.normalize(measurementState.results, measurementState.scores);
     }
     changeScene('result');
+    playSE('fanfare');
 
     if (window.ResultModule && typeof ResultModule.draw === 'function') {
         ResultModule.draw(measurementState.scores);
@@ -287,6 +295,9 @@ function showResult() {
 
 /* ---------- DOMContentLoaded 後の初期化 ---------- */
 document.addEventListener('DOMContentLoaded', () => {
+    if (window.PapanSE) {
+        window.PapanSE.bindButton(document.getElementById('sound-toggle-btn'));
+    }
     initTitle();
     changeScene('title');
 
@@ -294,6 +305,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const startBtn = document.getElementById('start-btn');
     if (startBtn) {
         startBtn.addEventListener('click', () => {
+            unlockSE();
+            playSE('tap');
             measurementState.currentGameIndex = 0;
             // 全結果をリセット
             Object.keys(measurementState.results).forEach(k => measurementState.results[k] = null);

@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>星空パズル</title>
     <script src="ranking.js"></script>
+    <script src="sound.js"></script>
     <style>
         body {
             font-family: "UD Digital Kyokasho-tai-R", sans-serif;
@@ -135,11 +136,32 @@
         }
         .next-btn:active { transform: translateX(-50%) translateY(2px); box-shadow: none; }
 
+        .quit-btn { right: 58px; }
+        .sound-btn {
+            position: absolute;
+            top: 8px;
+            right: 10px;
+            z-index: 40;
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            border: 2px solid rgba(255,215,0,0.65);
+            background: rgba(255,255,255,0.16);
+            color: #ffd700;
+            font-size: 18px;
+            line-height: 1;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+        }
     </style>
 </head>
 <body>
 
 <div id="game-container">
+    <button id="sound-toggle-btn" class="sound-btn" type="button" aria-label="おとのきりかえ">🔊</button>
     <div class="header-info">
         <div class="stage-title" id="stage-name">星座名</div>
         <div class="target-guide">つぎの星: <span id="target-num" style="color:#ff4081; font-size:24px;">1</span></div>
@@ -161,6 +183,11 @@
 </div>
 
 <script>
+    // 効果音ヘルパー
+    function unlockSE() { if (window.PapanSE) window.PapanSE.unlock(); }
+    function playSE(name, opts) { if (window.PapanSE) window.PapanSE.play(name, opts); }
+    if (window.PapanSE) window.PapanSE.bindButton('sound-toggle-btn');
+
     // 星座データ
     const STAGES = [
         {
@@ -295,6 +322,7 @@
         e.preventDefault();
         
         // クリックされた場所の座標を取得
+        unlockSE();
         const cx = parseInt(e.target.getAttribute("data-x"));
         const cy = parseInt(e.target.getAttribute("data-y"));
 
@@ -303,6 +331,7 @@
 
         if (targetStar.x === cx && targetStar.y === cy) {
             // 正解！
+            playSE('hit', { combo: Math.min(currentTarget - 1, 5) });
             
             // 光らせる（同じ座標の星ぜんぶ）
             const allStars = document.querySelectorAll('.star');
@@ -330,6 +359,8 @@
                 // 次の数字を表示
                 updateLabels();
             }
+        } else {
+            playSE('miss');
         }
     }
 
@@ -347,6 +378,7 @@
 
     function stageClear() {
         const overlay = document.getElementById('complete-overlay');
+        playSE('clear');
         overlay.style.opacity = 1;
         
         const finalText = document.getElementById('final-text');
@@ -362,6 +394,8 @@
 
     function nextStage() {
         currentStageIdx++;
+        if (currentStageIdx >= STAGES.length) playSE('fanfare');
+        else playSE('tap');
         if (currentStageIdx >= STAGES.length) {
             alert("全ステージクリア！ 夜空の博士だね！");
             currentStageIdx = 0;

@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>カタカナへんかん クイズ</title>
     <script src="ranking.js"></script>
+    <script src="sound.js"></script>
     <style>
         body {
             font-family: "UD Digital Kyokasho-tai-R", "UD Digital Kyokasho-tai", "Hiragino Kaku Gothic ProN", sans-serif;
@@ -145,11 +146,32 @@
             pointer-events: none;
             text-shadow: 2px 2px 0px white;
         }
+        h1 { padding: 0 38px; }
+        .sound-btn {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            z-index: 120;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 2px solid #90caf9;
+            background: rgba(255,255,255,0.92);
+            color: #1976d2;
+            font-size: 19px;
+            line-height: 1;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+        }
     </style>
 </head>
 <body>
 
 <div id="game-container">
+    <button id="sound-toggle-btn" class="sound-btn" type="button" aria-label="おとのきりかえ">🔊</button>
     <div id="correct-mark">⭕</div>
 
     <div id="home-screen" class="screen active">
@@ -184,6 +206,11 @@
 </div>
 
 <script>
+    // 効果音ヘルパー
+    function unlockSE() { if (window.PapanSE) window.PapanSE.unlock(); }
+    function playSE(name, opts) { if (window.PapanSE) window.PapanSE.play(name, opts); }
+    if (window.PapanSE) window.PapanSE.bindButton('sound-toggle-btn');
+
     // 問題データ：hがひらがな(問題)、kがカタカナ(正解)
     const kanaData = [
         {h:'あ', k:'ア'}, {h:'い', k:'イ'}, {h:'う', k:'ウ'}, {h:'え', k:'エ'}, {h:'お', k:'オ'},
@@ -230,6 +257,8 @@
     }
 
     function startGame() {
+        unlockSE();
+        playSE('tap');
         currentQuestion = 0;
         // 全データからランダムに10個選ぶ
         selectedQuestions = shuffle([...kanaData]).slice(0, totalQuestions);
@@ -243,6 +272,7 @@
         if (currentQuestion >= totalQuestions) {
             const finalTime = stopTimer();
             document.getElementById('final-time-display').textContent = finalTime + "びょう";
+            playSE('fanfare');
             changeScreen('result-screen');
 
             if(typeof showSaveDialog === 'function') {
@@ -278,6 +308,7 @@
             card.onclick = () => {
                 if (pair.k === targetPair.k) {
                     // 正解！
+                    playSE('good');
                     const mark = document.getElementById('correct-mark');
                     mark.style.display = 'block';
                     document.body.classList.add('correct-flash');
@@ -288,6 +319,8 @@
                         currentQuestion++;
                         showQuestion();
                     }, 500);
+                } else {
+                    playSE('miss');
                 }
             };
             container.appendChild(card);

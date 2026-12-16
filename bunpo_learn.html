@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>文法マスター | ぱぱん式</title>
     <script src="ranking.js"></script>
+    <script src="sound.js"></script>
     <style>
         /* --- 基本設定 --- */
         * {
@@ -602,10 +603,36 @@
                 padding: 12px;
             }
         }
+
+        /* 効果音トグルボタン */
+        .sound-toggle-btn {
+            position: fixed;
+            top: 12px;
+            right: 12px;
+            z-index: 10010;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            border: 2px solid rgba(0, 0, 0, 0.12);
+            background: rgba(255, 255, 255, 0.92);
+            font-size: 1.25rem;
+            cursor: pointer;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.15);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+            line-height: 1;
+            transition: transform 0.15s;
+        }
+        .sound-toggle-btn:active {
+            transform: scale(0.92);
+        }
     </style>
 </head>
 
 <body>
+    <button id="sound-toggle-btn" class="sound-toggle-btn" type="button" aria-label="効果音の切り替え">🔊</button>
 
     <!-- ユーザー選択画面 -->
     <div id="user-overlay">
@@ -1038,6 +1065,8 @@
 
             // === ステージ開始 ===
             function startStage(stage) {
+                unlockSE();
+                playSE('tap');
                 currentStage = stage;
                 slideIndex = 0;
                 quizIndex = 0;
@@ -1085,6 +1114,7 @@
             }
 
             function nextSlide() {
+                playSE('tap');
                 if (slideIndex < currentStage.lessons.length - 1) {
                     slideIndex++;
                     renderSlide();
@@ -1135,12 +1165,14 @@
                 buttons.forEach(function (btn) { btn.disabled = true; });
 
                 if (selected === quiz.answer) {
+                    playSE('good');
                     correctCount++;
                     buttons[selected].classList.add('correct');
                     feedback.textContent = '⭕ せいかい！';
                     feedback.style.display = 'block';
                     createSparkles();
                 } else {
+                    playSE('miss');
                     buttons[selected].classList.add('wrong');
                     buttons[quiz.answer].classList.add('correct');
                     feedback.textContent = '❌ ざんねん…';
@@ -1167,6 +1199,7 @@
                 if (correctCount >= 3) stars = 3;
                 else if (correctCount >= 2) stars = 2;
                 else stars = 1;
+                playSE(stars >= 2 ? 'fanfare' : 'clear');
 
                 // 進捗を保存
                 var progress = loadProgress();
@@ -1217,6 +1250,7 @@
             // === ポイント獲得 ===
             function getPoints() {
                 if (pointsGiven) return;
+                playSE('tap');
                 pointsGiven = true;
 
                 var points = correctCount * 10;
@@ -1245,6 +1279,7 @@
 
             // === マップに戻る ===
             function backToMap() {
+                playSE('tap');
                 renderMap();
             }
 
@@ -1281,7 +1316,13 @@
                 });
             }
 
+            // 共通効果音ヘルパー
+            function unlockSE() { if (window.PapanSE) window.PapanSE.unlock(); }
+            function playSE(name, opts) { if (window.PapanSE) window.PapanSE.play(name, opts); }
+
             function selectUser(name) {
+                unlockSE();
+                playSE('tap');
                 currentUserName = name;
                 document.getElementById('user-overlay').style.display = 'none';
                 renderMap();
@@ -1295,6 +1336,9 @@
             window.selectUser = selectUser;
 
             // === 初期化 ===
+            if (window.PapanSE) {
+                window.PapanSE.bindButton(document.getElementById('sound-toggle-btn'));
+            }
             initUserSelection();
 
         })();

@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>アバターショップ</title>
     <script src="ranking.js"></script>
+    <script src="sound.js"></script>
     <script src="sugoroku/mission.js"></script>
     <style>
         body {
@@ -192,11 +193,36 @@
             border-radius: 30px;
             font-weight: bold;
         }
+        /* 効果音トグルボタン */
+        .sound-toggle-btn {
+            position: fixed;
+            top: 12px;
+            right: 12px;
+            z-index: 300;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            border: 2px solid rgba(0, 0, 0, 0.12);
+            background: rgba(255, 255, 255, 0.92);
+            font-size: 1.25rem;
+            cursor: pointer;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.15);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+            line-height: 1;
+            transition: transform 0.15s;
+        }
+        .sound-toggle-btn:active {
+            transform: scale(0.92);
+        }
     </style>
 </head>
 
 <body>
 
+    <button id="sound-toggle-btn" class="sound-toggle-btn" type="button" aria-label="効果音の切り替え">🔊</button>
     <div class="container">
         <div class="top-nav-chips">
             <a href="index.html" class="nav-chip home-link" aria-label="ホームにもどる">もどる</a>
@@ -279,6 +305,9 @@
         }
 
         const AVATAR_KEY = 'papan_avatar_v1';
+        // 共通効果音ヘルパー
+        function unlockSE() { if (window.PapanSE) window.PapanSE.unlock(); }
+        function playSE(name, opts) { if (window.PapanSE) window.PapanSE.play(name, opts); }
 
         // --- 2. データ読み書き関数 ---
         function getAvatarData() {
@@ -289,7 +318,7 @@
         }
 
         // 初期化
-        window.onload = function () {
+        window.onload = function () { if (window.PapanSE) window.PapanSE.bindButton(document.getElementById('sound-toggle-btn'));
             if (typeof getUserNames !== 'function') { alert('ranking.js が読み込まれていません'); return; }
 
             const users = getUserNames();
@@ -409,10 +438,10 @@
                 allData[userName].owned.push(avatarId);
                 saveAvatarData(allData);
 
-                alert('購入しました！✨');
+                unlockSE(); playSE('fanfare'); alert('購入しました！✨');
                 loadShop();
             } else {
-                alert('ポイントが足りないようです…');
+                unlockSE(); playSE('miss'); alert('ポイントが足りないようです…');
             }
         }
 
@@ -424,7 +453,7 @@
             allData[userName].current = avatarId;
             saveAvatarData(allData);
 
-            alert('着替えました！👕');
+            unlockSE(); playSE('good'); alert('着替えました！👕');
             loadShop();
         }
     </script>

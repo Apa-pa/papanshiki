@@ -16,7 +16,7 @@
             <div class="header-center">
                 <h2 id="guide-text" class="guide-text">まずは腎臓から！</h2>
             </div>
-            <a href="index.html" class="btn-home">🏠 ホームへ</a>
+            <div style="display:flex;align-items:center;gap:6px;"><button type="button" id="sound-toggle-btn" class="btn-home" style="border:none;cursor:pointer;" aria-label="効果音のオン・オフ"></button><a href="index.html" class="btn-home">🏠 ホームへ</a></div>
         </header>
 
         <div class="main-area">
@@ -88,6 +88,7 @@
 
     <!-- JS読み込み -->
     <!-- ranking.js はランキング機能を使う場合に必要 -->
+    <script src="sound.js"></script>
     <script src="ranking.js"></script>
     <script src="js/human_model.js"></script>
 </body>

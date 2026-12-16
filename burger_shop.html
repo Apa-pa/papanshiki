@@ -321,12 +321,35 @@
             max-height: 60px;
             object-fit: contain;
         }
+        #game-container { position: relative; }
+        header { padding-right: 56px; }
+        .sound-btn {
+            position: absolute;
+            top: 6px;
+            right: 8px;
+            z-index: 120;
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            border: 2px solid rgba(255,255,255,0.85);
+            background: rgba(255,255,255,0.22);
+            color: #fff;
+            font-size: 18px;
+            line-height: 1;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.18);
+        }
     </style>
+    <script src="sound.js"></script>
 </head>
 
 <body>
 
     <div id="game-container">
+        <button id="sound-toggle-btn" class="sound-btn" type="button" aria-label="おとのきりかえ">🔊</button>
         <header>
             <div style="font-weight:bold; font-size:18px;">🍔 バーガー・プログラミング</div>
             <a href="index.html" class="quit-btn">🏠 もどる</a>
@@ -380,6 +403,11 @@
     </div>
 
     <script>
+        // 効果音ヘルパー
+        function unlockSE() { if (window.PapanSE) window.PapanSE.unlock(); }
+        function playSE(name, opts) { if (window.PapanSE) window.PapanSE.play(name, opts); }
+        if (window.PapanSE) window.PapanSE.bindButton('sound-toggle-btn');
+
         // ゲームデータ
         const INGREDIENTS = {
             'meat': { img: 'images/burger/burger_meat_raw.svg', name: 'お肉', type: 'meat' },
@@ -603,6 +631,7 @@
 
         function addBlock(type, val) {
             if (isRunning) return;
+            unlockSE();
 
             if (type === 'if') {
                 if (pendingCond) {
@@ -610,6 +639,7 @@
                     return;
                 }
                 pendingCond = val;
+                playSE('tap');
 
                 const container = document.getElementById('program-container');
                 const tempSlot = document.createElement('div');
@@ -625,6 +655,7 @@
                     return;
                 }
                 userProgram.push({ cond: pendingCond, action: val });
+                playSE('hit', { combo: 0 });
                 pendingCond = null;
                 renderProgramSlots();
             }
@@ -632,23 +663,28 @@
 
         function removeRule(index) {
             if (isRunning) return;
+            unlockSE();
             userProgram.splice(index, 1);
+            playSE('tap');
             renderProgramSlots();
             pendingCond = null;
         }
 
         function resetLevel() {
+            playSE('tap');
             document.getElementById('fail-screen').style.display = 'none';
             resetField();
         }
 
         async function runProgram() {
             if (isRunning) return;
+            unlockSE();
             if (pendingCond) {
                 alert("作りかけのブロックがあるよ！");
                 return;
             }
 
+            playSE('tap');
             isRunning = true;
             resetField();
 
@@ -753,6 +789,7 @@
             await new Promise(r => setTimeout(r, 200));
 
             if (action === 'grill') {
+                playSE('shot');
                 const fire = document.createElement('div');
                 fire.innerText = '🔥';
                 fire.style.position = 'absolute';
@@ -764,6 +801,7 @@
                 await new Promise(r => setTimeout(r, 500));
                 fire.remove();
             } else {
+                playSE('tap');
                 await new Promise(r => setTimeout(r, 300));
             }
 
@@ -791,19 +829,23 @@
         }
 
         async function fail(msg) {
+            playSE('miss');
             document.getElementById('fail-reason').innerText = msg;
             document.getElementById('fail-screen').style.display = 'flex';
             isRunning = false;
         }
 
         async function clearStage() {
+            playSE('clear');
             document.getElementById('result-screen').style.display = 'flex';
         }
 
         function nextStage() {
             if (currentStageIndex < STAGES.length - 1) {
+                playSE('tap');
                 loadStage(currentStageIndex + 1);
             } else {
+                playSE('fanfare');
                 alert("おめでとう！ぜんぶのステージをクリアしたよ！");
 
                 if (typeof showPointGetDialog === 'function') {

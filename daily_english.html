@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>まいにちエイゴ</title>
     <script src="ranking.js"></script>
+    <script src="sound.js"></script>
     <style>
         body {
             font-family: "UD Digital Kyokasho-tai-R", "Hiragino Kaku Gothic ProN", sans-serif;
@@ -197,12 +198,34 @@
             border-color: #66bb6a;
             color: #1b5e20;
         }
+        h1 { padding: 0 38px; }
+        .hud { padding-right: 48px; box-sizing: border-box; }
+        .sound-btn {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            z-index: 120;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 2px solid #ffcc80;
+            background: rgba(255,255,255,0.92);
+            color: #ff9800;
+            font-size: 19px;
+            line-height: 1;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+        }
     </style>
 </head>
 
 <body>
 
     <div id="game-container">
+        <button id="sound-toggle-btn" class="sound-btn" type="button" aria-label="おとのきりかえ">🔊</button>
         <div id="feedback-mark" class="feedback">⭕</div>
 
         <!-- スタート画面 -->
@@ -248,6 +271,11 @@
 
     <script>
         // ▼▼▼ 問題データ ▼▼▼
+        // 効果音ヘルパー
+        function unlockSE() { if (window.PapanSE) window.PapanSE.unlock(); }
+        function playSE(name, opts) { if (window.PapanSE) window.PapanSE.play(name, opts); }
+        if (window.PapanSE) window.PapanSE.bindButton('sound-toggle-btn');
+
         const ALL_QUESTIONS = [
             // 1. 1日の流れ
             { t: "あさ、おきたら パパとママに なんていう？", e: "Good morning.", k: "グッド モーニング" },
@@ -292,6 +320,8 @@
 
         function startGame() {
             // ランダムに10問選出
+            unlockSE();
+            playSE('tap');
             currentQuestions = shuffleArray(ALL_QUESTIONS).slice(0, MAX_QUESTIONS);
             currentIndex = 0;
             canClick = true;
@@ -351,6 +381,7 @@
             if (selected.e === correct.e) {
                 // 正解！
                 canClick = false; // 連打防止
+                playSE('good');
                 btnElement.classList.add('correct-btn');
                 feedback.textContent = '⭕';
                 feedback.style.color = '#ff3d00';
@@ -368,6 +399,7 @@
 
             } else {
                 // 不正解
+                playSE('miss');
                 btnElement.classList.add('wrong-btn'); // 赤くして押せなくする
                 feedback.textContent = '❌';
                 feedback.style.color = '#555';
@@ -383,6 +415,7 @@
         function finishGame() {
             const time = stopTimer();
             document.getElementById('final-time').textContent = time + "びょう";
+            playSE('fanfare');
             changeScreen('result-screen');
 
             if (typeof showSaveDialog === 'function') {

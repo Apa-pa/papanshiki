@@ -30,6 +30,8 @@ window.Game2 = (() => {
 
     /* ---------- AudioContext ---------- */
     function getAudioCtx() {
+        // 共通効果音設定（ミュート）と同期
+        if (window.PapanSE && !window.PapanSE.isEnabled()) return null;
         if (!audioCtx) {
             try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); }
             catch (e) {}

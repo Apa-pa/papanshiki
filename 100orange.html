@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <title>五色百人一首クイズ - だいだい色</title>
+    <script src="sound.js"></script>
     <style>
         body { font-family: "Helvetica Neue", Arial, sans-serif; background-color: #fff5e6; display: flex; justify-content: center; padding: 20px; }
         #quiz-card { background: white; padding: 30px; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); width: 100%; max-width: 500px; text-align: center; }
@@ -16,9 +17,35 @@
         .incorrect { color: #e74c3c; }
         button:disabled { cursor: not-allowed; opacity: 0.6; }
         #next-btn { margin-top: 20px; padding: 10px 25px; background: #e67e22; color: white; border: none; border-radius: 5px; cursor: pointer; display: none; }
+
+        /* 効果音トグルボタン */
+        .sound-toggle-btn {
+            position: fixed;
+            top: 12px;
+            right: 12px;
+            z-index: 200;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            border: 2px solid rgba(0, 0, 0, 0.12);
+            background: rgba(255, 255, 255, 0.92);
+            font-size: 1.25rem;
+            cursor: pointer;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.15);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+            line-height: 1;
+            transition: transform 0.15s;
+        }
+        .sound-toggle-btn:active {
+            transform: scale(0.92);
+        }
     </style>
 </head>
 <body>
+<button id="sound-toggle-btn" class="sound-toggle-btn" type="button" aria-label="効果音の切り替え">🔊</button>
 
 <div id="quiz-card">
     <h1>五色百人一首クイズ【だいだい】</h1>
@@ -30,6 +57,13 @@
 </div>
 
 <script>
+    // 共通効果音ヘルパーとボタン初期化
+    function unlockSE() { if (window.PapanSE) window.PapanSE.unlock(); }
+    function playSE(name, opts) { if (window.PapanSE) window.PapanSE.play(name, opts); }
+    if (window.PapanSE) {
+        window.PapanSE.bindButton(document.getElementById('sound-toggle-btn'));
+    }
+
     // CSVから抽出した「だいだい色」の厳密な20首データ
     const allData = [
         {no:19, u:"なにわがた みじかきあしの ふしのまも", l:"あはでこのよを すぐしてよとや"},
@@ -90,14 +124,17 @@
     }
 
     function checkAnswer(selected, correct) {
+        unlockSE();
         const resultArea = document.getElementById("result-area");
         const btns = document.getElementsByClassName("option-btn");
         for(let btn of btns) btn.disabled = true;
 
         if (selected === correct) {
+            playSE('good');
             resultArea.innerHTML = "<span class='correct'>正解！</span>";
             score++;
         } else {
+            playSE('miss');
             resultArea.innerHTML = `<span class='incorrect'>残念！正解は：<br>${correct}</span>`;
         }
         
@@ -105,6 +142,7 @@
             document.getElementById("next-btn").style.display = "inline-block";
         } else {
             setTimeout(() => {
+                playSE(score >= 8 ? 'fanfare' : 'clear');
                 alert(`終了！あなたのスコアは ${score} / 10 です。`);
                 location.reload();
             }, 1000);
@@ -112,6 +150,7 @@
     }
 
     function nextQuestion() {
+        playSE('tap');
         currentIndex++;
         showQuestion();
     }

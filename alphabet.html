@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>AからZアルファベット タイムアタック</title>
     <script src="ranking.js"></script>
+    <script src="sound.js"></script>
     <style>
         body {
             font-family: 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', sans-serif;
@@ -135,11 +136,32 @@
             70% { transform: translate(-50%, -50%) scale(1.2); opacity: 1; }
             100% { transform: translate(-50%, -50%) scale(1.0); opacity: 1; }
         }
+        h1 { padding: 0 38px; }
+        .sound-btn {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            z-index: 120;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 2px solid #81d4fa;
+            background: rgba(255,255,255,0.92);
+            color: #0288d1;
+            font-size: 19px;
+            line-height: 1;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+        }
     </style>
 </head>
 <body>
 
 <div id="game-container">
+    <button id="sound-toggle-btn" class="sound-btn" type="button" aria-label="おとのきりかえ">🔊</button>
     <div id="correct-mark">◎</div>
     <div id="home-screen" class="screen active">
         <h1>AからZアルファベット タイムアタック</h1>
@@ -172,6 +194,11 @@
 </div>
 
 <script>
+    // 効果音ヘルパー
+    function unlockSE() { if (window.PapanSE) window.PapanSE.unlock(); }
+    function playSE(name, opts) { if (window.PapanSE) window.PapanSE.play(name, opts); }
+    if (window.PapanSE) window.PapanSE.bindButton('sound-toggle-btn');
+
     const alphabetData = [
         { char: 'a / A', read: 'えー' }, { char: 'b / B', read: 'びー' }, { char: 'c / C', read: 'しー' },
         { char: 'd / D', read: 'でぃー' }, { char: 'e / E', read: 'いー' }, { char: 'f / F', read: 'えふ' },
@@ -209,6 +236,8 @@
     }
 
     function startGame() {
+        unlockSE();
+        playSE('tap');
         currentIndex = 0;
         changeScreen('quiz-screen');
         startTimer();
@@ -220,6 +249,7 @@
         if (currentIndex >= alphabetData.length - 1) {
             const finalTime = stopTimer();
             document.getElementById('final-time-display').textContent = finalTime + "びょう";
+            playSE('fanfare');
             changeScreen('result-screen');
 
             if(typeof showSaveDialog === 'function') {
@@ -252,6 +282,7 @@
                     // ▼▼▼ ここから追加・変更した部分 ▼▼▼
                     
                     // ◎を表示する
+                    playSE('good');
                     const mark = document.getElementById('correct-mark');
                     mark.classList.add('mark-active');
                     
@@ -265,6 +296,8 @@
                         currentIndex++;
                         showQuestion();
                     }, 300); // 秒数も150から300に変更（◎が見えやすくするため）
+                } else {
+                    playSE('miss');
                     
                     // ▲▲▲ ここまで ▲▲▲
                 }

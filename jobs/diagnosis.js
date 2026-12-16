@@ -3,6 +3,10 @@
 //  子ども向けの2段階タイプ診断 + 職業おすすめ
 // ===================================================
 
+// 共通効果音ヘルパー
+function unlockSE() { if (window.PapanSE) window.PapanSE.unlock(); }
+function playSE(name, opts) { if (window.PapanSE) window.PapanSE.play(name, opts); }
+
 const CORE_QUESTIONS = [
     {
         question: "Q1. <ruby>遠足<rt>えんそく</rt></ruby>のバスで、いちばんワクワクするのはどっち？",
@@ -325,6 +329,9 @@ let followupKey = null;
 let traitScores = createEmptyScores();
 
 window.onload = function () {
+    if (window.PapanSE) {
+        window.PapanSE.bindButton(document.getElementById('sound-toggle-btn'));
+    }
     renderCurrentStep();
 };
 
@@ -337,6 +344,7 @@ function createEmptyScores() {
 }
 
 function restartDiagnosis() {
+    playSE('tap');
     phase = "core";
     coreIndex = 0;
     followupIndex = 0;
@@ -410,6 +418,8 @@ function renderQuestion(container, questionData, questionNumber, totalQuestions,
 }
 
 function answerQuestion(effects) {
+    unlockSE();
+    playSE('tap');
     applyEffects(effects);
 
     if (phase === "core") {
@@ -452,6 +462,7 @@ function determineFollowupKey() {
 }
 
 function renderTransition(container) {
+    playSE('clear');
     const preview = FOLLOWUP_SETS[followupKey];
     document.getElementById("subtitle").innerHTML = "<ruby>前半<rt>ぜんはん</rt></ruby>しゅうりょう！つぎはお<ruby>仕事<rt>しごと</rt></ruby>とのあいしょうをみるよ！";
 
@@ -468,6 +479,8 @@ function renderTransition(container) {
 }
 
 function startFollowup() {
+    unlockSE();
+    playSE('tap');
     phase = "followup";
     followupIndex = 0;
     fadeAndRender();
@@ -570,6 +583,7 @@ function mergeTraitObject(target, source) {
 }
 
 function showResult() {
+    playSE('fanfare');
     const container = document.getElementById("diagnosis-content");
     const ranking = getResultRanking();
     const primary = RESULT_TYPE_INFO[ranking[0].key];

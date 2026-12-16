@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>アルファベット読み方クイズ</title>
     <script src="ranking.js"></script>
+    <script src="sound.js"></script>
     <style>
         body {
             font-family: "UD Digital Kyokasho-tai-R", "Hiragino Kaku Gothic ProN", sans-serif;
@@ -147,11 +148,32 @@
             text-shadow: 3px 3px 0px white;
         }
 
+        h1 { padding: 0 38px; }
+        .sound-btn {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            z-index: 120;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 2px solid #ffcc80;
+            background: rgba(255,255,255,0.92);
+            color: #ef6c00;
+            font-size: 19px;
+            line-height: 1;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+        }
     </style>
 </head>
 <body>
 
 <div id="game-container">
+    <button id="sound-toggle-btn" class="sound-btn" type="button" aria-label="おとのきりかえ">🔊</button>
     <div id="feedback-mark">⭕</div>
 
     <div id="start-screen" class="screen active">
@@ -175,7 +197,7 @@
     </div>
 
     <div id="quiz-screen" class="screen">
-        <div style="display: flex; justify-content: space-between; padding: 0 10px; color: #777; font-weight: bold;">
+        <div style="display: flex; justify-content: space-between; padding: 0 48px 0 10px; color: #777; font-weight: bold;">
             <span>もんだい</span>
             <span id="progress">1 / 10</span>
         </div>
@@ -195,7 +217,7 @@
         <div style="font-size: 80px; margin: 20px;">💮</div>
         <p style="font-size: 18px;">ぜんぶで 10もん<br>よくがんばったね！</p>
         <button class="btn" 
-            onclick="this.disabled=true; this.innerText='もらいました'; this.style.background='#ccc'; if(typeof showPointGetDialog==='function'){showPointGetDialog(30)}else{alert('ranking.jsを更新してね')}">
+            onclick="playSE('tap'); this.disabled=true; this.innerText='もらいました'; this.style.background='#ccc'; if(typeof showPointGetDialog==='function'){showPointGetDialog(30)}else{alert('ranking.jsを更新してね')}">
             🎁 ポイントをもらう
         </button>
         <button class="action-btn" onclick="startGame(currentMode)">もういちど</button>
@@ -205,6 +227,11 @@
 </div>
 
 <script>
+    // 効果音ヘルパー
+    function unlockSE() { if (window.PapanSE) window.PapanSE.unlock(); }
+    function playSE(name, opts) { if (window.PapanSE) window.PapanSE.play(name, opts); }
+    if (window.PapanSE) window.PapanSE.bindButton('sound-toggle-btn');
+
     // アルファベットデータ
     const alphabetData = [
         { char: 'A', read: 'エー' }, { char: 'B', read: 'ビー' }, { char: 'C', read: 'シー' },
@@ -234,6 +261,8 @@
 
     // mode: 'char' (A->エー), 'read' (エー->A), 'mix' (ランダム)
     function startGame(mode) {
+        unlockSE();
+        playSE('tap');
         if (mode) currentMode = mode;
 
         // 全データからランダムに10問選ぶ
@@ -313,12 +342,14 @@
                 if (val === correctVal) {
                     // 正解！
                     isAnswering = false;
+                    playSE('good');
                     btn.classList.add('correct-bg');
                     showFeedback(true);
                     
                     setTimeout(() => {
                         currentIndex++;
                         if (currentIndex >= 10) {
+                            playSE('fanfare');
                             changeScreen('result-screen');
                         } else {
                             showQuestion();
@@ -326,6 +357,7 @@
                     }, 1000);
                 } else {
                     // 不正解
+                    playSE('miss');
                     btn.classList.add('wrong-bg');
                     showFeedback(false);
                 }

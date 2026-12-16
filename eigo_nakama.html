@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>えいごDEなかまさがし - ぱぱん式</title>
     <script src="ranking.js"></script>
+    <script src="sound.js"></script>
     <script type="module" src="firebase-ranking.js"></script>
     <style>
         body {
@@ -218,12 +219,33 @@
             text-decoration: underline;
             font-size: 16px;
         }
+        #ui-top { padding-right: 62px; }
+        .sound-btn {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            z-index: 40;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 2px solid #ffcc80;
+            background: rgba(255,255,255,0.94);
+            color: #5d4037;
+            font-size: 19px;
+            line-height: 1;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.16);
+        }
     </style>
 </head>
 
 <body>
 
     <div id="game-container">
+        <button id="sound-toggle-btn" class="sound-btn" type="button" aria-label="おとのきりかえ">🔊</button>
 
         <div id="ui-top">
             <div id="score-box">スコア: <span id="score">0</span></div>
@@ -298,6 +320,12 @@
 
     <script>
         // --- カテゴリ定義 ---
+        // 効果音ヘルパー
+        function unlockSE() { if (window.PapanSE) window.PapanSE.unlock(); }
+        function playSE(name, opts) { if (window.PapanSE) window.PapanSE.play(name, opts); }
+        function isSEEnabled() { return !window.PapanSE || window.PapanSE.isEnabled(); }
+        if (window.PapanSE) window.PapanSE.bindButton('sound-toggle-btn');
+
         const CATEGORIES = {
             Animals: { bg: '#FCE4EC', border: '#F48FB1', text: '#880E4F', name: 'Animals', items: ['Dog', 'Cat', 'Bird', 'Lion', '🐶', '🐱', '🐦', '🦁'] },
             Food: { bg: '#FFF9C4', border: '#FBC02D', text: '#F57F17', name: 'Food', items: ['Apple', 'Banana', 'Cake', 'Egg', '🍎', '🍌', '🍰', '🥚'] },
@@ -473,6 +501,8 @@
 
         // --- ゲームの初期化・ループ ---
         function startGame() {
+            unlockSE();
+            playSE('tap');
             // iOS等での音声読み上げ許可
             let u = new SpeechSynthesisUtterance("");
             u.volume = 0; window.speechSynthesis.speak(u);
@@ -510,6 +540,7 @@
         }
 
         function togglePause() {
+            if (gameState === 'PLAYING' || gameState === 'PAUSED') playSE('tap');
             if (gameState === 'PLAYING') {
                 gameState = 'PAUSED';
                 document.getElementById('pause-screen').style.display = 'flex';
@@ -527,6 +558,7 @@
         }
 
         function showGameOver() {
+            playSE('gameover');
             document.getElementById('gameover-screen').style.display = 'flex';
             document.getElementById('final-score').innerText = score;
 
@@ -604,12 +636,15 @@
             });
             if (canMove(activePiece.x, activePiece.y, newBlocks)) {
                 activePiece.blocks = newBlocks;
+                playSE('tap');
             } else if (canMove(activePiece.x - 1, activePiece.y, newBlocks)) {
                 activePiece.x -= 1;
                 activePiece.blocks = newBlocks;
+                playSE('tap');
             } else if (canMove(activePiece.x + 1, activePiece.y, newBlocks)) {
                 activePiece.x += 1;
                 activePiece.blocks = newBlocks;
+                playSE('tap');
             }
         }
 
@@ -621,12 +656,15 @@
             });
             if (canMove(activePiece.x, activePiece.y, newBlocks)) {
                 activePiece.blocks = newBlocks;
+                playSE('tap');
             } else if (canMove(activePiece.x - 1, activePiece.y, newBlocks)) {
                 activePiece.x -= 1;
                 activePiece.blocks = newBlocks;
+                playSE('tap');
             } else if (canMove(activePiece.x + 1, activePiece.y, newBlocks)) {
                 activePiece.x += 1;
                 activePiece.blocks = newBlocks;
+                playSE('tap');
             }
         }
 
@@ -677,6 +715,7 @@
             isSoftDropping = false;
             softDropTimer = 0;
 
+            if (!gameOverCheck) playSE('wall');
             if (gameOverCheck) {
                 forceGameOver();
             } else {
@@ -753,6 +792,7 @@
                     }
                 }
                 score += points;
+                playSE('hit', { combo: Math.min(chainCount - 1, 5) });
 
                 // Web Speech API 発音
                 let catArr = Array.from(matchedCategories);
@@ -760,7 +800,7 @@
                     let catName = CATEGORIES[catArr[0]].name;
                     let utterance = new SpeechSynthesisUtterance(catName);
                     utterance.lang = 'en-US';
-                    window.speechSynthesis.speak(utterance);
+                    if (isSEEnabled()) window.speechSynthesis.speak(utterance);
                 }
 
                 // アンちゃんの演出
@@ -961,7 +1001,7 @@
 
             let utterance = new SpeechSynthesisUtterance(msg);
             utterance.lang = 'en-US';
-            window.speechSynthesis.speak(utterance);
+            if (isSEEnabled()) window.speechSynthesis.speak(utterance);
 
             setTimeout(() => {
                 area.classList.remove('show');

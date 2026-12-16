@@ -8,6 +8,7 @@
     <meta name="description" content="漢字の画数や意味でカードを出しあってバトル！1〜6年生の漢字カードで勝負しよう。">
     <script src="ranking.js"></script>
     <script src="sugoroku/mission.js"></script>
+    <script src="sound.js"></script>
     <!-- 全学年の漢字データを静的に読み込む -->
     <script src="kanji/grade1.js"></script>
     <script src="kanji/grade2.js"></script>
@@ -775,12 +776,35 @@
         .hand-cards.locked .kanji-card {
             pointer-events: none;
         }
+        .container { position: relative; }
+        .game-title { padding: 0 38px; }
+        .game-header { padding-right: 54px; }
+        .sound-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            z-index: 600;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 2px solid #ffcc80;
+            background: rgba(255,255,255,0.92);
+            color: #e65100;
+            font-size: 19px;
+            line-height: 1;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+        }
     </style>
 </head>
 
 <body>
 
 <div class="container">
+    <button id="sound-toggle-btn" class="sound-btn" type="button" aria-label="おとのきりかえ">🔊</button>
 
     <!-- ============================
          スタート画面
@@ -901,6 +925,11 @@
     // =============================================
 
     // 選択した学年（デフォルト1）
+    // 効果音ヘルパー
+    function unlockSE() { if (window.PapanSE) window.PapanSE.unlock(); }
+    function playSE(name, opts) { if (window.PapanSE) window.PapanSE.play(name, opts); }
+    if (window.PapanSE) window.PapanSE.bindButton('sound-toggle-btn');
+
     let selectedGrade = 1;
 
     // 学年ごとのカードデータ（外部JSをロード後に格納）
@@ -932,6 +961,8 @@
     ];
 
     function selectGrade(grade) {
+        unlockSE();
+        playSE('tap');
         selectedGrade = grade;
         document.querySelectorAll('.grade-btn').forEach(btn => {
             btn.classList.toggle('selected', Number(btn.dataset.grade) === grade);
@@ -954,6 +985,8 @@
     // ゲームスタート
     // =============================================
     function gameStart() {
+        unlockSE();
+        playSE('tap');
         kanjiData = getGradeData(selectedGrade);
         if (!kanjiData || kanjiData.length < 10) {
             alert('データがみつかりません。\nページをリロードしてみてください。');
@@ -1129,12 +1162,14 @@
 
         const banner = document.getElementById('result-banner');
         if (isCorrect) {
+            playSE('clear');
             lastPlayResult = "correct";
             correctAnswersCount++;
             document.getElementById('player-score').textContent = correctAnswersCount;
             banner.className = 'result-banner result-win animate-pop';
             banner.innerHTML = `🎉 せいかい！`;
         } else {
+            playSE('miss');
             lastPlayResult = "wrong";
             banner.className = 'result-banner result-lose animate-pop';
             banner.innerHTML = `💦 ちがうよ！（正解は「${q.targetCard.kanji}」）`;
@@ -1159,6 +1194,7 @@
     }
 
     function nextRound() {
+        playSE('tap');
         const tooltip = document.getElementById('hint-tooltip');
         tooltip.classList.remove('show');
 
@@ -1177,6 +1213,7 @@
     function showEnding() {
         document.getElementById('game-screen').style.display    = 'none';
         document.getElementById('ending-screen').style.display = 'block';
+        playSE(correctAnswersCount >= 4 ? 'fanfare' : 'clear');
 
         let emoji, title;
         if (correctAnswersCount >= 10)     { emoji = '👑'; title = 'かんぺきしょう！'; }
@@ -1197,6 +1234,7 @@
     // =============================================
     function getPoint() {
         // タイプD: 成績連動（正解数 × 5ポイント）
+        playSE('tap');
         const point = correctAnswersCount * 5;
         document.getElementById('point-btn').disabled = true;
         document.getElementById('point-btn').textContent = '🎁　もらったよ！';
@@ -1231,10 +1269,16 @@
         }, 50);
 
         let elapsed = 0;
+        let lastBeepSec = 4;
         questionTimer = setInterval(() => {
             elapsed += 0.1;
             if (TIME_LIMIT - elapsed <= 3) {
                 bar.classList.add('danger');
+                const secLeft = Math.ceil(TIME_LIMIT - elapsed);
+                if (secLeft > 0 && secLeft < lastBeepSec) {
+                    lastBeepSec = secLeft;
+                    if (window.PapanSE) window.PapanSE.tone({ freq: 880, dur: 0.05, type: 'sine', gain: 0.08 });
+                }
             }
             if (elapsed >= TIME_LIMIT) {
                 clearInterval(questionTimer);
@@ -1256,6 +1300,7 @@
     }
 
     function onTimeUp() {
+        playSE('miss');
         stopTimer();
         document.getElementById('hand-cards').classList.add('locked');
         

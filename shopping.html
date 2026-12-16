@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ぴったり払おう | ピッピ商店</title>
     <script src="ranking.js"></script>
+    <script src="sound.js"></script>
     <style>
         body {
             font-family: "UD Digital Kyokasho-tai-R", sans-serif;
@@ -460,10 +461,36 @@
             text-decoration: none;
             font-size: 14px;
         }
+
+        /* 効果音トグルボタン */
+        .sound-toggle-btn {
+            position: fixed;
+            top: 12px;
+            right: 12px;
+            z-index: 300;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            border: 2px solid rgba(0, 0, 0, 0.12);
+            background: rgba(255, 255, 255, 0.92);
+            font-size: 1.25rem;
+            cursor: pointer;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.15);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+            line-height: 1;
+            transition: transform 0.15s;
+        }
+        .sound-toggle-btn:active {
+            transform: scale(0.92);
+        }
     </style>
 </head>
 
 <body>
+    <button id="sound-toggle-btn" class="sound-toggle-btn" type="button" aria-label="効果音の切り替え">🔊</button>
 
     <!-- スタート画面 -->
     <div id="start-screen" class="start-screen">
@@ -502,7 +529,7 @@
             </div>
 
             <div class="action-area">
-                <button class="act-btn btn-reset" onclick="resetTray()">やりなおし</button>
+                <button class="act-btn btn-reset" onclick="playSE('tap'); resetTray()">やりなおし</button>
                 <button class="act-btn btn-pay" onclick="checkPayment()">はい、どうぞ！</button>
             </div>
 
@@ -528,6 +555,13 @@
     </div>
 
     <script>
+        // 共通効果音ヘルパーとボタン初期化
+        function unlockSE() { if (window.PapanSE) window.PapanSE.unlock(); }
+        function playSE(name, opts) { if (window.PapanSE) window.PapanSE.play(name, opts); }
+        if (window.PapanSE) {
+            window.PapanSE.bindButton(document.getElementById('sound-toggle-btn'));
+        }
+
         const ITEMS = [
             { icon: '🍎', name: 'りんご' }, { icon: '🍌', name: 'バナナ' }, { icon: '🍇', name: 'ぶどう' },
             { icon: '🍞', name: 'パン' }, { icon: '🍰', name: 'ケーキ' }, { icon: '🍬', name: 'アメ' },
@@ -544,6 +578,8 @@
 
         // スタート画面でのレベル選択（ゲームは開始しない）
         function selectLevel(lv) {
+            unlockSE();
+            playSE('tap');
             currentLevel = lv;
             // スタート画面のボタン表示を更新
             document.querySelectorAll('#start-screen .lvl-btn').forEach((b, i) => {
@@ -553,6 +589,8 @@
 
         // スタートボタンが押されたらゲーム開始
         function startGameFromScreen() {
+            unlockSE();
+            playSE('tap');
             document.getElementById('start-screen').style.display = 'none';
             updateWalletDisplay();
             startGame();
@@ -560,6 +598,7 @@
 
         // もういっかい → スタート画面に戻る
         function backToStart() {
+            playSE('tap');
             document.getElementById('game-area').style.display = 'block';
             document.getElementById('result-area').style.display = 'none';
             document.getElementById('start-screen').style.display = 'flex';
@@ -642,6 +681,8 @@
         }
 
         function addToTray(val) {
+            unlockSE();
+            playSE('pickup');
             // トレイに追加
             currentTrayTotal += val;
             document.getElementById('current-total').innerText = currentTrayTotal;
@@ -649,6 +690,7 @@
             const el = createMoneyElement(val);
             // トレイのコインをクリックすると消せるようにする
             el.onclick = function () {
+                playSE('tap');
                 this.remove();
                 currentTrayTotal -= val;
                 document.getElementById('current-total').innerText = currentTrayTotal;
@@ -671,19 +713,23 @@
 
         function checkPayment() {
             if (currentTrayTotal === targetAmount) {
+                playSE('good');
                 document.getElementById('pippi-msg').innerText = "ちょうどだね！ありがとう！";
                 // playSound('correct');
                 setTimeout(nextQuestion, 800);
             } else if (currentTrayTotal > targetAmount) {
+                playSE('miss');
                 document.getElementById('pippi-msg').innerText = "おおいよ！ おつりは ないよ";
                 alert("おおいよ！\nぴったり 払ってね。");
             } else {
+                playSE('miss');
                 document.getElementById('pippi-msg').innerText = "あれ？ お金がたりないよ";
                 alert("お金が たりないよ！");
             }
         }
 
         function finishGame() {
+            playSE('fanfare');
             const endTime = Date.now();
             const timeSec = ((endTime - startTime) / 1000).toFixed(1);
 

@@ -1,6 +1,11 @@
 (function () {
     "use strict";
 
+    // 効果音ヘルパー
+    function unlockSE() { if (window.PapanSE) window.PapanSE.unlock(); }
+    function playSE(name, opts) { if (window.PapanSE) window.PapanSE.play(name, opts); }
+    if (window.PapanSE) window.PapanSE.bindButton("sound-toggle-btn");
+
     let stage = window.PapanCrosswordStages[0];
     const gameId = "word_crossword";
     const progressKey = "papan_crossword_progress_v2";
@@ -158,9 +163,10 @@
         selectEntry(unsolved || entryIds[0]);
     }
 
-    function selectEntry(entryId) {
+    function selectEntry(entryId, silent = false) {
         const entry = stage.entries.find(item => item.id === entryId);
         if (!entry) return;
+        if (!silent) playSE("tap");
         activeEntryId = entryId;
         feedbackEl.textContent = solvedEntries.has(entryId) ? "せいかいした ことばだよ！" : "";
         activeLabelEl.textContent = `${directionLabel[entry.direction]} ${entry.number} の こたえ`;
@@ -221,6 +227,7 @@
         });
         if (index < 0) return;
         activeDraft[index] = letter;
+        playSE("tap");
         syncDraftToGrid(entry);
     }
 
@@ -233,6 +240,7 @@
             const locked = memberships.some(id => solvedEntries.has(id));
             if (activeDraft[index] && !locked) {
                 activeDraft[index] = "";
+                playSE("tap");
                 break;
             }
         }
@@ -269,9 +277,15 @@
             renderClueStates();
             renderLetterBank(letterBankEl, entry.letters, addActiveLetter, true);
             updateControls();
-            if (solvedEntries.size === stage.entries.length) unlockKeyword();
-            else window.setTimeout(selectNextUnsolved, 650);
+            if (solvedEntries.size === stage.entries.length) {
+                playSE("clear");
+                unlockKeyword();
+            } else {
+                playSE("good");
+                window.setTimeout(selectNextUnsolved, 650);
+            }
         } else {
+            playSE("miss");
             feedbackEl.textContent = "おしい！ マスの もじも てがかりにしてね。";
             feedbackEl.className = "feedback wrong";
             document.getElementById("answer-panel").classList.remove("shake");
@@ -282,7 +296,7 @@
 
     function selectNextUnsolved() {
         const next = stage.entries.find(entry => !solvedEntries.has(entry.id));
-        if (next) selectEntry(next.id);
+        if (next) selectEntry(next.id, true);
     }
 
     function renderClueStates() {
@@ -340,6 +354,7 @@
     function addKeywordLetter(letter) {
         if (stageCleared || keywordDraft.length >= stage.keyword.answer.length) return;
         keywordDraft.push(letter);
+        playSE("tap");
         keywordFeedbackEl.textContent = "";
         renderKeywordSlots();
         updateKeywordControls();
@@ -347,6 +362,7 @@
 
     function eraseKeywordLetter() {
         if (stageCleared) return;
+        if (keywordDraft.length > 0) playSE("tap");
         keywordDraft.pop();
         renderKeywordSlots();
         updateKeywordControls();
@@ -361,6 +377,7 @@
     function checkKeyword() {
         if (keywordDraft.join("") === stage.keyword.answer) {
             stageCleared = true;
+            playSE("fanfare");
             earnedPoints += stage.keywordReward;
             updateSummary();
             keywordFeedbackEl.textContent = `だいせいかい！ ＋${stage.keywordReward}ポイント`;
@@ -371,6 +388,7 @@
             document.getElementById("clear-keyword").textContent = `「${stage.keyword.answer}」`;
             window.setTimeout(() => { clearModal.hidden = false; }, 450);
         } else {
+            playSE("miss");
             keywordFeedbackEl.textContent = "じゅんばんを もういちど たしかめよう。";
             keywordFeedbackEl.className = "feedback wrong";
         }
@@ -414,6 +432,8 @@
     }
 
     function selectUser(name) {
+        unlockSE();
+        playSE("tap");
         selectedUser = name;
         localStorage.setItem(lastUserKey, name);
         userMessageEl.textContent = "";
@@ -485,6 +505,8 @@
     function selectLevel(level) {
         const stages = window.PapanCrosswordStages.filter(item => item.gradeBand === level);
         if (!stages.length) return;
+        unlockSE();
+        playSE("tap");
         selectedLevel = level;
         selectedStageId = stages[0].id;
         document.querySelectorAll(".level-button[data-level]").forEach(button => {
@@ -498,6 +520,8 @@
 
     function selectStage(stageId) {
         if (!window.PapanCrosswordStages.some(item => item.id === stageId && item.gradeBand === selectedLevel)) return;
+        unlockSE();
+        playSE("tap");
         selectedStageId = stageId;
         updateMenuState();
     }
@@ -525,6 +549,8 @@
         if (!selectedUser) return;
         const selectedStage = window.PapanCrosswordStages.find(item => item.id === selectedStageId);
         if (!selectedStage) return;
+        unlockSE();
+        playSE("tap");
         stage = selectedStage;
         cellMap = buildCellMap();
         localStorage.setItem(lastUserKey, selectedUser);
@@ -573,6 +599,7 @@
     function claimReward() {
         if (rewardClaimed || rewardFlowActive) return;
         rewardFlowActive = true;
+        playSE("tap");
         const button = document.getElementById("reward-button");
         button.disabled = true;
         button.textContent = "うけとり がめんを ひらいています";

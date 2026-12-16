@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>おしごとクイズ | ぱぱん式</title>
     <script src="../ranking.js"></script>
+    <script src="../sound.js"></script>
     <style>
         * {
             box-sizing: border-box;
@@ -361,10 +362,36 @@
                 font-size: 17px;
             }
         }
+
+        /* 効果音トグルボタン */
+        .sound-toggle-btn {
+            position: fixed;
+            top: 12px;
+            right: 12px;
+            z-index: 1200;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            border: 2px solid rgba(0, 0, 0, 0.12);
+            background: rgba(255, 255, 255, 0.92);
+            font-size: 1.25rem;
+            cursor: pointer;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.15);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+            line-height: 1;
+            transition: transform 0.15s;
+        }
+        .sound-toggle-btn:active {
+            transform: scale(0.92);
+        }
     </style>
 </head>
 
 <body>
+    <button id="sound-toggle-btn" class="sound-toggle-btn" type="button" aria-label="効果音の切り替え">🔊</button>
     <div class="container">
         <div class="top-links">
             <a href="../index.html" class="home-btn">← トップにもどる</a>
@@ -436,6 +463,13 @@
     </div>
 
     <script>
+        // 共通効果音ヘルパーとボタン初期化
+        function unlockSE() { if (window.PapanSE) window.PapanSE.unlock(); }
+        function playSE(name, opts) { if (window.PapanSE) window.PapanSE.play(name, opts); }
+        if (window.PapanSE) {
+            window.PapanSE.bindButton(document.getElementById('sound-toggle-btn'));
+        }
+
         const QUESTION_POOL = [
             { prompt: 'びょういんで びょうきや けがを なおす', correct: 'いしゃ', choices: ['いしゃ', 'だいく', 'ようちえんの せんせい', 'パイロット'] },
             { prompt: 'むしばを なおしたり はを みる', correct: 'しかい', choices: ['しかい', 'けいさつかん', 'うんてんしゅ', 'かしゅ'] },
@@ -525,6 +559,8 @@
         }
 
         function startQuiz() {
+            unlockSE();
+            playSE('tap');
             currentQuestions = shuffleArray(QUESTION_POOL).slice(0, QUESTIONS_PER_GAME).map(function (question) {
                 return {
                     prompt: question.prompt,
@@ -580,6 +616,7 @@
 
             const question = currentQuestions[currentQuestionIndex];
             const isCorrect = selectedChoice === question.correct;
+            playSE(isCorrect ? 'good' : 'miss');
             if (isCorrect) {
                 correctCount += 1;
             }
@@ -625,6 +662,7 @@
             if (!isAnswered) {
                 return;
             }
+            playSE('tap');
 
             currentQuestionIndex += 1;
             if (currentQuestionIndex >= QUESTIONS_PER_GAME) {
@@ -638,6 +676,7 @@
         function showResult() {
             earnedPoints = correctCount * POINTS_PER_CORRECT;
             changeScreen('result-screen');
+            playSE(correctCount >= 7 ? 'fanfare' : 'clear');
             document.getElementById('progress-fill').style.width = '100%';
 
             const resultEmoji = correctCount === QUESTIONS_PER_GAME ? '🏆' : (correctCount >= 7 ? '🎉' : (correctCount >= 4 ? '😊' : '🌱'));
@@ -666,6 +705,7 @@
             if (pointsClaimed || earnedPoints <= 0) {
                 return;
             }
+            playSE('tap');
             pointsClaimed = true;
 
             const pointButton = document.getElementById('point-btn');

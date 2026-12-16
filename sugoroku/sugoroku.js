@@ -1,5 +1,9 @@
 /* sugoroku.js - ミッションすごろく ゲームロジック */
 
+// 共通効果音ヘルパー
+function unlockSE() { if (window.PapanSE) window.PapanSE.unlock(); }
+function playSE(name, opts) { if (window.PapanSE) window.PapanSE.play(name, opts); }
+
 // ===============================================
 // マスの座標定義（%指定。ボードエリアに対する相対位置）
 // S字ルート: 左下スタート → 右上ゴール
@@ -57,6 +61,9 @@ let isAnimating  = false;
 // 初期化
 // ===============================================
 window.addEventListener('DOMContentLoaded', () => {
+    if (window.PapanSE) {
+        window.PapanSE.bindButton(document.getElementById('sound-toggle-btn'));
+    }
     buildBoard();
     showUserSelectOverlay();
 });
@@ -142,6 +149,8 @@ function showUserSelectOverlay() {
 }
 
 function selectUser(userName) {
+    unlockSE();
+    playSE('tap');
     currentUser = userName;
     document.getElementById('user-select-overlay').classList.add('hidden');
     updateHeaderUI();
@@ -264,6 +273,8 @@ async function advanceOne() {
     if (stock <= 0) return;
 
     isAnimating = true;
+    unlockSE();
+    playSE('bounce');
     document.getElementById('advance-btn').disabled = true;
 
     // ① ストックを -1
@@ -304,9 +315,11 @@ async function showAutoAdvanceEvent(currentPos, msg) {
     const popup = document.getElementById('event-popup');
     document.getElementById('event-msg').textContent = msg;
     popup.classList.remove('hidden');
+    playSE('pickup');
 
     await new Promise(resolve => {
         document.getElementById('event-close-btn').onclick = () => {
+            playSE('bounce');
             popup.classList.add('hidden');
             resolve();
         };
@@ -351,6 +364,8 @@ async function showDiceSequence(currentSquare) {
     });
 
     // アニメーション開始
+    unlockSE();
+    playSE('tap');
     rollBtn.style.display = 'none';
     waitText.textContent = 'ドキドキ……';
     diceEl.classList.add('rolling');
@@ -360,11 +375,13 @@ async function showDiceSequence(currentSquare) {
     const rollInterval = setInterval(() => {
         const r = Math.floor(Math.random() * 6) + 1;
         diceEl.setAttribute('data-val', r);
+        if (window.PapanSE) window.PapanSE.tone(420 + r * 60, 0.04, 'triangle', 0.12);
         t += 150;
         if (t >= 1000) {
             clearInterval(rollInterval);
             diceEl.setAttribute('data-val', diceResult);
             diceEl.classList.remove('rolling');
+            playSE('pickup');
         }
     }, 150);
 
@@ -380,9 +397,11 @@ async function showGoalSequence() {
     // ゴールおめでとうポップアップ
     const goalPop = document.getElementById('goal-popup');
     goalPop.classList.remove('hidden');
+    playSE('fanfare');
     // ボタンを押すまで待つ
     await new Promise(resolve => {
         document.getElementById('goal-next-btn').onclick = () => {
+            playSE('tap');
             goalPop.classList.add('hidden');
             resolve();
         };
@@ -410,6 +429,8 @@ async function showGoalSequence() {
         rollBtn.onclick = resolve;
     });
 
+    unlockSE();
+    playSE('tap');
     rollBtn.style.display = 'none';
     waitText.textContent = 'ドキドキ……';
     diceEl.classList.add('rolling');
@@ -418,11 +439,13 @@ async function showGoalSequence() {
     const rollInterval = setInterval(() => {
         const r = Math.floor(Math.random() * 6) + 1;
         diceEl.setAttribute('data-val', r);
+        if (window.PapanSE) window.PapanSE.tone(420 + r * 60, 0.04, 'triangle', 0.12);
         t += 150;
         if (t >= 1000) {
             clearInterval(rollInterval);
             diceEl.setAttribute('data-val', diceResult);
             diceEl.classList.remove('rolling');
+            playSE('pickup');
         }
     }, 150);
 
@@ -445,6 +468,7 @@ async function showRewardPopup(diceResult, donguri, isGoal) {
         : `どんぐり ${donguri}こ ゲット！`;
 
     popup.classList.remove('hidden');
+    playSE(isGoal ? 'fanfare' : 'clear');
 
     // ユーザー名に対してどんぐりを付与
     if (typeof addDonguri === 'function') {
@@ -453,6 +477,7 @@ async function showRewardPopup(diceResult, donguri, isGoal) {
 
     await new Promise(resolve => {
         document.getElementById('reward-close-btn').onclick = () => {
+            playSE('tap');
             popup.classList.add('hidden');
             resolve();
         };
@@ -462,7 +487,10 @@ async function showRewardPopup(diceResult, donguri, isGoal) {
 // ===============================================
 // ミッションリスト表示
 // ===============================================
-document.getElementById('mission-list-btn').addEventListener('click', showMissionList);
+document.getElementById('mission-list-btn').addEventListener('click', () => {
+    playSE('tap');
+    showMissionList();
+});
 
 function showMissionList() {
     if (!currentUser) { showUserSelectOverlay(); return; }
@@ -508,6 +536,7 @@ function showMissionList() {
 }
 
 document.getElementById('mission-popup-close').addEventListener('click', () => {
+    playSE('tap');
     document.getElementById('mission-popup').classList.add('hidden');
 });
 
@@ -522,6 +551,7 @@ document.getElementById('mission-popup').addEventListener('click', (e) => {
 // ユーザー切り替えボタン
 // ===============================================
 document.getElementById('change-user-btn').addEventListener('click', () => {
+    playSE('tap');
     showUserSelectOverlay();
 });
 

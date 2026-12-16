@@ -14,7 +14,12 @@
     const els = {};
     let activeRuleGroup = null;
 
+    // 効果音ヘルパー
+    function unlockSE() { if (window.PapanSE) window.PapanSE.unlock(); }
+    function playSE(name, opts) { if (window.PapanSE) window.PapanSE.play(name, opts); }
+
     function init() {
+        if (window.PapanSE) window.PapanSE.bindButton("sound-toggle-btn");
         bindElements();
         renderAssets();
         renderCommandButtons();
@@ -71,6 +76,8 @@
     function bindEvents() {
         els.startBtn.addEventListener("click", () => {
             if (!requireCurrentUser()) return;
+            unlockSE();
+            playSE("tap");
             els.homeScreen.classList.remove("active");
             els.labScreen.classList.add("active");
             canvasApi.drawStage();
@@ -160,6 +167,8 @@
         if (!users.includes(name)) {
             saveStoredLabUsers([...users, name]);
         }
+        unlockSE();
+        playSE("tap");
         state.currentUserName = name;
         localStorage.setItem(CURRENT_USER_KEY, name);
         updateCurrentUserDisplay();
@@ -209,16 +218,20 @@
                 setStatus("まずキャラをおいてね");
                 return;
             }
+            unlockSE();
+            playSE("good");
             canvasApi.play();
             setStatus("再生中");
     }
 
     function pauseStage() {
+        playSE("tap");
         canvasApi.pause();
         setStatus("とめたよ");
     }
 
     function resetStage() {
+        playSE("tap");
         canvasApi.reset();
         setStatus("さいしょの場所にもどしたよ");
         updateSelectedPanel();
@@ -233,6 +246,8 @@
             button.dataset.assetId = asset.id;
             button.innerHTML = `<img src="${asset.src}" alt=""><span>${asset.label}</span>`;
             button.addEventListener("click", () => {
+                unlockSE();
+                playSE("tap");
                 state.selectedAssetId = asset.id;
                 updateAssetActiveState();
                 setStatus(`${asset.label}をえらんだよ`);
@@ -309,6 +324,7 @@
         const object = requireSelectedObject();
         if (!object) return;
         object.commands.push(window.cloneCommand(command));
+        playSE("hit", { combo: 0 });
         updateSelectedPanel();
         setStatus(`${object.label}に「${command.label}」をつけたよ`);
     }
@@ -319,6 +335,7 @@
         const cloned = window.cloneCommand(command);
         if (cloned.direction) cloned.startDirection = cloned.direction;
         object.loops.push(cloned);
+        playSE("hit", { combo: 0 });
         updateSelectedPanel();
         setStatus(`${object.label}に「${command.label}」をつけたよ`);
     }
@@ -327,6 +344,7 @@
         const object = requireSelectedObject();
         if (!object) return;
         object.rules.push(window.cloneCommand(command));
+        playSE("hit", { combo: 0 });
         updateSelectedPanel();
         setStatus(`${object.label}に「${command.label}」をつけたよ`);
     }
@@ -442,6 +460,7 @@
             setStatus("けすキャラをえらんでね");
             return;
         }
+        playSE("tap");
         state.objects = state.objects.filter((item) => item.id !== object.id);
         state.selectedObjectId = state.objects.length ? state.objects[state.objects.length - 1].id : null;
         canvasApi.drawStage();
@@ -450,6 +469,7 @@
     }
 
     function clearAll() {
+        playSE("tap");
         canvasApi.pause();
         state.objects = [];
         state.effects = [];
@@ -463,6 +483,7 @@
 
     function claimPoint() {
         if (state.rewardClaimed) return;
+        playSE("tap");
         if (typeof showPointGetDialog === "function") {
             els.pointBtn.disabled = true;
             els.pointBtn.textContent = "えらんでね";
@@ -538,7 +559,9 @@
         refresh: updateSelectedPanel,
         setModeLabel,
         setObjectsFromData,
-        setStatus
+        setStatus,
+        unlockSE,
+        playSE
     };
 
     document.addEventListener("DOMContentLoaded", init);

@@ -417,3 +417,26 @@ body {
     .scene-title { font-size: 1.3rem; }
     .btn { font-size: 1rem; padding: 14px; }
 }
+
+/* ---------- 効果音トグルボタン ---------- */
+.sound-toggle-btn {
+    margin-left: auto;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: 2px solid rgba(255, 255, 255, 0.7);
+    background: rgba(255, 255, 255, 0.2);
+    color: white;
+    font-size: 1.1rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    line-height: 1;
+    flex-shrink: 0;
+    transition: transform 0.12s;
+}
+.sound-toggle-btn:active {
+    transform: scale(0.92);
+}

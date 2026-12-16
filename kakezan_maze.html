@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>かけざんめいろたんけん - ぱぱん式</title>
     <script src="ranking.js"></script>
+    <script src="sound.js"></script>
     <style>
         /* UI統一ルールに基づくベース設定 */
         * {
@@ -618,12 +619,31 @@
                 border-radius: 12px;
             }
         }
+
+        /* 効果音オン・オフボタン */
+        .sound-top-bar {
+            display: flex;
+            justify-content: flex-end;
+            margin-bottom: 4px;
+        }
+        .sound-toggle-btn {
+            background: #e8f5e9;
+            color: #2e7d32;
+            border: 2px solid #81c784;
+            border-radius: 999px;
+            padding: 4px 12px;
+            font-size: 0.82rem;
+            font-weight: bold;
+            font-family: inherit;
+            cursor: pointer;
+        }
     </style>
 </head>
 
 <body>
 
     <div class="container">
+        <div class="sound-top-bar"><button type="button" id="sound-toggle-btn" class="sound-toggle-btn" aria-label="効果音のオン・オフ"></button></div>
         <!-- ① トップ（段えらび）画面 -->
         <section id="menu-screen" class="screen active">
             <h1>🌲 かけざん めいろたんけん</h1>
@@ -723,6 +743,7 @@
         // --- 効果音（Web Audio API で軽快な音を合成） ---
         let audioCtx = null;
         function playTone(type) {
+            if (window.PapanSE && !window.PapanSE.isEnabled()) return;
             try {
                 if (!audioCtx) {
                     audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -1509,6 +1530,7 @@
 
         // --- ゲーム開始・リトライ・終了 ---
         function startGame(dan) {
+            if (window.PapanSE) { window.PapanSE.unlock(); window.PapanSE.play('tap'); }
             selectedDan = dan;
             allProblems = generateFifteenProblems(dan);
             currentStage = 0;
@@ -1529,11 +1551,13 @@
         }
 
         function backToMenu() {
+            if (window.PapanSE) window.PapanSE.play('tap');
             stopTimer();
             showScreen('menu-screen');
         }
 
         function finishGame() {
+            if (window.PapanSE) window.PapanSE.play('fanfare');
             const finalSec = getElapsedSeconds();
             const modeName = (selectedDan === 0) ? '🌟 ミックス（1〜9の段）' : `${selectedDan}の段`;
 
@@ -1559,6 +1583,8 @@
                 }
             }, 250);
         }
+
+        if (window.PapanSE) window.PapanSE.bindButton(document.getElementById('sound-toggle-btn'));
     </script>
 </body>
 
