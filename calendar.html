@@ -279,6 +279,10 @@
                 opt.innerText = u;
                 select.appendChild(opt);
             });
+            const active = (typeof getActiveUser === 'function') ? getActiveUser() : '';
+            if (active && users.includes(active)) {
+                select.value = active;
+            }
             renderCalendar();
         };
 
@@ -302,6 +306,7 @@
                 body.innerHTML = '<div style="grid-column:1/8; padding:30px; color:#aaa;">なまえを えらんでね</div>';
                 return;
             }
+            if (typeof setActiveUser === 'function') setActiveUser(userName);
 
             const allStamps = getAllStamps();
             const userStamps = allStamps[userName] || {};

@@ -162,7 +162,7 @@
     function renderUsers() {
         const users = typeof getUserNames === "function" ? getUserNames() : [];
         const userList = $("user-list");
-        const lastUser = localStorage.getItem(LAST_USER_KEY) || "";
+        const lastUser = (typeof getActiveUser === "function" ? getActiveUser() : "") || localStorage.getItem(LAST_USER_KEY) || "";
 
         if (users.length === 0) {
             userList.innerHTML = `<div class="empty-users">まだユーザーがいません。なまえをとうろくしてはじめよう。</div>`;
@@ -189,6 +189,7 @@
         }
         state.userName = userName;
         localStorage.setItem(LAST_USER_KEY, userName);
+        if (typeof setActiveUser === "function") setActiveUser(userName);
         $("selected-user-label").textContent = userName;
         renderUsers();
         renderSubjects();
@@ -202,11 +203,8 @@
         const name = input.value.trim();
         if (!name) return;
 
-        if (typeof addPoints === "function") {
-            addPoints(name, 1);
-            const points = JSON.parse(localStorage.getItem("papan_points_v1") || "{}");
-            points[name] = Math.max(0, (points[name] || 0) - 1);
-            localStorage.setItem("papan_points_v1", JSON.stringify(points));
+        if (typeof window.registerUser === "function") {
+            window.registerUser(name);
         }
 
         input.value = "";

@@ -373,7 +373,7 @@
                 users.forEach(u => {
                     const opt = document.createElement('option');
                     opt.value = u; opt.innerText = u;
-                    select.appendChild(opt);
+                    select.appendChild(opt); if (typeof getActiveUser === 'function' && u === getActiveUser()) { opt.selected = true; setTimeout(loadRoom, 0); }
                 });
             }
         };
@@ -387,13 +387,29 @@
                 document.getElementById('room-content').style.display = 'none';
                 return;
             }
-            document.getElementById('room-content').style.display = 'block';
+            document.getElementById('room-content').style.display = 'block'; if (typeof setActiveUser === 'function') setActiveUser(userName);
 
             const allData = getUserData();
             const userData = allData[userName] || {};
 
             // 描画関数を呼ぶ
             renderRoom(userData, userName);
+        }
+
+        // アセットIDのホワイトリスト（外部データ経由のパス注入防止）
+        const ALLOWED_AVATARS = new Set([
+            'none',
+            ...Array.from({ length: 9 }, (_, i) => `boy_${String(i + 1).padStart(2, '0')}`),
+            ...Array.from({ length: 5 }, (_, i) => `girl_short_${String(i + 1).padStart(2, '0')}`),
+            ...Array.from({ length: 7 }, (_, i) => `girl_long_${String(i + 1).padStart(2, '0')}`)
+        ]);
+        const ALLOWED_ROOMS = new Set(['none', 'room_01', 'room_02', 'room_03', 'room_04', 'room_05']);
+        const ALLOWED_FURNITURE = new Set(['table_01', 'table_02', 'table_03', 'table_04', 'table_05', 'an_doll', 'hi_doll']);
+        const ALLOWED_WALL_ITEMS = new Set(['shield_silver', 'shield_gold', 'pic_01', 'pic_02']);
+
+        function sanitizeAssetId(id, allowedSet, fallback = null) {
+            const str = String(id ?? '');
+            return allowedSet.has(str) ? str : fallback;
         }
 
         // ★共通の描画関数 (データをもらって画面に表示するだけ)
@@ -409,11 +425,11 @@
 
             // アバター (訪問データの場合は data.avatar、ローカルの場合は data.current)
             // どちらにも対応できるように調整
-            const avatarId = data.avatar || data.current || 'none';
+            const avatarId = sanitizeAssetId(data.avatar || data.current, ALLOWED_AVATARS, 'none');
             avatarImg.src = `images/avatar/${avatarId}.webp`;
 
             // 壁紙
-            const roomId = data.bg || data.currentRoom || 'none';
+            const roomId = sanitizeAssetId(data.bg || data.currentRoom, ALLOWED_ROOMS, 'none');
             if (roomId === 'none') {
                 roomBg.style.backgroundImage = 'none';
             } else {
@@ -439,17 +455,19 @@
                 return item ? item.width : 310;
             };
 
-            if (furniture.left) {
-                furnLeft.src = `images/room/${furniture.left}.webp`;
-                furnLeft.style.width = getWidth(furniture.left) + 'px';
+            const safeLeftFurn = sanitizeAssetId(furniture.left, ALLOWED_FURNITURE, null);
+            if (safeLeftFurn) {
+                furnLeft.src = `images/room/${safeLeftFurn}.webp`;
+                furnLeft.style.width = getWidth(safeLeftFurn) + 'px';
                 furnLeft.style.display = 'block';
             } else {
                 furnLeft.style.display = 'none';
             }
 
-            if (furniture.right) {
-                furnRight.src = `images/room/${furniture.right}.webp`;
-                furnRight.style.width = getWidth(furniture.right) + 'px';
+            const safeRightFurn = sanitizeAssetId(furniture.right, ALLOWED_FURNITURE, null);
+            if (safeRightFurn) {
+                furnRight.src = `images/room/${safeRightFurn}.webp`;
+                furnRight.style.width = getWidth(safeRightFurn) + 'px';
                 furnRight.style.display = 'block';
             } else {
                 furnRight.style.display = 'none';
@@ -459,7 +477,8 @@
             const medals = data.medals || {};
             const setWallItem = (elementId, key, fallbackKey) => {
                 const el = document.getElementById(elementId);
-                const itemId = medals[key] || (fallbackKey ? medals[fallbackKey] : null);
+                const rawItemId = medals[key] || (fallbackKey ? medals[fallbackKey] : null);
+                const itemId = sanitizeAssetId(rawItemId, ALLOWED_WALL_ITEMS, null);
                 if (itemId) {
                     el.src = `images/room/${itemId}.webp`;
                     el.style.display = 'block';
@@ -505,9 +524,10 @@
             const userName = document.getElementById('user-select').value;
             if (!userName) { alert("ユーザーを選んでね"); return; }
 
-            const publicName = prompt("公開する名前を入力してね！", userName);
-            if (publicName === null) return;
-            if (publicName.trim() === "") { alert("名前を入力してね"); return; }
+            const rawPublicName = prompt("公開する名前を入力してね！（12文字まで）", userName.slice(0, 12));
+            if (rawPublicName === null) return;
+            const publicName = rawPublicName.trim().slice(0, 12);
+            if (publicName === "") { alert("名前を入力してね"); return; }
 
             if (!confirm(`「${publicName}」という名前で\nインターネットに公開しますか？`)) return;
 

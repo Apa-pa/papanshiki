@@ -821,7 +821,7 @@
 
             // 自動でポイント取得
             if (typeof showPointGetDialog === 'function') {
-                showPointGetDialog(currentReward);
+                showPointGetDialog(currentReward, 'dungeon');
             }
 
             // UI更新: ボタンを非表示にし、獲得メッセージを表示
@@ -850,7 +850,7 @@
             btn.style.background = '#ccc';
 
             if (typeof showPointGetDialog === 'function') {
-                showPointGetDialog(currentReward);
+                showPointGetDialog(currentReward, 'dungeon');
             } else {
                 alert(`${currentReward}ポイントゲット！`);
             }

@@ -63,6 +63,7 @@
 | `missionStock` | ミッション達成で得たすごろく用ストック数 |
 | `currentPosition` | ミッションすごろくのユーザー別コマ位置 |
 | `papan_dashboard_last_user` | ダッシュボードで最後に選択したユーザー |
+| `papan_active_user_v1` | 全ページ共通のアクティブユーザー（いま遊んでいる人） |
 | `papan_sound_v1` | 全ゲーム共通の効果音 ON/OFF 設定 |
 
 ### ホスティング・PWA

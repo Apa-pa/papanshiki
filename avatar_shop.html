@@ -327,7 +327,7 @@
                 const opt = document.createElement('option');
                 opt.value = u;
                 opt.innerText = u;
-                select.appendChild(opt);
+                select.appendChild(opt); if (typeof getActiveUser === 'function' && u === getActiveUser()) { opt.selected = true; setTimeout(loadShop, 0); }
             });
         };
 
@@ -344,7 +344,7 @@
                 shopContent.style.display = 'none';
                 return;
             }
-            shopContent.style.display = 'block';
+            shopContent.style.display = 'block'; if (typeof setActiveUser === 'function') setActiveUser(userName);
 
             // ユーザーが変わった（または初回選択）のときのみミッション記録
             if (userName !== _missionVisitedUser) {
@@ -398,23 +398,33 @@
                 const card = document.createElement('div');
                 card.className = `avatar-card ${isEquipped ? 'equipped' : ''} ${isOwned ? 'owned' : ''}`;
 
-                let btnHtml = '';
-                if (isEquipped) {
-                    btnHtml = `<button class="action-btn btn-equipped">装備中</button>`;
-                } else if (isOwned) {
-                    btnHtml = `<button class="action-btn btn-equip" onclick="equipAvatar('${userName}', '${avatar.id}')">着替える</button>`;
-                } else {
-                    if (canBuy) {
-                        btnHtml = `<button class="action-btn btn-buy" onclick="buyAvatar('${userName}', '${avatar.id}', ${avatar.price})">${avatar.price}ptで購入</button>`;
-                    } else {
-                        btnHtml = `<button class="action-btn btn-disabled">${avatar.price}pt (足りない)</button>`;
-                    }
-                }
+                const img = document.createElement('img');
+                img.src = avatar.src;
+                img.className = 'avatar-img';
+                img.onerror = function () {
+                    this.onerror = null;
+                    this.src = 'https://placehold.jp/150x150.png?text=NoImage';
+                };
+                card.appendChild(img);
 
-                card.innerHTML = `
-                <img src="${avatar.src}" class="avatar-img" onerror="this.src='https://placehold.jp/150x150.png?text=NoImage'">
-                ${btnHtml}
-            `;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                if (isEquipped) {
+                    btn.className = 'action-btn btn-equipped';
+                    btn.textContent = '装備中';
+                } else if (isOwned) {
+                    btn.className = 'action-btn btn-equip';
+                    btn.textContent = '着替える';
+                    btn.addEventListener('click', () => equipAvatar(userName, avatar.id));
+                } else if (canBuy) {
+                    btn.className = 'action-btn btn-buy';
+                    btn.textContent = `${avatar.price}ptで購入`;
+                    btn.addEventListener('click', () => buyAvatar(userName, avatar.id, avatar.price));
+                } else {
+                    btn.className = 'action-btn btn-disabled';
+                    btn.textContent = `${avatar.price}pt (足りない)`;
+                }
+                card.appendChild(btn);
                 listContainer.appendChild(card);
             });
         }

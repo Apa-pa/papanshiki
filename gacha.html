@@ -518,9 +518,10 @@
                 select.appendChild(opt);
             });
             renderCollection();
-        };
 
-        function updateStatus() {
+
+
+            const active = (typeof getActiveUser === 'function') ? getActiveUser() : ''; if (active && users.includes(active)) { select.value = active; updateStatus(); } }; function updateStatus() {
             const userName = document.getElementById('user-select').value;
             const ptSpan = document.getElementById('current-points');
             const btn = document.getElementById('spin-btn');
@@ -530,10 +531,11 @@
                 btn.disabled = true;
                 btn.innerText = `まわす (${GACHA_COST}pt)`;
                 renderCollection();
+
                 return;
             }
 
-            const pts = getUserPoints(userName);
+            const pts = getUserPoints(userName); if (typeof setActiveUser === 'function') setActiveUser(userName);
             ptSpan.innerText = pts;
 
             if (pts >= GACHA_COST) {
@@ -547,6 +549,7 @@
             }
 
             renderCollection();
+
         }
 
         function spinGacha() {
@@ -568,7 +571,7 @@
             }
 
             // 演出開始
-            unlockSE(); playSE('tap'); [200, 500, 800, 1100].forEach((ms, i) => setTimeout(() => { if (window.PapanSE) window.PapanSE.tone(360 + i * 50, 0.05, 'triangle', 0.14); }, ms));
+            unlockSE(); playSE('tap'); [200, 500, 800, 1100].forEach((ms, i) => setTimeout(() => { if (window.PapanSE) window.PapanSE.tone({ freq: 360 + i * 50, duration: 0.05, type: 'triangle', volume: 0.14 }); }, ms));
             const machine = document.getElementById('machine-body');
             machine.classList.add('shaking'); // ガタガタ揺らす
 
@@ -615,7 +618,8 @@
 
         function closeResult() { playSE('tap');
             document.getElementById('result-overlay').style.display = 'none';
-            renderCollection(); // 図鑑更新
+            renderCollection();
+            // 図鑑更新
         }
 
         // 図鑑の描画

@@ -436,6 +436,7 @@
         playSE("tap");
         selectedUser = name;
         localStorage.setItem(lastUserKey, name);
+        if (typeof setActiveUser === "function") setActiveUser(name);
         userMessageEl.textContent = "";
         renderUserOptions();
     }
@@ -554,6 +555,7 @@
         stage = selectedStage;
         cellMap = buildCellMap();
         localStorage.setItem(lastUserKey, selectedUser);
+        if (typeof setActiveUser === "function") setActiveUser(selectedUser);
         document.getElementById("current-user").textContent = `${selectedUser}さん`;
         updateStagePresentation();
         startScreen.hidden = true;
@@ -692,7 +694,7 @@
     renderClues();
     renderKeywordSlots();
     updateSummary();
-    const lastUser = localStorage.getItem(lastUserKey);
+    const lastUser = (typeof getActiveUser === "function" ? getActiveUser() : "") || localStorage.getItem(lastUserKey);
     if (lastUser && getUserNamesForMenu().includes(lastUser)) selectedUser = lastUser;
     renderUserOptions();
 })();

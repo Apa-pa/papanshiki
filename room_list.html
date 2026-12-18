@@ -116,7 +116,9 @@
                     loading.style.display = 'none';
 
                     if (rooms.length === 0) {
-                        listArea.innerHTML = "<p>まだ公開された部屋がありません</p>";
+                        const emptyMsg = document.createElement('p');
+                        emptyMsg.textContent = 'まだ公開された部屋がありません';
+                        listArea.replaceChildren(emptyMsg);
                         return;
                     }
 
@@ -125,23 +127,46 @@
                         let dateStr = "";
                         if (room.updatedAt && room.updatedAt.toDate) {
                             const d = room.updatedAt.toDate();
-                            dateStr = `${d.getMonth() + 1}/${d.getDate()} ${d.getHours()}:${d.getMinutes()}`;
+                            const mins = String(d.getMinutes()).padStart(2, '0');
+                            dateStr = `${d.getMonth() + 1}/${d.getDate()} ${d.getHours()}:${mins}`;
                         }
 
-                        // カードを作成
+                        // アバターIDの安全な検証
+                        const rawAvatar = String(room.avatar || '');
+                        const safeAvatar = /^[a-z0-9_]+$/i.test(rawAvatar) ? rawAvatar : 'none';
+
+                        // カードをDOM APIで安全に構築
                         const card = document.createElement('a');
                         card.className = 'room-card';
-                        // ★ここがポイント: ?uid=xxxxx というパラメータ付きで移動する
-                        card.href = `room.html?uid=${room.id}`;
+                        card.href = `room.html?uid=${encodeURIComponent(room.id)}`;
 
-                        card.innerHTML = `
-                        <img src="images/avatar/${room.avatar}.webp" class="avatar-preview" onerror="this.src='images/avatar/none.webp'">
-                        <div class="room-info">
-                            <div class="room-name">${room.name}</div>
-                            <div class="room-date">更新: ${dateStr}</div>
-                        </div>
-                        <div class="btn-visit">GO!</div>
-                    `;
+                        const avatarImg = document.createElement('img');
+                        avatarImg.src = `images/avatar/${safeAvatar}.webp`;
+                        avatarImg.className = 'avatar-preview';
+                        avatarImg.alt = '';
+                        avatarImg.onerror = function () {
+                            this.onerror = null;
+                            this.src = 'images/avatar/none.webp';
+                        };
+
+                        const infoDiv = document.createElement('div');
+                        infoDiv.className = 'room-info';
+
+                        const nameDiv = document.createElement('div');
+                        nameDiv.className = 'room-name';
+                        nameDiv.textContent = room.name || '名無しさん';
+
+                        const dateDiv = document.createElement('div');
+                        dateDiv.className = 'room-date';
+                        dateDiv.textContent = `更新: ${dateStr}`;
+
+                        infoDiv.append(nameDiv, dateDiv);
+
+                        const visitDiv = document.createElement('div');
+                        visitDiv.className = 'btn-visit';
+                        visitDiv.textContent = 'GO!';
+
+                        card.append(avatarImg, infoDiv, visitDiv);
                         listArea.appendChild(card);
                     });
 

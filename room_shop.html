@@ -348,7 +348,7 @@
             users.forEach(u => {
                 const opt = document.createElement('option');
                 opt.value = u; opt.innerText = u;
-                select.appendChild(opt);
+                select.appendChild(opt); if (typeof getActiveUser === 'function' && u === getActiveUser()) { opt.selected = true; setTimeout(loadShop, 0); }
             });
         };
 
@@ -363,7 +363,7 @@
                 shopContent.style.display = 'none';
                 return;
             }
-            shopContent.style.display = 'block';
+            shopContent.style.display = 'block'; if (typeof setActiveUser === 'function') setActiveUser(userName);
 
             // ユーザーが変わった（または初回選択）のときのみミッション記録
             if (userName !== _missionVisitedUser) {
@@ -400,14 +400,20 @@
                 let btnHtml = '';
                 if (isOwned) {
                     if (isEquipped) {
-                        btnHtml = `<button class="action-btn btn-equipped">使用中</button><button class="action-btn btn-remove" onclick="unequipRoom('${userName}')">はずす</button>`;
+                        btnHtml = `<button type="button" class="action-btn btn-equipped">使用中</button><button type="button" class="action-btn btn-remove" data-action="unequipRoom">はずす</button>`;
                     } else {
-                        btnHtml = `<button class="action-btn btn-equip" onclick="equipRoom('${userName}', '${item.id}')">もようがえ</button>`;
+                        btnHtml = `<button type="button" class="action-btn btn-equip" data-action="equipRoom">もようがえ</button>`;
                     }
                 } else {
-                    btnHtml = canBuy ? `<button class="action-btn btn-buy" onclick="buyRoom('${userName}', '${item.id}', ${item.price})">${item.price}ptで購入</button>` : `<button class="action-btn btn-disabled">${item.price}pt (不足)</button>`;
+                    btnHtml = canBuy ? `<button type="button" class="action-btn btn-buy" data-action="buyRoom">${item.price}ptで購入</button>` : `<button type="button" class="action-btn btn-disabled">${item.price}pt (不足)</button>`;
                 }
                 card.innerHTML = `<img src="${item.src || 'https://placehold.jp/300x200.png?text=Simple'}" class="item-img"><div style="font-weight:bold;">${item.name}</div>${btnHtml}`;
+                card.querySelectorAll('button[data-action]').forEach(btn => {
+                    const act = btn.dataset.action;
+                    if (act === 'unequipRoom') btn.addEventListener('click', () => unequipRoom(userName));
+                    else if (act === 'equipRoom') btn.addEventListener('click', () => equipRoom(userName, item.id));
+                    else if (act === 'buyRoom') btn.addEventListener('click', () => buyRoom(userName, item.id, item.price));
+                });
                 roomContainer.appendChild(card);
             });
 
@@ -440,19 +446,25 @@
                     const isAnyEquipped = isEqL1 || isEqL2 || isEqR1 || isEqR2;
                     btnHtml = `
                     <div class="medal-btn-group">
-                        <button class="action-btn btn-equip" onclick="equipMedal('${userName}', '${item.id}', 'left2')">左外</button>
-                        <button class="action-btn btn-equip" onclick="equipMedal('${userName}', '${item.id}', 'left1')">左内</button>
-                        <button class="action-btn btn-equip" onclick="equipMedal('${userName}', '${item.id}', 'right1')">右内</button>
-                        <button class="action-btn btn-equip" onclick="equipMedal('${userName}', '${item.id}', 'right2')">右外</button>
+                        <button type="button" class="action-btn btn-equip" data-action="equipMedal" data-slot="left2">左外</button>
+                        <button type="button" class="action-btn btn-equip" data-action="equipMedal" data-slot="left1">左内</button>
+                        <button type="button" class="action-btn btn-equip" data-action="equipMedal" data-slot="right1">右内</button>
+                        <button type="button" class="action-btn btn-equip" data-action="equipMedal" data-slot="right2">右外</button>
                     </div>
-                    ${isAnyEquipped ? `<button class="action-btn btn-remove" onclick="unequipMedal('${userName}', '${item.id}')">はずす</button>` : ''}`;
+                    ${isAnyEquipped ? `<button type="button" class="action-btn btn-remove" data-action="unequipMedal">はずす</button>` : ''}`;
                 } else if (canGet) {
-                    btnHtml = `<button class="action-btn btn-buy" onclick="getMedal('${userName}', '${item.id}')">${req.toLocaleString()}pt達成！タダでもらう🎉</button>`;
+                    btnHtml = `<button type="button" class="action-btn btn-buy" data-action="getMedal">${req.toLocaleString()}pt達成！タダでもらう🎉</button>`;
                 } else {
                     btnHtml = `<button class="action-btn btn-disabled">${req.toLocaleString()}pt 必要（あと ${(req - currentPoints).toLocaleString()}pt）</button>`;
                 }
 
                 card.innerHTML = `${badge}<img src="${item.src}" class="item-img"><div style="font-weight:bold;">${item.name}</div>${btnHtml}`;
+                card.querySelectorAll('button[data-action]').forEach(btn => {
+                    const act = btn.dataset.action;
+                    if (act === 'equipMedal') btn.addEventListener('click', () => equipMedal(userName, item.id, btn.dataset.slot));
+                    else if (act === 'unequipMedal') btn.addEventListener('click', () => unequipMedal(userName, item.id));
+                    else if (act === 'getMedal') btn.addEventListener('click', () => getMedal(userName, item.id));
+                });
                 medalContainer.appendChild(card);
             });
 
@@ -482,17 +494,23 @@
                     const isAnyEquipped = isEqL1 || isEqL2 || isEqR1 || isEqR2;
                     btnHtml = `
                     <div class="medal-btn-group">
-                        <button class="action-btn btn-equip" onclick="equipPicture('${userName}', '${item.id}', 'left2')">左外</button>
-                        <button class="action-btn btn-equip" onclick="equipPicture('${userName}', '${item.id}', 'left1')">左内</button>
-                        <button class="action-btn btn-equip" onclick="equipPicture('${userName}', '${item.id}', 'right1')">右内</button>
-                        <button class="action-btn btn-equip" onclick="equipPicture('${userName}', '${item.id}', 'right2')">右外</button>
+                        <button type="button" class="action-btn btn-equip" data-action="equipPicture" data-slot="left2">左外</button>
+                        <button type="button" class="action-btn btn-equip" data-action="equipPicture" data-slot="left1">左内</button>
+                        <button type="button" class="action-btn btn-equip" data-action="equipPicture" data-slot="right1">右内</button>
+                        <button type="button" class="action-btn btn-equip" data-action="equipPicture" data-slot="right2">右外</button>
                     </div>
-                    ${isAnyEquipped ? `<button class="action-btn btn-remove" onclick="unequipPicture('${userName}', '${item.id}')">はずす</button>` : ''}`;
+                    ${isAnyEquipped ? `<button type="button" class="action-btn btn-remove" data-action="unequipPicture">はずす</button>` : ''}`;
                 } else {
-                    btnHtml = canBuy ? `<button class="action-btn btn-buy" onclick="buyPicture('${userName}', '${item.id}', ${item.price})">${item.price}pt購入</button>` : `<button class="action-btn btn-disabled">${item.price}pt (不足)</button>`;
+                    btnHtml = canBuy ? `<button type="button" class="action-btn btn-buy" data-action="buyPicture">${item.price}pt購入</button>` : `<button type="button" class="action-btn btn-disabled">${item.price}pt (不足)</button>`;
                 }
 
                 card.innerHTML = `${badge}<img src="${item.src}" class="item-img" onerror="this.src='https://placehold.jp/150x150.png?text=Picture'"><div style="font-weight:bold; margin-top:5px;">${item.name}</div>${btnHtml}`;
+                card.querySelectorAll('button[data-action]').forEach(btn => {
+                    const act = btn.dataset.action;
+                    if (act === 'equipPicture') btn.addEventListener('click', () => equipPicture(userName, item.id, btn.dataset.slot));
+                    else if (act === 'unequipPicture') btn.addEventListener('click', () => unequipPicture(userName, item.id));
+                    else if (act === 'buyPicture') btn.addEventListener('click', () => buyPicture(userName, item.id, item.price));
+                });
                 picContainer.appendChild(card);
             });
 
@@ -514,15 +532,21 @@
                     const isAnyEquipped = isEqLeft || isEqRight;
                     btnHtml = `
                     <div style="display:flex; gap:5px;">
-                        <button class="action-btn btn-equip" onclick="equipFurniture('${userName}', '${item.id}', 'left')">左におく</button>
-                        <button class="action-btn btn-equip" onclick="equipFurniture('${userName}', '${item.id}', 'right')">右におく</button>
+                        <button type="button" class="action-btn btn-equip" data-action="equipFurniture" data-slot="left">左におく</button>
+                        <button type="button" class="action-btn btn-equip" data-action="equipFurniture" data-slot="right">右におく</button>
                     </div>
-                    ${isAnyEquipped ? `<button class="action-btn btn-remove" onclick="unequipFurniture('${userName}', '${item.id}')">はずす</button>` : ''}`;
+                    ${isAnyEquipped ? `<button type="button" class="action-btn btn-remove" data-action="unequipFurniture">はずす</button>` : ''}`;
                 } else {
-                    btnHtml = canBuy ? `<button class="action-btn btn-buy" onclick="buyFurniture('${userName}', '${item.id}', ${item.price})">${item.price}pt購入</button>` : `<button class="action-btn btn-disabled">${item.price}pt (不足)</button>`;
+                    btnHtml = canBuy ? `<button type="button" class="action-btn btn-buy" data-action="buyFurniture">${item.price}pt購入</button>` : `<button type="button" class="action-btn btn-disabled">${item.price}pt (不足)</button>`;
                 }
 
                 card.innerHTML = `${badge}<img src="${item.src}" class="item-img" onerror="this.src='https://placehold.jp/150x150.png?text=Furniture'"><div style="font-weight:bold; margin-top:5px;">${item.name}</div>${btnHtml}`;
+                card.querySelectorAll('button[data-action]').forEach(btn => {
+                    const act = btn.dataset.action;
+                    if (act === 'equipFurniture') btn.addEventListener('click', () => equipFurniture(userName, item.id, btn.dataset.slot));
+                    else if (act === 'unequipFurniture') btn.addEventListener('click', () => unequipFurniture(userName, item.id));
+                    else if (act === 'buyFurniture') btn.addEventListener('click', () => buyFurniture(userName, item.id, item.price));
+                });
                 furnContainer.appendChild(card);
             });
         }

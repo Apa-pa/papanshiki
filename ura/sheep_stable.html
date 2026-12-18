@@ -417,7 +417,7 @@
 <body>
 
     <div class="header">
-        <div id="user-display" style="font-weight:bold;">名前: ---</div>
+        <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;"><div id="user-display" style="font-weight:bold;">名前: ---</div><button type="button" id="change-owner-btn" class="howto-btn" style="padding:3px 9px; font-size:11px; display:none;" onclick="openUserOverlay()">かえる</button></div>
         <div style="display:flex; align-items:center; gap:8px;">
             <!-- 「あそびかた」ボタン -->
             <button class="howto-btn" onclick="openSheepHowto()" id="sheep-howto-trigger">あそびかた</button>
@@ -505,7 +505,7 @@
 
         // 効果音の安全な再生ラッパー
         function playSheepSE(name, options) {
-            if (window.SheepSE) {
+            if (window.SheepSE && !options.silent) {
                 window.SheepSE.play(name, options);
             }
         }
@@ -578,15 +578,16 @@
                 b.onclick = () => selectUser(u);
                 list.appendChild(b);
             });
-            renderScoutList();
+            renderScoutList(); const active = (typeof getActiveUser === 'function') ? getActiveUser() : ''; if (active && users.includes(active)) { selectUser(active, { silent: true }); }
         };
 
-        function selectUser(name) {
+        function openUserOverlay() { document.getElementById('user-overlay').style.display = 'flex'; }
+        function selectUser(name, options = {}) {
             currentUserName = name;
-            if (window.SheepSE) {
+            if (window.SheepSE && !options.silent) {
                 window.SheepSE.unlock();
             }
-            playSheepSE('ui');
+            if (!options.silent) playSheepSE('ui'); if (typeof setActiveUser === 'function') setActiveUser(name); const changeBtn = document.getElementById('change-owner-btn'); if (changeBtn) changeBtn.style.display = 'inline-block';
             const allData = getUserData();
             prepareSheepIdentity(allData, currentUserName);
             document.getElementById('user-overlay').style.display = 'none';

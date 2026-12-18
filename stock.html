@@ -787,7 +787,12 @@
                     };
                     userList.appendChild(btn);
                 });
-                document.getElementById('user-select-modal').style.display = 'flex';
+                const active = (typeof getActiveUser === 'function') ? getActiveUser() : '';
+                if (active && users.includes(active)) {
+                    select.value = active;
+                } else {
+                    document.getElementById('user-select-modal').style.display = 'flex';
+                }
             }
 
             // 1. まず画面を今の状態ですぐに表示（ユーザーを待たせない）
@@ -813,6 +818,7 @@
 
         function updateUI() {
             const userName = document.getElementById('user-select').value;
+            if (userName && typeof setActiveUser === 'function') setActiveUser(userName);
             const market = getMarketData();
 
             document.getElementById('news-text').innerText = market.news;
@@ -898,7 +904,7 @@
                             <span class="st-change" style="color:${diff > 0 ? 'red' : (diff < 0 ? 'blue' : 'gray')}">${sign}${diff}</span>
                         </div>
                     </div>
-                    <div class="st-desc">${info.desc} (配当: ${Math.floor(info.dividendRate * 100)}%)</div>
+                    <div class="st-desc">${info.desc} (配当: ${Number((info.dividendRate * 100).toFixed(1))}%)</div>
                     
                     <div class="st-actions">
                         <button class="btn-trade btn-buy" onclick="openTradeModal('${key}', 'buy')" ${!userName ? 'disabled' : ''}>買う</button>

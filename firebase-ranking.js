@@ -16,15 +16,26 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 
+const NG_WORDS = ["ばか", "あほ", "うんち", "うんこ", "ちんこ", "まんこ", "死ね", "殺す"];
+
+// 公開用ネームのサニタイズ（タグ文字除去・長さ制限・NGワード判定）
+function sanitizePublicName(rawName, fallback, maxLen = 12) {
+    const cleaned = String(rawName ?? '')
+        .replace(/[<>&"'`]/g, '')
+        .trim()
+        .slice(0, maxLen);
+    if (!cleaned || NG_WORDS.some(ng => cleaned.includes(ng))) {
+        return { name: fallback, rejected: true };
+    }
+    return { name: cleaned, rejected: false };
+}
+
 // ------------------------------------------------
 // 🏆 ランキング機能 (修正版)
 // ------------------------------------------------
-window.uploadToWorldRanking = async function (gameId, localName, score, publicInput) {
-    let finalName = (publicInput || localName).trim();
-    const ngList = ["ばか", "あほ", "うんち", "うんこ", "ちんこ", "まんこ", "死ね", "殺す"];
-    if (finalName === "" || ngList.some(ng => finalName.includes(ng))) {
-        finalName = "名無しさん";
-    }
+window.uploadToWorldRanking = async function (gameId, localName, score, publicInput, options = {}) {
+    const { name: finalName } = sanitizePublicName(publicInput || localName, "名無しさん", 6);
+    const silent = Boolean(options && options.silent);
 
     try {
         // ▼▼▼ 修正: バラバラのコレクションではなく、共通の "world_rankings" に保存する ▼▼▼
@@ -37,12 +48,16 @@ window.uploadToWorldRanking = async function (gameId, localName, score, publicIn
             date: serverTimestamp()
         });
         console.log("ランキング送信完了");
-        alert("ランキングに登録しました！"); // 成功したことがわかるようにアラートを追加
+        if (!silent) {
+            alert("ランキングに登録しました！"); // 成功したことがわかるようにアラートを追加
+        }
         return true;
     } catch (e) {
         console.error("送信エラー:", e);
-        // エラー内容を詳しく表示する（デバッグ用）
-        alert("ランキング送信に失敗しました。\n" + e.message);
+        if (!silent) {
+            // エラー内容を詳しく表示する（デバッグ用）
+            alert("ランキング送信に失敗しました。\n" + e.message);
+        }
         return false;
     }
 };
@@ -57,10 +72,8 @@ window.publishMyRoom = async function (userId, roomData, publicName) {
     if (!userId) return; // IDがないなら中止
 
     // 名前の決定とチェック
-    let finalName = (publicName || "名無しさん").trim();
-    const ngList = ["ばか", "あほ", "うんち", "うんこ", "ちんこ", "まんこ", "死ね", "殺す"];
-    if (finalName === "" || ngList.some(ng => finalName.includes(ng))) {
-        finalName = "名無しさん";
+    const { name: finalName, rejected } = sanitizePublicName(publicName, "名無しさん", 12);
+    if (rejected && String(publicName ?? '').trim() !== "") {
         alert("その名前は使えません。「名無しさん」として登録します。");
     }
 
@@ -172,10 +185,12 @@ window.registerNationalRaceEntry = async function (userId, sheepData, ownerName,
     if (!userId || !sheepData) return false;
 
     const entryRaceId = getNextRaceId();
+    const { name: safeOwnerName } = sanitizePublicName(ownerName, "名無しオーナー", 12);
+    const { name: safeSheepName } = sanitizePublicName(sheepData.name, "名無しひつじ", 12);
 
     const entryData = {
-        ownerName: ownerName || "名無しオーナー",
-        sheepName: sheepData.name || "名無しひつじ",
+        ownerName: safeOwnerName,
+        sheepName: safeSheepName,
         speed: sheepData.speed,
         stamina: sheepData.stamina,
         tenacity: sheepData.tenacity,

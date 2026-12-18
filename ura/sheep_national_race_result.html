@@ -371,6 +371,16 @@
             'rookie': 160  // 2分40秒ベース
         };
 
+        // HTML特殊文字のエスケープヘルパー
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
         function renderResults(data) {
             if (window.SheepSE) {
                 window.SheepSE.stopDrumroll();
@@ -412,15 +422,15 @@
                         // タイムの計算: (ベースタイム) - (スコア ÷ 係数) 
                         // ※ スコアが大きすぎてもマイナスにならないよう調整＆ちょっとしたランダム要素
                         const baseSec = baseTimes[league.id] || 150;
-                        const calcTime = Math.max(20, baseSec - (runner.score / 6.5) + (runner.uid.charCodeAt(0) % 3));
+                        const calcTime = Math.max(20, baseSec - (runner.score / 6.5) + (String(runner.uid || '0').charCodeAt(0) % 3));
                         const timeStr = formatTime(calcTime);
 
                         html += `
                         <div class="rank-row rank-${index + 1}">
                             <div class="rank-medal">${medal}</div>
                             <div class="rank-details">
-                                <div class="owner-name">${runner.ownerName} オーナー</div>
-                                <div class="sheep-name">${runner.sheepName}</div>
+                                <div class="owner-name">${escapeHtml(runner.ownerName)} オーナー</div>
+                                <div class="sheep-name">${escapeHtml(runner.sheepName)}</div>
                             </div>
                             <div class="score-box" style="background:#0d47a1; border:2px solid #64b5f6; font-family:'Courier New', monospace; letter-spacing:1px; width:75px; text-align:center;">
                                 🕒<br>${timeStr}

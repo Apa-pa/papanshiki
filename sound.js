@@ -109,7 +109,10 @@
     // 単音・スウィープ音を再生する低レベル関数
     function tone(options) {
         if (!enabled) return;
-        const opts = options || {};
+        // 位置引数 tone(freq, duration, type, volume) での呼び出し互換にも対応
+        const opts = (typeof options === 'number')
+            ? { freq: arguments[0], duration: arguments[1], type: arguments[2], volume: arguments[3] }
+            : (options || {});
         const ctx = ensureContext();
         if (!ctx || !masterGain) return;
 

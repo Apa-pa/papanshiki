@@ -65,7 +65,13 @@ window.addEventListener('DOMContentLoaded', () => {
         window.PapanSE.bindButton(document.getElementById('sound-toggle-btn'));
     }
     buildBoard();
-    showUserSelectOverlay();
+    const users = (typeof getUserNames === 'function') ? getUserNames() : [];
+    const active = (typeof getActiveUser === 'function') ? getActiveUser() : '';
+    if (active && users.includes(active)) {
+        selectUser(active, { silent: true });
+    } else {
+        showUserSelectOverlay();
+    }
 });
 
 /** すごろくボードのマスとコマを描画する */
@@ -148,9 +154,12 @@ function showUserSelectOverlay() {
     }
 }
 
-function selectUser(userName) {
-    unlockSE();
-    playSE('tap');
+function selectUser(userName, options = {}) {
+    if (!options.silent) {
+        unlockSE();
+        playSE('tap');
+    }
+    if (typeof setActiveUser === 'function') setActiveUser(userName);
     currentUser = userName;
     document.getElementById('user-select-overlay').classList.add('hidden');
     updateHeaderUI();

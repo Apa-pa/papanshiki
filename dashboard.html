@@ -395,6 +395,113 @@
                 justify-self: start;
             }
         }
+
+        /* ユーザー管理・バックアップカード */
+        .user-manage-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .util-action-btn {
+            flex: 1 1 180px;
+            border: none;
+            border-radius: 20px;
+            padding: 10px 14px;
+            font-size: 0.9rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+            color: white;
+        }
+
+        .util-action-btn:disabled {
+            background: #cfd8dc !important;
+            box-shadow: none !important;
+            color: #78909c;
+            cursor: not-allowed;
+        }
+
+        .btn-rename {
+            background: #42a5f5;
+            box-shadow: 0 3px #1e88e5;
+        }
+
+        .btn-delete {
+            background: #ef5350;
+            box-shadow: 0 3px #c62828;
+        }
+
+        .user-manage-hint {
+            font-size: 0.8rem;
+            color: #78909c;
+            margin-bottom: 14px;
+        }
+
+        .util-link-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            padding-top: 12px;
+            border-top: 1px dashed #e1f5fe;
+        }
+
+        .util-link-btn {
+            flex: 1 1 200px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 10px 14px;
+            border-radius: 16px;
+            border: 2px solid #b3e5fc;
+            background: #f5fbff;
+            color: #0277bd;
+            font-size: 0.88rem;
+            font-weight: bold;
+            text-decoration: none;
+            transition: background 0.2s;
+        }
+
+        .util-link-btn:hover {
+            background: #e1f5fe;
+        }
+
+        .chart-offline-fallback {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100%;
+            padding: 12px;
+            background: #f8fcff;
+            border: 1px dashed #b3e5fc;
+            border-radius: 14px;
+            color: #546e7a;
+            font-size: 0.84rem;
+            text-align: center;
+            box-sizing: border-box;
+            gap: 8px;
+        }
+
+        .chart-offline-list {
+            width: 100%;
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 6px;
+            font-size: 0.78rem;
+            text-align: left;
+        }
+
+        .chart-offline-chip {
+            background: #ffffff;
+            border: 1px solid #dceefb;
+            border-radius: 8px;
+            padding: 4px 8px;
+            display: flex;
+            justify-content: space-between;
+        }
     </style>
 </head>
 
@@ -523,16 +630,54 @@
             <div id="picksResult" class="picks-result"></div>
         </div>
 
+        <!-- ユーザー管理・バックアップカード（常時表示） -->
+        <div class="card" style="border-color: #90caf9; margin-bottom: 20px;">
+            <h2>⚙️ ユーザー管理・データのひっこし</h2>
+            <p class="parent-setting-desc">
+                上でえらんでいるユーザーのなまえ変更や削除、端末データのバックアップができます。
+            </p>
+            <div class="user-manage-row">
+                <button type="button" class="util-action-btn btn-rename" id="renameUserBtn" onclick="handleRenameUser()" disabled>✏️ なまえを変更する</button>
+                <button type="button" class="util-action-btn btn-delete" id="deleteUserBtn" onclick="handleDeleteUser()" disabled>🗑️ ユーザーを削除する</button>
+            </div>
+            <div id="userManageHint" class="user-manage-hint">※ 上のメニューからユーザーをえらぶと操作できます</div>
+            <div class="util-link-row">
+                <a href="backup.html" class="util-link-btn">🚚 データのひっこし（バックアップ・復元）</a>
+                <a href="help.html" class="util-link-btn">💬 ヘルプ・おうちのかたへ</a>
+            </div>
+        </div>
+
     </main>
 
     <script>
         // ゲームジャンル定義
         const GAME_CATEGORIES = {
-            'math': ['make10', 'math_add_easy', 'math_add_hard', 'math_sub_easy', 'math_sub_hard', 'math_multi', 'math_div', 'rain_math', 'water', 'frac_add_easy', 'frac_add_hard', 'frac_sub_easy', 'frac_sub_hard', 'frac_multi', 'math_strike', 'math_molkky', 'kakezan_maze', 'shousu_learn', 'bunsu_learn', 'warisan_learn', 'warizan_learn', 'wariai_learn'],
-            'lang': ['katakana', 'alphabet', 'romaji_hole', 'rain_vowel', 'rain_consonant', 'tsumitsumi', 'daily_english', 'eigo_nakama', 'kanji_learn', 'kanji_card_battle', 'presentation_learn', 'quest_stage1', 'quest_stage2', 'quest_stage3', 'quest_stage4', 'word_crossword'],
-            'sci': ['science', 'human_model', 'star_puzzle', 'programming', 'programming_labo', 'burger_shop', 'addiction', 'unit_runner', 'logic_mine', 'science_lab'],
-            'brain': ['touch25', 'memory', 'youji', 'rail', 'memory_route', 'attention_dual_task', 'shopping_mission_brain', 'dokidoki_obstacle', 'fingers_chess', 'volleyball', 'passcode', 'molkky', 'slide_puzzle', 'labo', 'labo2', 'labo3'],
-            'other': ['clock_read', 'triangle_angle', 'shopping', 'enogu_creator', 'eiyou_balance', 'job_learn', 'rhythm', 'color_lab', 'pitch', 'leaf_stamp_workshop', 'music_class']
+            'math': [
+                'make10', 'math_add_easy', 'math_add_hard', 'math_sub_easy', 'math_sub_hard', 'math_multi', 'math_div',
+                'rain_math', 'water', 'frac_add_easy', 'frac_add_hard', 'frac_sub_easy', 'frac_sub_hard', 'frac_multi',
+                'math_strike', 'math_molkky', 'kakezan_maze', 'shousu_learn', 'bunsu_learn', 'warisan_learn', 'warizan_learn', 'wariai_learn',
+                'dungeon', 'flash_anzan', 'kuku_99', 'calc_puzzle',
+                'learning_labo_math_addition', 'learning_labo_math_subtraction', 'learning_labo_math_multiplication',
+                'learning_labo_math_division', 'learning_labo_math_clock', 'learning_labo_math_length', 'learning_labo_math_hissan'
+            ],
+            'lang': [
+                'katakana', 'alphabet', 'romaji_hole', 'rain_vowel', 'rain_consonant', 'tsumitsumi', 'daily_english', 'eigo_nakama',
+                'kanji_learn', 'kanji_card_battle', 'bunpo_learn', 'presentation_learn', 'quest_stage1', 'quest_stage2', 'quest_stage3', 'quest_stage4', 'word_crossword',
+                'bunsho', 'kanji_1grade', 'kanji_dungeon_2grade', 'alphabet_read', 'hyakunin_isshu', 'english_talk',
+                'learning_labo_japanese_kana', 'learning_labo_japanese_words', 'learning_labo_japanese_kanji_grade1',
+                'learning_labo_japanese_kanji_grade2', 'learning_labo_japanese_reading',
+                'learning_labo_english_alphabet', 'learning_labo_english_words_basic'
+            ],
+            'sci': [
+                'science', 'human_model', 'star_puzzle', 'programming', 'programming_labo', 'burger_shop', 'addiction',
+                'unit_runner', 'logic_mine', 'science_lab', 'learning_labo_thinking_programming_level1'
+            ],
+            'brain': [
+                'touch25', 'memory', 'youji', 'rail', 'memory_route', 'attention_dual_task', 'shopping_mission_brain',
+                'dokidoki_obstacle', 'fingers_chess', 'volleyball', 'passcode', 'molkky', 'slide_puzzle', 'labo', 'labo2', 'labo3',
+                'flash_emoji', 'kyorokyoro', 'search_count', 'count30', 'detective', 'crane_bar_threading', 'learning_labo_thinking_reasoning'
+            ],
+            'other': ['clock_read', 'triangle_angle', 'shopping', 'enogu_creator', 'eiyou_balance', 'job_learn', 'job_quiz', 'rhythm', 'color_lab', 'pitch', 'leaf_stamp_workshop', 'music_class']
         };
 
         const CATEGORY_NAMES = {
@@ -579,7 +724,23 @@
             'volleyball': 'バレーボール ラリーチャレンジ',
             'wariai_learn': '割合と％マスター',
             'warisan_learn': '割り算マスター',
-            'warizan_learn': '割り算マスター'
+            'warizan_learn': '割り算マスター',
+            'learning_labo_math_addition': 'スターラボ：たしざん',
+            'learning_labo_math_subtraction': 'スターラボ：ひきざん',
+            'learning_labo_math_multiplication': 'スターラボ：かけざん',
+            'learning_labo_math_division': 'スターラボ：わりざん',
+            'learning_labo_math_clock': 'スターラボ：とけい',
+            'learning_labo_math_length': 'スターラボ：ながさ',
+            'learning_labo_math_hissan': 'スターラボ：ひっさん',
+            'learning_labo_japanese_kana': 'スターラボ：ひらがな・カタカナ',
+            'learning_labo_japanese_words': 'スターラボ：ことばの意味',
+            'learning_labo_japanese_kanji_grade1': 'スターラボ：かんじ1年生',
+            'learning_labo_japanese_kanji_grade2': 'スターラボ：かんじ2年生',
+            'learning_labo_japanese_reading': 'スターラボ：読解',
+            'learning_labo_english_alphabet': 'スターラボ：アルファベット',
+            'learning_labo_english_words_basic': 'スターラボ：えいごのことば①',
+            'learning_labo_thinking_programming_level1': 'スターラボ：プログラミング',
+            'learning_labo_thinking_reasoning': 'スターラボ：推理'
         };
 
         // Labo1のスコア軸定義
@@ -617,15 +778,27 @@
         };
 
         // ユーザー選択セレクト初期化
-        function initUserSelector() {
+        function initUserSelector(preferredUser = null) {
             const users = getUserNames();
             const select = document.getElementById('userSelect');
+            select.replaceChildren();
 
             if (users.length === 0) {
-                select.innerHTML = '<option value="">まだ記録がありません</option>';
+                const emptyOpt = document.createElement('option');
+                emptyOpt.value = '';
+                emptyOpt.textContent = 'まだ記録がありません';
+                select.appendChild(emptyOpt);
                 select.disabled = true;
+                document.getElementById('dashboardContent').style.display = 'none';
+                updateUserManageButtons('');
                 return;
             }
+
+            select.disabled = false;
+            const defaultOpt = document.createElement('option');
+            defaultOpt.value = '';
+            defaultOpt.textContent = '（ユーザーをえらんでください）';
+            select.appendChild(defaultOpt);
 
             users.forEach(u => {
                 const opt = document.createElement('option');
@@ -634,12 +807,62 @@
                 select.appendChild(opt);
             });
 
-            // 前回選択したユーザーがいれば復元
-            const lastUser = localStorage.getItem('papan_dashboard_last_user');
-            if (lastUser && users.includes(lastUser)) {
-                select.value = lastUser;
+            // 指定ユーザーまたはアクティブユーザーがいれば復元
+            const targetUser = preferredUser || (typeof getActiveUser === 'function' ? getActiveUser() : '') || localStorage.getItem('papan_dashboard_last_user');
+            if (targetUser && users.includes(targetUser)) {
+                select.value = targetUser;
                 renderDashboard();
+            } else {
+                document.getElementById('dashboardContent').style.display = 'none';
+                updateUserManageButtons('');
             }
+        }
+
+        function updateUserManageButtons(userName) {
+            const renameBtn = document.getElementById('renameUserBtn');
+            const deleteBtn = document.getElementById('deleteUserBtn');
+            const hint = document.getElementById('userManageHint');
+            const hasUser = Boolean(userName);
+            if (renameBtn) renameBtn.disabled = !hasUser;
+            if (deleteBtn) deleteBtn.disabled = !hasUser;
+            if (hint) {
+                hint.textContent = hasUser
+                    ? `現在「${userName}」さんをせんたく中です`
+                    : '※ 上のメニューからユーザーをえらぶと操作できます';
+            }
+        }
+
+        function handleRenameUser() {
+            const currentUser = document.getElementById('userSelect').value;
+            if (!currentUser || typeof renameUser !== 'function') return;
+            const input = prompt(`「${currentUser}」さんの新しいなまえを入力してください`, currentUser);
+            if (input === null) return;
+            const res = renameUser(currentUser, input);
+            if (!res || !res.ok) {
+                alert((res && res.reason) || 'なまえを変更できませんでした。');
+                return;
+            }
+            const nextName = input.trim();
+            localStorage.setItem('papan_dashboard_last_user', nextName);
+            initUserSelector(nextName);
+            alert(`「${currentUser}」さんを「${nextName}」さんに変更しました。`);
+        }
+
+        function handleDeleteUser() {
+            const currentUser = document.getElementById('userSelect').value;
+            if (!currentUser || typeof deleteUser !== 'function') return;
+            if (!confirm(`⚠️ 確認 ⚠️\n\n「${currentUser}」さんの記録・ポイント・どんぐり・株・マイルームなどのデータをすべて削除します。\nよろしいですか？`)) {
+                return;
+            }
+            if (!confirm(`本当によろしいですか？\n「${currentUser}」さんのデータは元にもどせません。`)) {
+                return;
+            }
+            deleteUser(currentUser);
+            if (localStorage.getItem('papan_dashboard_last_user') === currentUser) {
+                localStorage.removeItem('papan_dashboard_last_user');
+            }
+            initUserSelector();
+            alert(`「${currentUser}」さんのデータを削除しました。`);
         }
 
         // ミッション記録済みユーザー名（セッション内1回のみ）
@@ -648,12 +871,14 @@
         // ダッシュボード全体のレンダリング
         function renderDashboard() {
             const userName = document.getElementById('userSelect').value;
+            updateUserManageButtons(userName);
             if (!userName) {
                 document.getElementById('dashboardContent').style.display = 'none';
                 return;
             }
 
             localStorage.setItem('papan_dashboard_last_user', userName);
+            if (typeof setActiveUser === 'function') setActiveUser(userName);
             document.getElementById('dashboardContent').style.display = 'block';
 
             // ユーザーが変わった（または初回選択）のときのみミッション記録
@@ -715,7 +940,10 @@
             let stockValDg = 0;
 
             for (let id in stocks) {
-                const amount = stocks[id];
+                const stockData = stocks[id];
+                const amount = (typeof stockData === 'object' && stockData !== null)
+                    ? Number(stockData.count || 0)
+                    : Number(stockData || 0);
                 if (amount > 0 && STOCK_MASTER[id]) {
                     const info = STOCK_MASTER[id];
                     const currentPrice = market.prices[id] || info.initPrice;
@@ -817,7 +1045,39 @@
                 data.push(counts[key]);
             }
 
-            const ctx = document.getElementById('radarChart').getContext('2d');
+            const canvas = document.getElementById('radarChart');
+            const chartContainer = canvas ? canvas.parentElement : null;
+
+            // オフライン等で Chart.js が未読み込みでも後続処理を止めない
+            if (typeof Chart === 'undefined') {
+                if (chartContainer) {
+                    const fallback = document.createElement('div');
+                    fallback.className = 'chart-offline-fallback';
+
+                    const msg = document.createElement('div');
+                    msg.textContent = 'オフラインのためグラフを表示できません（直近30日の回数）';
+
+                    const list = document.createElement('div');
+                    list.className = 'chart-offline-list';
+                    Object.keys(CATEGORY_NAMES).forEach(key => {
+                        const chip = document.createElement('div');
+                        chip.className = 'chart-offline-chip';
+                        const nameSpan = document.createElement('span');
+                        nameSpan.textContent = CATEGORY_NAMES[key];
+                        const countSpan = document.createElement('strong');
+                        countSpan.textContent = `${counts[key]}回`;
+                        chip.append(nameSpan, countSpan);
+                        list.appendChild(chip);
+                    });
+
+                    fallback.append(msg, list);
+                    chartContainer.replaceChildren(fallback);
+                }
+                return;
+            }
+
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
 
             if (radarChartInstance) {
                 radarChartInstance.destroy();

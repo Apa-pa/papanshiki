@@ -58,6 +58,32 @@
             margin-bottom: 15px;
         }
 
+        .pass-wrap {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 15px;
+        }
+
+        .pass-wrap input {
+            margin-bottom: 0;
+            width: 65%;
+            max-width: 240px;
+        }
+
+        .toggle-pass-btn {
+            padding: 10px 12px;
+            border: 2px solid #64b5f6;
+            border-radius: 10px;
+            background: #fff;
+            color: #1565c0;
+            font-weight: bold;
+            font-size: 13px;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
         .btn-group {
             display: flex;
             flex-direction: column;
@@ -95,6 +121,29 @@
             box-shadow: 0 4px #2e7d32;
         }
 
+        /* ローカルJSON保存・復元 */
+        .local-backup-box {
+            margin-top: 26px;
+            padding-top: 20px;
+            border-top: 2px dashed #bbdefb;
+        }
+
+        .local-backup-box h2 {
+            margin: 0 0 8px;
+            font-size: 17px;
+            color: #1565c0;
+        }
+
+        .btn-local-save {
+            background: #00897b;
+            box-shadow: 0 4px #005b4f;
+        }
+
+        .btn-local-load {
+            background: #5c6bc0;
+            box-shadow: 0 4px #3949ab;
+        }
+
         /* 緑 */
         .btn-home {
             background: #78909c;
@@ -126,7 +175,10 @@
             <input type="text" id="backup-id" placeholder="例: ぱぱん01" maxlength="10">
 
             <label>② ひみつの パスワード</label>
-            <input type="text" id="backup-pass" placeholder="数字4ケタ (例: 1234)" maxlength="8">
+            <div class="pass-wrap">
+                <input type="password" id="backup-pass" placeholder="数字4ケタ (例: 1234)" maxlength="8" autocomplete="off">
+                <button type="button" id="toggle-pass-btn" class="toggle-pass-btn" onclick="togglePassVisibility()">👁️ 表示</button>
+            </div>
 
             <div style="font-size:12px; color:#555;">
                 ※この2つを わすれると データはもどりません！<br>
@@ -139,6 +191,18 @@
             <button class="btn btn-load" onclick="loadFromCloud()">📥 データを受け取る (復元)</button>
         </div>
 
+        <div class="local-backup-box">
+            <h2>💾 ファイルで ほぞん・ふくげん</h2>
+            <p style="font-size:13px; color:#555; margin:0 0 14px;">
+                クラウドが使えないときや、念のためのバックアップに使えます。
+            </p>
+            <div class="btn-group">
+                <button type="button" class="btn btn-local-save" onclick="exportBackupJson()">💾 ファイルにほぞん（JSON）</button>
+                <button type="button" class="btn btn-local-load" onclick="triggerImportJson()">📂 ファイルからふくげん</button>
+            </div>
+            <input type="file" id="import-json-input" accept=".json,application/json" style="display:none;">
+        </div>
+
         <div id="status" class="status-msg"></div>
 
         <a href="index.html" class="btn btn-home" style="text-decoration:none; display:inline-block;">🏠 ホームへもどる</a>
@@ -148,7 +212,7 @@
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.0.0/firebase-app.js";
         import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.0.0/firebase-firestore.js";
 
-        // 設定 (ranking.jsと同じもの)
+        // 設定 (firebase-ranking.jsと同じもの)
         const firebaseConfig = {
             apiKey: "AIzaSyCYHfZ5ya_HuhutF6eI5vtbXugYb4zKC9g",
             authDomain: "papan-shiki.firebaseapp.com",
@@ -162,29 +226,70 @@
         const app = initializeApp(firebaseConfig);
         const db = getFirestore(app);
 
-        // 保存対象のキーリスト (全20種)
-        const TARGET_KEYS = [
-            'papan_records_v1',           // スコア
-            'papan_goals_v1',             // 目標
-            'papan_auto_goals_v1',        // 目標の自動おまかせ設定
-            'papan_points_v1',            // ポイント
-            'papan_donguri_v1',           // どんぐり
-            'papan_rewarded_goals_v1',    // ごほうび履歴
-            'papan_stamps_v3',            // スタンプ
-            'papan_collection_v1',        // コレクション
-            'papan_stocks_v1',            // 株:所持数
-            'papan_market_v1',            // 株:市場データ
-            'papan_real_market_prev_v1',  // 株:実データ(前回値)
-            'papan_avatar_v1',            // アバター
-            'papan_daily_mission_v1',     // デイリーミッション
-            'papan_my_sheep_v3',          // 羊牧場データ
-            'papan_play_log_v1',          // プレイ履歴
-            'papan_parent_picks_v1',      // おすすめコンテンツ設定
-            'papan_parent_bonus_v1',      // おすすめボーナス受取履歴
-            'papan_exchange_rate_history', // 銀行のレート履歴
-            'papan_labo_records_v1',      // スポーツ能力ラボ成績
-            'papan_labo2_records_v1'       // 感覚測定ラボ成績
-        ];
+        // バックアップ対象の固定キー・プレフィックス（全学習・すごろく・進捗・効果音設定を網羅）
+        const BACKUP_EXACT_KEYS = new Set(['missionStock', 'currentPosition']);
+        const BACKUP_PREFIXES = ['papan_', 'sugoroku_', 'programming_labo_'];
+        const EXCLUDED_KEYS = new Set(['papan_exchange_rate_history']);
+
+        function isBackupTargetKey(key) {
+            if (!key || EXCLUDED_KEYS.has(key)) return false;
+            if (BACKUP_EXACT_KEYS.has(key)) return true;
+            return BACKUP_PREFIXES.some(prefix => key.startsWith(prefix));
+        }
+
+        // localStorage から対象キーをすべて動的収集する
+        function collectBackupData() {
+            const entries = {};
+            for (let i = 0; i < localStorage.length; i++) {
+                const key = localStorage.key(i);
+                if (!isBackupTargetKey(key)) continue;
+                const val = localStorage.getItem(key);
+                if (typeof val === 'string') {
+                    entries[key] = val;
+                }
+            }
+            return entries;
+        }
+
+        // 収集形式（v2のkeys階層・旧フラット形式の両対応）から復元する
+        function restoreBackupEntries(rawData) {
+            if (!rawData || typeof rawData !== 'object') return 0;
+            const source = (rawData.keys && typeof rawData.keys === 'object' && !Array.isArray(rawData.keys))
+                ? rawData.keys
+                : rawData;
+            let count = 0;
+            Object.entries(source).forEach(([key, val]) => {
+                if (!isBackupTargetKey(key)) return;
+                if (typeof val !== 'string') return;
+                localStorage.setItem(key, val);
+                count++;
+            });
+            return count;
+        }
+
+        // クラウド用ドキュメントIDを生成（SHA-256ハッシュでスラッシュ混入と平文ID露出を防止）
+        async function buildCloudDocId(id, pass) {
+            if (window.crypto && window.crypto.subtle && typeof TextEncoder !== 'undefined') {
+                const buf = await window.crypto.subtle.digest(
+                    'SHA-256',
+                    new TextEncoder().encode(`${id}\u0000${pass}`)
+                );
+                const hex = Array.from(new Uint8Array(buf))
+                    .map(b => b.toString(16).padStart(2, '0'))
+                    .join('');
+                return `v2_${hex}`;
+            }
+            return `${encodeURIComponent(id)}_${encodeURIComponent(pass)}`;
+        }
+
+        window.togglePassVisibility = function () {
+            const input = document.getElementById('backup-pass');
+            const btn = document.getElementById('toggle-pass-btn');
+            if (!input || !btn) return;
+            const isHidden = input.type === 'password';
+            input.type = isHidden ? 'text' : 'password';
+            btn.textContent = isHidden ? '🙈 隠す' : '👁️ 表示';
+        };
 
         // ステータス表示
         function showStatus(msg) {
@@ -206,36 +311,25 @@
             showStatus("通信中... データを送っています 📤");
 
             try {
-                // 1. ローカルストレージから全データを吸い出す
-                const backupData = {};
-                let hasData = false;
-
-                TARGET_KEYS.forEach(key => {
-                    const val = localStorage.getItem(key);
-                    if (val) {
-                        backupData[key] = val; // JSON文字列のまま保存
-                        hasData = true;
-                    }
-                });
-
-                if (!hasData) {
+                const entries = collectBackupData();
+                const keys = Object.keys(entries);
+                if (keys.length === 0) {
                     alert("保存するデータがなにもありません！");
                     showStatus("");
                     return;
                 }
 
-                // 日付も入れておく
-                backupData['backup_date'] = new Date().toISOString();
+                const backupData = {
+                    ...entries,
+                    schema_version: 2,
+                    backup_date: new Date().toISOString()
+                };
 
-                // 2. ドキュメントIDを作る (名前_パスワード)
-                // これにより、名前とパスワードが一致しないとデータにアクセスできない(簡易セキュリティ)
-                const docId = `${id}_${pass}`;
-
-                // 3. Firestoreに保存 (setDocで上書き)
+                const docId = await buildCloudDocId(id, pass);
                 await setDoc(doc(db, "backups", docId), backupData);
 
-                showStatus("✅ データの保存に成功しました！");
-                alert("クラウドにデータをあずけました！\n機種変更先で、同じ名前とパスワードを入力してね。");
+                showStatus(`✅ データの保存に成功しました！（${keys.length}種類）`);
+                alert(`クラウドにデータをあずけました！(${keys.length}種類)\n機種変更先で、同じ名前とパスワードを入力してね。`);
 
             } catch (e) {
                 console.error(e);
@@ -259,24 +353,20 @@
             showStatus("通信中... データを探しています 📥");
 
             try {
-                // 1. ドキュメントIDを作る
-                const docId = `${id}_${pass}`;
+                const docId = await buildCloudDocId(id, pass);
+                let docSnap = await getDoc(doc(db, "backups", docId));
 
-                // 2. Firestoreから取得
-                const docRef = doc(db, "backups", docId);
-                const docSnap = await getDoc(docRef);
+                // 後方互換：旧形式 (${id}_${pass}) で保存されたデータも検索する
+                if (!docSnap.exists() && !id.includes('/') && !pass.includes('/')) {
+                    const legacyId = `${id}_${pass}`;
+                    if (legacyId !== docId) {
+                        docSnap = await getDoc(doc(db, "backups", legacyId));
+                    }
+                }
 
                 if (docSnap.exists()) {
                     const data = docSnap.data();
-
-                    // 3. ローカルストレージに書き戻す
-                    let count = 0;
-                    TARGET_KEYS.forEach(key => {
-                        if (data[key]) {
-                            localStorage.setItem(key, data[key]);
-                            count++;
-                        }
-                    });
+                    const count = restoreBackupEntries(data);
 
                     showStatus(`✅ 復元完了！ (${count}個のデータ)`);
                     alert(`データを受け取りました！\nおかえりなさい！\n(${count}種類のデータを復元しました)`);
@@ -291,6 +381,72 @@
                 alert("通信エラーが発生しました。");
             }
         };
+
+        // --- ローカルJSONファイル保存・復元 ---
+        window.exportBackupJson = function () {
+            const entries = collectBackupData();
+            const keyCount = Object.keys(entries).length;
+            if (keyCount === 0) {
+                alert("保存するデータがなにもありません！");
+                return;
+            }
+            const payload = {
+                schema_version: 2,
+                backup_date: new Date().toISOString(),
+                keys: entries
+            };
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            const d = new Date();
+            const ymd = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
+            a.href = url;
+            a.download = `papanshiki_backup_${ymd}.json`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+            showStatus(`💾 JSONファイルを保存しました（${keyCount}種類）`);
+        };
+
+        window.triggerImportJson = function () {
+            const input = document.getElementById('import-json-input');
+            if (input) {
+                input.value = '';
+                input.click();
+            }
+        };
+
+        const importInput = document.getElementById('import-json-input');
+        if (importInput) {
+            importInput.addEventListener('change', (e) => {
+                const file = e.target.files && e.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = () => {
+                    try {
+                        const parsed = JSON.parse(String(reader.result || '{}'));
+                        const previewCount = Object.keys((parsed && parsed.keys) || parsed || {})
+                            .filter(k => isBackupTargetKey(k)).length;
+                        if (previewCount === 0) {
+                            alert("復元できるデータが見つかりませんでした。");
+                            return;
+                        }
+                        if (!confirm(`⚠️ 注意 ⚠️\n\nファイルから ${previewCount}種類のデータを復元して、今のデータに上書きします。\nよろしいですか？`)) {
+                            return;
+                        }
+                        const count = restoreBackupEntries(parsed);
+                        showStatus(`✅ ファイルから復元完了！（${count}個のデータ）`);
+                        alert(`ファイルからデータを復元しました！\n(${count}種類のデータを復元しました)`);
+                    } catch (err) {
+                        console.error(err);
+                        showStatus("❌ JSONファイルの読み込みに失敗しました");
+                        alert("ファイルの形式が正しくありません。");
+                    }
+                };
+                reader.readAsText(file);
+            });
+        }
     </script>
 
 </body>

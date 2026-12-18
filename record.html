@@ -578,7 +578,23 @@
             'crane_bar_threading',
             'molkky',
             'word_crossword',
-            'slide_puzzle'
+            'slide_puzzle',
+            'bunpo_learn',
+            'dungeon',
+            'flash_anzan',
+            'kuku_99',
+            'bunsho',
+            'kanji_1grade',
+            'kanji_dungeon_2grade',
+            'alphabet_read',
+            'hyakunin_isshu',
+            'english_talk',
+            'flash_emoji',
+            'kyorokyoro',
+            'search_count',
+            'count30',
+            'detective',
+            'calc_puzzle'
         ]);
 
         function getRecordGames() {
@@ -600,7 +616,7 @@
                     const opt = document.createElement('option');
                     opt.value = u;
                     opt.innerText = u;
-                    select.appendChild(opt);
+                    select.appendChild(opt); if (typeof getActiveUser === 'function' && u === getActiveUser()) { opt.selected = true; setTimeout(showRecords, 0); }
                 });
             }
         };
@@ -619,7 +635,7 @@
             }
 
             // ミッション達成記録（ユーザーが変わったとき、または初回）
-            if (userName !== _missionRecordUser) {
+            if (typeof setActiveUser === 'function') setActiveUser(userName); if (userName !== _missionRecordUser) {
                 _missionRecordUser = userName;
                 if (typeof addMissionStock === 'function') {
                     addMissionStock(userName, 'visit_record');
@@ -668,8 +684,7 @@
                 if (recordVal !== undefined) {
                     scoreHtml = `
                         ${recordVal} <span style="font-size:14px">${info.unit}</span>
-                        <button class="delete-btn" title="記録を消す" 
-                            onclick="resetRecord('${userName}', '${gameId}', '${info.name}')">🗑️</button>
+                        <button type="button" class="delete-btn" title="記録を消す">🗑️</button>
                     `;
                 }
 
@@ -684,14 +699,25 @@
                             <input type="number" id="${inputId}" class="goal-input" 
                                 value="${goalVal}" 
                                 placeholder="-" 
-                                step="0.1"
-                                onblur="updateGoal('${userName}', '${gameId}', this.value)"
-                                onkeydown="if(event.key==='Enter')this.blur()">
-                            <button class="ok-btn" onclick="updateGoal('${userName}', '${gameId}', document.getElementById('${inputId}').value)">OK</button>
+                                step="0.1">
+
+
+                            <button type="button" class="ok-btn">OK</button>
                         </div>
                         <span style="font-size:10px; color:#999; display:block; margin-top:2px;">${info.unit}</span>
                     </td>
                 `;
+                const delBtn = tr.querySelector('.delete-btn');
+                if (delBtn) delBtn.addEventListener('click', () => resetRecord(userName, gameId, info.name));
+                const goalInputEl = tr.querySelector('.goal-input');
+                if (goalInputEl) {
+                    goalInputEl.addEventListener('blur', () => updateGoal(userName, gameId, goalInputEl.value));
+                    goalInputEl.addEventListener('keydown', (e) => { if (e.key === 'Enter') goalInputEl.blur(); });
+                }
+                const okBtnEl = tr.querySelector('.ok-btn');
+                if (okBtnEl && goalInputEl) {
+                    okBtnEl.addEventListener('click', () => updateGoal(userName, gameId, goalInputEl.value));
+                }
                 list.appendChild(tr);
             }
         }

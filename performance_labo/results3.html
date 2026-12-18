@@ -298,6 +298,18 @@
         function renderLatestRadar(scores) {
             const canvas = document.getElementById('latest-radar-chart');
             if (!canvas) return;
+
+            // オフライン等で Chart.js が未読み込みでも履歴カード一覧の描画を止めない
+            if (typeof Chart === 'undefined') {
+                if (canvas.parentElement) {
+                    const msg = document.createElement('p');
+                    msg.style.cssText = 'color:#78909c; font-size:0.85rem; text-align:center; padding:12px;';
+                    msg.textContent = 'オフラインのためレーダーチャートを表示できません。';
+                    canvas.parentElement.replaceChildren(msg);
+                }
+                return;
+            }
+
             const ctx = canvas.getContext('2d');
 
             if (latestChartInstance) {

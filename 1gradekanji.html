@@ -188,7 +188,7 @@
             <h2>おしまい！</h2>
             <p class="score-text" id="result-msg">よくがんばったね！</p>
             <button class="btn" style="background: #ff9800;" 
-            onclick="playSE('tap'); this.disabled=true; this.innerText='もらいました'; this.style.background='#ccc'; if(typeof showPointGetDialog==='function'){showPointGetDialog(30)}else{alert('ranking.jsを更新してね')}">
+            onclick="playSE('tap'); this.disabled=true; this.innerText='もらいました'; this.style.background='#ccc'; if(typeof showPointGetDialog==='function'){showPointGetDialog(30, 'kanji_1grade')}else{alert('ranking.jsを更新してね')}">
             🎁 ポイントをもらう
             </button>
             <button class="restart-btn" onclick="location.reload()">もういちど やる</button>

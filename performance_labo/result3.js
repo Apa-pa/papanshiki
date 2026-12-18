@@ -220,6 +220,17 @@ window.ResultModule3 = (function () {
         const canvas = document.getElementById('radar-chart');
         if (!canvas) return;
 
+        // オフライン等で Chart.js が未読み込みでも後続の保存・ポイント処理を止めない
+        if (typeof Chart === 'undefined') {
+            if (canvas.parentElement) {
+                const msg = document.createElement('p');
+                msg.style.cssText = 'color:#78909c; font-size:0.85rem; text-align:center; padding:12px;';
+                msg.textContent = 'オフラインのためレーダーチャートを表示できません（スコアは記録されます）。';
+                canvas.parentElement.replaceChildren(msg);
+            }
+            return;
+        }
+
         const ctx = canvas.getContext('2d');
         const dataValues = [
             scores.photo,

@@ -217,7 +217,7 @@ function startCountdown(callback) {
     const tick = () => {
         if (!display) return;
         if (count > 0) {
-            if (window.PapanSE) window.PapanSE.tone(520, 0.08, 'sine', 0.14);
+            if (window.PapanSE) window.PapanSE.tone({ freq: 520, duration: 0.08, type: 'sine', volume: 0.14 });
             display.textContent = count;
             display.style.animation = 'none';
             // リフロー強制でアニメーションをリセット
@@ -226,7 +226,7 @@ function startCountdown(callback) {
             count--;
             setTimeout(tick, 700);
         } else {
-            if (window.PapanSE) window.PapanSE.tone(880, 0.14, 'triangle', 0.18);
+            if (window.PapanSE) window.PapanSE.tone({ freq: 880, duration: 0.14, type: 'triangle', volume: 0.18 });
             display.textContent = 'GO!';
             setTimeout(() => {
                 callback();

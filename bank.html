@@ -676,7 +676,7 @@
                     };
                     userList.appendChild(btn);
                 });
-                document.getElementById('user-select-modal').style.display = 'flex';
+                const active = (typeof getActiveUser === 'function') ? getActiveUser() : ''; if (active && users.includes(active)) { select.value = active; updateWallet(); } else { document.getElementById('user-select-modal').style.display = 'flex'; }
             }
 
             fetchRate();
@@ -731,7 +731,7 @@
                 document.getElementById('action-btn').disabled = true;
                 return;
             }
-            const pts = getUserPoints(userName);
+            if (typeof setActiveUser === 'function') setActiveUser(userName); const pts = getUserPoints(userName);
             const don = getUserDonguri(userName);
             document.getElementById('my-points').innerText = pts;
             document.getElementById('my-donguri').innerText = don;

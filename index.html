@@ -183,6 +183,14 @@
             box-shadow: 0 4px 9px rgba(255, 143, 0, 0.22) !important;
         }
 
+        #daily-mission-area .daily-mission-chip.is-cleared,
+        #daily-mission-area .parent-pick-chip.is-cleared,
+        #parent-picks-area .parent-pick-chip.is-cleared {
+            background: #f1f8e9 !important;
+            color: #2e7d32 !important;
+            border-color: #81c784 !important;
+        }
+
         #parent-picks-inline,
         .bonus-parent-inline {
             display: inline-flex;
@@ -252,14 +260,75 @@
             margin: 0 auto;
         }
 
-        /* 上部ユーティリティボタン（ミッションすごろく・あそびかた・ヘルプ） */
+        /* 上部ユーティリティボタン（アクティブユーザーピル ＋ ミッションすごろく・あそびかた・ヘルプ） */
         .top-utility-bar {
             margin: 0 0 14px 0;
             display: flex;
-            justify-content: flex-end;
+            justify-content: space-between;
             align-items: center;
             gap: 10px;
             flex-wrap: wrap;
+        }
+
+        .top-utility-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-left: auto;
+        }
+
+        .active-user-pill {
+            display: none;
+            align-items: center;
+            gap: 6px;
+            border-radius: 999px;
+            padding: 4px 12px 4px 10px;
+            background: linear-gradient(180deg, #ffffff 0%, #fff6eb 100%);
+            border: 1.5px solid #f7b872;
+            box-shadow: 0 2px 0 #f7b872, 0 2px 5px rgba(255, 152, 0, 0.12);
+            color: #6b4e3d;
+            font-size: 0.84rem;
+            font-weight: bold;
+            max-width: 100%;
+            box-sizing: border-box;
+        }
+
+        .active-user-icon {
+            font-size: 0.92rem;
+            line-height: 1;
+        }
+
+        .active-user-select {
+            appearance: none;
+            -webkit-appearance: none;
+            border: none;
+            background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23d86c00' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 2px center;
+            padding: 2px 16px 2px 2px;
+            font-family: inherit;
+            font-size: 0.84rem;
+            font-weight: bold;
+            color: #5b4538;
+            cursor: pointer;
+            max-width: 130px;
+            text-overflow: ellipsis;
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .active-user-select:focus {
+            outline: none;
+        }
+
+        .active-user-sep {
+            color: #e6c6a0;
+            font-weight: normal;
+        }
+
+        .active-user-pts {
+            color: #d86c00;
+            font-size: 0.82rem;
+            white-space: nowrap;
         }
 
         .utility-btn {
@@ -1269,10 +1338,32 @@
             }
 
             .top-utility-bar {
+                flex-direction: column;
+                align-items: center;
+                gap: 6px;
+                margin-bottom: 12px;
+            }
+
+            .top-utility-actions {
+                margin-left: 0;
                 justify-content: center;
                 flex-wrap: nowrap;
                 gap: 5px;
-                margin-bottom: 12px;
+                width: 100%;
+            }
+
+            .active-user-pill {
+                font-size: 0.76rem;
+                padding: 3px 10px 3px 8px;
+            }
+
+            .active-user-select {
+                font-size: 0.76rem;
+                max-width: 120px;
+            }
+
+            .active-user-pts {
+                font-size: 0.74rem;
             }
 
             .utility-btn {
@@ -1466,15 +1557,23 @@
         <h1 class="visually-hidden">ぱぱん式 まなびポータル</h1>
         <div class="top-area-wrap">
         <div class="top-utility-bar">
-            <button type="button" class="utility-btn utility-btn-sugoroku" onclick="location.href='sugoroku/sugoroku.html'">
-                <span class="utility-btn-icon" aria-hidden="true">🗺️</span>ミッションすごろく
-            </button>
-            <button type="button" class="utility-btn utility-btn-howto" onclick="openHowtoModal()">
-                <span class="utility-btn-icon" aria-hidden="true">💡</span>あそびかた
-            </button>
-            <button type="button" class="utility-btn utility-btn-help" onclick="location.href='help.html'">
-                <span class="utility-btn-icon" aria-hidden="true">💬</span>ヘルプ
-            </button>
+            <div id="active-user-pill" class="active-user-pill" style="display: none;">
+                <span class="active-user-icon" aria-hidden="true">👤</span>
+                <select id="top-user-select" class="active-user-select" aria-label="あそぶ人をえらぶ"></select>
+                <span class="active-user-sep" aria-hidden="true">|</span>
+                <span id="top-user-pts" class="active-user-pts">0pt</span>
+            </div>
+            <div class="top-utility-actions">
+                <button type="button" class="utility-btn utility-btn-sugoroku" onclick="location.href='sugoroku/sugoroku.html'">
+                    <span class="utility-btn-icon" aria-hidden="true">🗺️</span>ミッションすごろく
+                </button>
+                <button type="button" class="utility-btn utility-btn-howto" onclick="openHowtoModal()">
+                    <span class="utility-btn-icon" aria-hidden="true">💡</span>あそびかた
+                </button>
+                <button type="button" class="utility-btn utility-btn-help" onclick="location.href='help.html'">
+                    <span class="utility-btn-icon" aria-hidden="true">💬</span>ヘルプ
+                </button>
+            </div>
         </div>
         <div class="filter-container">
             <div class="filter-row">
@@ -1706,7 +1805,7 @@
             <a href="water.html" class="card" data-age="8,9,10,11,12">
                 <span class="label label-quiz">パズル</span>
                 <div class="icon">💧</div>
-                <h3>分数少数水槽パズル</h3>
+                <h3>分数小数水槽パズル</h3>
                 <p>コップの水を入れて目盛りをあわせよう。「分数」と「小数」の変換を体感！</p>
             </a>
 
@@ -1774,7 +1873,7 @@
             <a href="kanji_card_battle.html" class="card" data-age="6,7,8,9,10,11,12">
                 <span class="label label-quiz">ゲーム</span>
                 <div class="icon">🃏</div>
-                <h3><ruby>漢字<rt>かんじ</rt>カードバトル</ruby></h3>
+                <h3><ruby>漢字<rt>かんじ</rt></ruby>カードバトル</h3>
                 <p>全学年対応！アンと漢字で勝負！お題にあうカードを10秒以内に選ぼう</p>
             </a>
 
@@ -2127,13 +2226,6 @@
                 <p>しじされた数字を順におして星座（せいざ）を完成させよう！</p>
             </a>
 
-            <a href="programming_labo/index.html" class="card" data-age="6,7,8,9,10,11,12" data-type="プログラミング">
-                <span class="label label-quiz">プログラミング</span>
-                <div class="icon">💻</div>
-                <h3>プログラミングラボ</h3>
-                <p>キャラをおいて命令カードをならべよう！上からじゅんに動かしたり、ずっと動くルールを作れるよ</p>
-            </a>
-
             <a href="programming.html" class="card" data-age="7,8,9,10,11,12">
                 <span class="label label-quiz">プログラミング</span>
                 <div class="icon">🤖</div>
@@ -2373,8 +2465,9 @@
             'プログラミング': 'プログラミング'
         };
 
-        // ページ読み込み時にカードにdata-type属性を自動付与
+        // ページ読み込み時にカードにdata-type属性を自動付与（明示指定がある場合は保持）
         document.querySelectorAll('.card').forEach(card => {
+            if (card.hasAttribute('data-type')) return;
             const labelEl = card.querySelector('.label');
             if (labelEl) {
                 const labelText = labelEl.textContent.trim();
@@ -2830,6 +2923,95 @@
         // マーキー初期化とカードハイライト実行
         initBonusMarquee();
         highlightBonusCards();
+
+        // ▼▼▼ アクティブユーザーバー＆達成済みチップ連動 ▼▼▼
+        function updateBonusChipClearedStates(userName) {
+            const roots = [];
+            if (bonusMarqueeState.baseGroup) {
+                roots.push(bonusMarqueeState.baseGroup);
+            } else {
+                const dailyArea = document.getElementById('daily-mission-area');
+                const parentArea = document.getElementById('parent-picks-area');
+                if (dailyArea) roots.push(dailyArea);
+                if (parentArea) roots.push(parentArea);
+            }
+
+            let updated = false;
+            roots.forEach(root => {
+                root.querySelectorAll('.daily-mission-chip[data-game-id]').forEach(chip => {
+                    const gameId = chip.dataset.gameId;
+                    const baseName = chip.dataset.gameName || chip.textContent.replace(/^✅\s*/, '');
+                    const cleared = Boolean(userName && typeof checkMissionStatus === 'function' && checkMissionStatus(userName, gameId).isCleared);
+                    chip.classList.toggle('is-cleared', cleared);
+                    chip.textContent = cleared ? ('✅ ' + baseName) : baseName;
+                    updated = true;
+                });
+
+                root.querySelectorAll('.parent-pick-chip[data-game-id]').forEach(chip => {
+                    const gameId = chip.dataset.gameId;
+                    const baseName = chip.dataset.gameName || chip.textContent.replace(/^✅\s*/, '');
+                    const cleared = Boolean(userName && typeof isParentBonusCleared === 'function' && isParentBonusCleared(userName, gameId));
+                    chip.classList.toggle('is-cleared', cleared);
+                    chip.textContent = cleared ? ('✅ ' + baseName) : baseName;
+                    updated = true;
+                });
+            });
+
+            if (updated && bonusMarqueeState.baseGroup) {
+                syncBonusMarqueeLayout();
+            }
+        }
+
+        function updateActiveUserPointsAndChips(userName) {
+            const ptsEl = document.getElementById('top-user-pts');
+            if (ptsEl && typeof getUserPoints === 'function') {
+                const pts = userName ? getUserPoints(userName) : 0;
+                ptsEl.textContent = pts.toLocaleString() + 'pt';
+            }
+            updateBonusChipClearedStates(userName);
+        }
+
+        let topUserSelectBound = false;
+        function refreshTopActiveUserBar() {
+            const pill = document.getElementById('active-user-pill');
+            const select = document.getElementById('top-user-select');
+            if (!pill || !select || typeof getUserNames !== 'function') return;
+
+            const users = getUserNames();
+            if (users.length === 0) {
+                pill.style.display = 'none';
+                updateBonusChipClearedStates('');
+                return;
+            }
+
+            pill.style.display = 'inline-flex';
+            select.replaceChildren();
+            users.forEach(u => {
+                const opt = document.createElement('option');
+                opt.value = u;
+                opt.textContent = u;
+                select.appendChild(opt);
+            });
+
+            const active = (typeof getActiveUser === 'function') ? getActiveUser(true) : users[0];
+            const selected = (active && users.includes(active)) ? active : users[0];
+            select.value = selected;
+
+            if (!topUserSelectBound) {
+                topUserSelectBound = true;
+                select.addEventListener('change', () => {
+                    const nextUser = select.value;
+                    if (typeof setActiveUser === 'function') setActiveUser(nextUser);
+                    updateActiveUserPointsAndChips(nextUser);
+                });
+            }
+
+            updateActiveUserPointsAndChips(selected);
+        }
+
+        refreshTopActiveUserBar();
+        window.addEventListener('pageshow', refreshTopActiveUserBar);
+        // ▲▲▲ アクティブユーザーバー＆達成済みチップ連動ここまで ▲▲▲
     </script>
 
     <!-- 「あそびかた」モーダル -->
