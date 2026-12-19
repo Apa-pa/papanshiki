@@ -219,7 +219,7 @@ function setCurrentPosition(p) {
 // UI 更新
 // ===============================================
 function updateHeaderUI() {
-    document.getElementById('header-username').textContent = `👤 ${currentUser}`;
+    document.getElementById('header-username').textContent = `👤 ${currentUser} ▾`;
     const stock = (typeof getMissionStock === 'function') ? getMissionStock(currentUser) : 0;
     document.getElementById('header-stock').textContent = `🌰 ストック：${stock}かい`;
 }
@@ -557,12 +557,15 @@ document.getElementById('mission-popup').addEventListener('click', (e) => {
 });
 
 // ===============================================
-// ユーザー切り替えボタン
+// ユーザー切り替えボタン（名前ピルをタップで切替画面を表示）
 // ===============================================
-document.getElementById('change-user-btn').addEventListener('click', () => {
-    playSE('tap');
-    showUserSelectOverlay();
-});
+const headerUsernameBtn = document.getElementById('header-username');
+if (headerUsernameBtn) {
+    headerUsernameBtn.addEventListener('click', () => {
+        playSE('tap');
+        showUserSelectOverlay();
+    });
+}
 
 // ===============================================
 // ユーティリティ

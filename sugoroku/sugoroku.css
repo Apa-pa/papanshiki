@@ -137,17 +137,35 @@ body {
     align-items: center;
     gap: 8px;
     flex: 1;
-    justify-content: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
 }
 
 #header-username {
-    font-size: 1rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-family: inherit;
+    font-size: 0.96rem;
     font-weight: bold;
     color: #4e342e;
-    background: #fff8e1;
-    border-radius: 12px;
-    padding: 3px 10px;
-    border: 1px solid #ffe082;
+    background: linear-gradient(180deg, #ffffff 0%, #fff8e1 100%);
+    border-radius: 999px;
+    padding: 4px 12px;
+    border: 1.5px solid #f7ca65;
+    box-shadow: 0 2px 0 #f7ca65;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.16s, transform 0.1s, box-shadow 0.1s;
+}
+
+#header-username:hover {
+    background: linear-gradient(180deg, #fffdf5 0%, #ffefc2 100%);
+}
+
+#header-username:active {
+    transform: translateY(1.5px);
+    box-shadow: none;
 }
 
 #header-stock {
@@ -158,24 +176,6 @@ body {
     border-radius: 12px;
     padding: 3px 10px;
     border: 1px solid #ffb74d;
-}
-
-#change-user-btn {
-    background: #e8f5e9;
-    color: #388e3c;
-    border: 1px solid #a5d6a7;
-    border-radius: 12px;
-    padding: 5px 10px;
-    font-size: 0.78rem;
-    font-family: inherit;
-    cursor: pointer;
-    font-weight: bold;
-    white-space: nowrap;
-    transition: background 0.2s;
-}
-
-#change-user-btn:hover {
-    background: #c8e6c9;
 }
 
 /* ===============================================

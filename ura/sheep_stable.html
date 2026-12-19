@@ -411,13 +411,54 @@
             border-color: #9e9e9e;
             color: #ccc;
         }
+
+        /* オーナー名タップ切替ピル */
+        .owner-switch-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            background: rgba(0, 0, 0, 0.55);
+            color: #fff;
+            border: 2px solid #ffd700;
+            border-radius: 999px;
+            padding: 5px 12px;
+            font-family: inherit;
+            font-size: 0.9rem;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+            transition: background 0.18s, transform 0.12s;
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+            max-width: 190px;
+        }
+
+        .owner-switch-pill:hover {
+            background: rgba(0, 0, 0, 0.78);
+        }
+
+        .owner-switch-pill:active {
+            transform: translateY(1.5px);
+        }
+
+        .owner-switch-pill .pill-name {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .owner-switch-pill .pill-caret {
+            color: #ffd700;
+            font-size: 0.8rem;
+            flex-shrink: 0;
+        }
     </style>
 </head>
 
 <body>
 
     <div class="header">
-        <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;"><div id="user-display" style="font-weight:bold;">名前: ---</div><button type="button" id="change-owner-btn" class="howto-btn" style="padding:3px 9px; font-size:11px; display:none;" onclick="openUserOverlay()">かえる</button></div>
+        <button type="button" id="user-display" class="owner-switch-pill" onclick="openUserOverlay()" aria-label="オーナーをきりかえる"><span aria-hidden="true">👤</span><span class="pill-name">---</span><span class="pill-caret" aria-hidden="true">▾</span></button>
         <div style="display:flex; align-items:center; gap:8px;">
             <!-- 「あそびかた」ボタン -->
             <button class="howto-btn" onclick="openSheepHowto()" id="sheep-howto-trigger">あそびかた</button>
@@ -505,7 +546,7 @@
 
         // 効果音の安全な再生ラッパー
         function playSheepSE(name, options) {
-            if (window.SheepSE && !options.silent) {
+            if (window.SheepSE) {
                 window.SheepSE.play(name, options);
             }
         }
@@ -581,17 +622,35 @@
             renderScoutList(); const active = (typeof getActiveUser === 'function') ? getActiveUser() : ''; if (active && users.includes(active)) { selectUser(active, { silent: true }); }
         };
 
-        function openUserOverlay() { document.getElementById('user-overlay').style.display = 'flex'; }
+        function openUserOverlay() {
+            playSheepSE('ui');
+            document.getElementById('user-overlay').style.display = 'flex';
+        }
         function selectUser(name, options = {}) {
             currentUserName = name;
-            if (window.SheepSE && !options.silent) {
+            const isSilent = Boolean(options && options.silent);
+            if (window.SheepSE && !isSilent) {
                 window.SheepSE.unlock();
             }
-            if (!options.silent) playSheepSE('ui'); if (typeof setActiveUser === 'function') setActiveUser(name); const changeBtn = document.getElementById('change-owner-btn'); if (changeBtn) changeBtn.style.display = 'inline-block';
+            if (!isSilent) playSheepSE('ui');
+            if (typeof setActiveUser === 'function') setActiveUser(name);
             const allData = getUserData();
             prepareSheepIdentity(allData, currentUserName);
             document.getElementById('user-overlay').style.display = 'none';
-            document.getElementById('user-display').innerText = "オーナー: " + name;
+            const userDisplay = document.getElementById('user-display');
+            if (userDisplay) {
+                const iconSpan = document.createElement('span');
+                iconSpan.setAttribute('aria-hidden', 'true');
+                iconSpan.textContent = '👤';
+                const nameSpan = document.createElement('span');
+                nameSpan.className = 'pill-name';
+                nameSpan.textContent = name;
+                const caretSpan = document.createElement('span');
+                caretSpan.className = 'pill-caret';
+                caretSpan.setAttribute('aria-hidden', 'true');
+                caretSpan.textContent = '▾';
+                userDisplay.replaceChildren(iconSpan, nameSpan, caretSpan);
+            }
             // ミッション達成記録（ひつじ厩舎をひらく）
             if (typeof addMissionStock === 'function') {
                 addMissionStock(name, 'sheep_stable');
